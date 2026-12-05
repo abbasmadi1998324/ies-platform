@@ -132,7 +132,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
             <p className="mt-2 text-sm leading-7 text-muted">نموذج مرحلي يناسب هذه الخدمة، تُحفظ إجاباتك تلقائياً ويمكنك إكماله لاحقاً.</p>
             <ol className="mt-8 space-y-5">
               {[
-                { icon: MessageCircle, title: "ادخل برقم هاتفك", text: "يصلك رمز تحقق على واتساب أو برسالة نصية — بدون كلمة مرور أو تسجيل معقّد." },
+                { icon: MessageCircle, title: "ادخل برقم هاتفك", text: "رقمك هو حسابك — بدون كلمة مرور أو تسجيل معقّد." },
                 { icon: Check, title: "أجب عن أسئلة الخدمة وارفع المخططات", text: "PDF أو DWG أو صور أو Excel حسب الخدمة، مع إمكانية الحفظ والإكمال لاحقاً." },
                 { icon: ShieldCheck, title: "استلم عرض السعر قبل أي التزام", text: "لا يبدأ العمل إلا بعد موافقتك على السعر ومدة الإنجاز." },
               ].map((s) => (

@@ -6,6 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import LoginForm from "@/components/auth/LoginForm";
 import Loading from "@/components/ui/Loading";
 import { getCurrentUser, homeFor } from "@/lib/auth/session";
+import { otpRequired } from "@/lib/auth/mode";
 
 export const metadata: Metadata = { title: "الدخول | الحلول الهندسية" };
 
@@ -16,7 +17,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <div className="relative border border-charcoal/10 bg-white p-7 shadow-[0_30px_60px_-40px_rgb(34_34_34/0.35)] md:p-9">
           <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
           <h1 className="text-2xl font-bold text-charcoal">الدخول إلى المنصة</h1>
-          <p className="mt-2 text-sm leading-7 text-muted">برقم موبايلك فقط — نرسل لك رمز تحقق عبر واتساب أو SMS.</p>
+          <p className="mt-2 text-sm leading-7 text-muted">برقم موبايلك فقط — بدون تسجيل معقّد أو كلمة مرور.</p>
           <div className="mt-8">
             <Suspense fallback={<Loading />}>
               <LoginContent searchParams={searchParams} />
@@ -47,5 +48,5 @@ async function LoginContent({ searchParams }: { searchParams: PageProps<"/login"
   const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : undefined;
   const user = await getCurrentUser();
   if (user) redirect(next ?? homeFor(user.role));
-  return <LoginForm next={next} />;
+  return <LoginForm next={next} otp={otpRequired()} />;
 }

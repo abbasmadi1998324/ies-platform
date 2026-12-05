@@ -9,7 +9,7 @@ export default function ContactCta() {
         <SectionHeading
           eyebrow="ابدأ الآن"
           title="مشروعك يستحق بداية منظمة"
-          description="لا حاجة لتسجيل معقّد: أدخل رقم هاتفك، استلم رمز التحقق على واتساب أو برسالة نصية، وأرسل طلبك خلال دقائق."
+          description="لا حاجة لتسجيل معقّد: ادخل برقم هاتفك فقط، واختر الخدمة، وأرسل طلبك خلال دقائق."
         />
         <div className="mt-10">
           <Button href="/services" withArrow>

@@ -1,15 +1,17 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowRight, Loader2, MessageCircle, Smartphone } from "lucide-react";
+import { AlertCircle, ArrowRight, KeyRound, LogIn, Loader2, MessageCircle, Smartphone } from "lucide-react";
 import { loginAction, type LoginState } from "@/lib/actions/auth";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
 
 const RESEND_SECONDS = 60;
 
-export default function LoginForm({ next }: { next?: string }) {
+export default function LoginForm({ next, otp }: { next?: string; otp: boolean }) {
   const [state, action, pending] = useActionState(loginAction, { step: "phone" } as LoginState);
-  const [editing, setEditing] = useState(false);
+  // «تغيير الرقم» يخص الحالة الحالية فقط؛ أي رد جديد من الخادم يعيد الشاشة المناسبة
+  const [editedState, setEditedState] = useState<LoginState | null>(null);
+  const editing = editedState === state;
   const [seconds, setSeconds] = useState(0);
   const codeRef = useRef<HTMLInputElement>(null);
   const lastSent = useRef<string | null>(null);
@@ -18,7 +20,6 @@ export default function LoginForm({ next }: { next?: string }) {
   useEffect(() => {
     if (state.step === "code" && state.info && state.info !== lastSent.current) {
       lastSent.current = state.info + Date.now();
-      setEditing(false);
       setSeconds(RESEND_SECONDS);
       codeRef.current?.focus();
     }
@@ -29,6 +30,51 @@ export default function LoginForm({ next }: { next?: string }) {
     const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [seconds]);
+
+  if (state.step === "staff" && !editing) {
+    return (
+      <div>
+        <form action={action} className="space-y-5">
+          <input type="hidden" name="intent" value="staff" />
+          <input type="hidden" name="next" value={next ?? ""} />
+          <p className="text-sm leading-7 text-muted">
+            الرقم{" "}
+            <bdi dir="ltr" className="font-semibold text-charcoal">
+              {state.phone.replace(/^\+964/, "0")}
+            </bdi>{" "}
+            مرتبط بحساب من فريق المنصة. أدخل كلمة مرور الفريق للمتابعة.
+          </p>
+          <div>
+            <label htmlFor="password" className={labelClass}>
+              كلمة مرور الفريق
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              autoFocus
+              dir="ltr"
+              className={inputClass(!!state.error)}
+              aria-invalid={!!state.error}
+              aria-describedby={state.error ? "staff-error" : undefined}
+            />
+          </div>
+          {state.error && <ErrorText id="staff-error">{state.error}</ErrorText>}
+          <button type="submit" disabled={pending} className={`${btn.dark} w-full py-3`}>
+            {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <KeyRound aria-hidden className="size-4" />}
+            دخول
+          </button>
+        </form>
+        <div className="mt-6 border-t border-charcoal/10 pt-5">
+          <button type="button" onClick={() => setEditedState(state)} className={btn.ghost}>
+            <ArrowRight aria-hidden className="size-4 ltr:rotate-180" />
+            تغيير الرقم
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (state.step === "code" && !editing) {
     return (
@@ -77,7 +123,7 @@ export default function LoginForm({ next }: { next?: string }) {
         </form>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-charcoal/10 pt-5 text-sm">
-          <button type="button" onClick={() => setEditing(true)} className={btn.ghost}>
+          <button type="button" onClick={() => setEditedState(state)} className={btn.ghost}>
             <ArrowRight aria-hidden className="size-4 ltr:rotate-180" />
             تغيير الرقم
           </button>
@@ -108,6 +154,7 @@ export default function LoginForm({ next }: { next?: string }) {
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="intent" value="send" />
+      <input type="hidden" name="next" value={next ?? ""} />
       <div>
         <label htmlFor="phone" className={labelClass}>
           رقم الموبايل
@@ -127,12 +174,18 @@ export default function LoginForm({ next }: { next?: string }) {
           aria-describedby={phoneError ? "phone-error" : "phone-hint"}
         />
         <p id="phone-hint" className="mt-1.5 text-xs text-muted">
-          سنرسل لك رمز تحقق من 6 أرقام. لا حاجة لإنشاء حساب أو كلمة مرور.
+          {otp ? "سنرسل لك رمز تحقق من 6 أرقام. لا حاجة لإنشاء حساب أو كلمة مرور." : "لا حاجة لإنشاء حساب أو كلمة مرور — رقمك هو حسابك."}
         </p>
       </div>
 
       {phoneError && <ErrorText id="phone-error">{phoneError}</ErrorText>}
 
+      {!otp ? (
+        <button type="submit" disabled={pending} className={`${btn.primary} w-full py-3`}>
+          {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <LogIn aria-hidden className="size-4 ltr:rotate-180" />}
+          دخول
+        </button>
+      ) : (
       <div className="grid gap-3 sm:grid-cols-2">
         <button name="channel" value="whatsapp" disabled={pending} className={`${btn.primary} py-3`}>
           {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <MessageCircle aria-hidden className="size-4" />}
@@ -143,6 +196,7 @@ export default function LoginForm({ next }: { next?: string }) {
           الرمز برسالة SMS
         </button>
       </div>
+      )}
     </form>
   );
 }
