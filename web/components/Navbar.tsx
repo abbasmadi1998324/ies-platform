@@ -27,7 +27,7 @@ export default function Navbar() {
         </nav>
 
         <Link
-          href="/#contact"
+          href="/services"
           className="hidden rounded-sm bg-charcoal px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-gold hover:text-charcoal lg:block"
         >
           ابدأ الآن
@@ -57,7 +57,7 @@ export default function Navbar() {
             </Link>
           ))}
           <Link
-            href="/#contact"
+            href="/services"
             onClick={() => setOpen(false)}
             className="mt-5 block rounded-sm bg-charcoal p-3.5 text-center text-sm font-semibold text-white"
           >

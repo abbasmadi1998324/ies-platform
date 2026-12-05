@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { services } from "@/lib/data/services";
+import { serviceHref, services } from "@/lib/data/services";
 
-export default function Services() {
+export default function Services({ showHeading = true }: { showHeading?: boolean }) {
   return (
-    <section id="services" className="mx-auto max-w-7xl px-6 py-24 md:py-28">
-      <SectionHeading
-        eyebrow="خدماتنا الرئيسية"
-        title="كل ما يحتاجه مشروعك الهندسي"
-        description="خدمات أساسية تساعدك على إدارة احتياجات مشروعك والتواصل مع المختصين في مكان واحد."
-      />
+    <section id="services" className={`mx-auto max-w-7xl px-6 ${showHeading ? "py-24 md:py-28" : "py-16 md:py-20"}`}>
+      {showHeading && (
+        <SectionHeading
+          eyebrow="خدماتنا الرئيسية"
+          title="كل ما يحتاجه مشروعك الهندسي"
+          description="خدمات أساسية تساعدك على إدارة احتياجات مشروعك والتواصل مع المختصين في مكان واحد."
+        />
+      )}
 
-      <div className="mt-16 grid border-s border-t border-charcoal/10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`${showHeading ? "mt-16" : ""} grid border-s border-t border-charcoal/10 sm:grid-cols-2 lg:grid-cols-4`}>
         {services.map((service) => {
           const Icon = service.icon;
           return (
@@ -35,9 +37,10 @@ export default function Services() {
               <h3 className="mt-2 text-xl font-bold text-charcoal">{service.title}</h3>
               <p className="mt-4 flex-1 text-sm leading-8 text-muted">{service.description}</p>
 
+              {/* الرابط يغطي البطاقة كاملة عبر after:inset-0 */}
               <Link
-                href="/#contact"
-                className="mt-8 inline-flex items-center gap-2 self-start border-b border-gold pb-1 text-sm font-semibold text-charcoal"
+                href={serviceHref(service.slug)}
+                className="mt-8 inline-flex after:absolute after:inset-0 items-center gap-2 self-start border-b border-gold pb-1 text-sm font-semibold text-charcoal"
               >
                 اطلب الخدمة
                 <ArrowRight aria-hidden className="size-4 transition-transform rtl:-scale-x-100 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />

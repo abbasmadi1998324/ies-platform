@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import Logo from "@/components/ui/Logo";
-import { navLinks, services } from "@/lib/data/services";
+import { navLinks, serviceHref, services } from "@/lib/data/services";
 
 export default function Footer() {
   return (
@@ -23,7 +23,7 @@ export default function Footer() {
           <ul className="mt-5 space-y-3 text-sm text-white/70">
             {services.map((service) => (
               <li key={service.number}>
-                <Link href="/#services" className="transition-colors hover:text-white">
+                <Link href={serviceHref(service.slug)} className="transition-colors hover:text-white">
                   {service.title}
                 </Link>
               </li>

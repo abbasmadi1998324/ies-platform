@@ -1,6 +1,7 @@
 import { ArrowRight, Building2 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { services } from "@/lib/data/services";
+import Link from "next/link";
+import { serviceHref, services } from "@/lib/data/services";
 
 const stats = [
   { value: "العراق", label: "نطاق عملنا" },
@@ -29,7 +30,7 @@ export default function Hero() {
           </p>
 
           <div className="mt-10 flex flex-wrap gap-4">
-            <Button href="/#services" withArrow>
+            <Button href="/services" withArrow>
               اكتشف خدماتنا
             </Button>
             <Button href="/#how" variant="outline">
@@ -68,10 +69,11 @@ export default function Hero() {
               {services.map((service) => {
                 const Icon = service.icon;
                 return (
-                  <li
-                    key={service.number}
-                    className="group flex items-center gap-4 border border-charcoal/10 p-4 transition-colors hover:border-gold"
-                  >
+                  <li key={service.number}>
+                    <Link
+                      href={serviceHref(service.slug)}
+                      className="group flex items-center gap-4 border border-charcoal/10 p-4 transition-colors hover:border-gold"
+                    >
                     <div className="flex size-11 shrink-0 items-center justify-center bg-sand text-charcoal transition-colors group-hover:bg-gold">
                       <Icon aria-hidden className="size-5" strokeWidth={1.5} />
                     </div>
@@ -80,6 +82,7 @@ export default function Hero() {
                       <div className="mt-1 text-xs text-muted">{service.tag}</div>
                     </div>
                     <ArrowRight aria-hidden className="size-4 text-gray rtl:-scale-x-100" />
+                    </Link>
                   </li>
                 );
               })}

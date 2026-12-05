@@ -12,7 +12,7 @@ export default function ContactCta() {
           description="اكتشف خدماتنا، وتعرّف على طريقة عمل المنصة، وابدأ بتنظيم احتياجات مشروعك الهندسي."
         />
         <div className="mt-10">
-          <Button href="/#services" withArrow>
+          <Button href="/services" withArrow>
             اكتشف الخدمات
           </Button>
         </div>

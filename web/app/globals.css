@@ -17,6 +17,8 @@
   --color-beige: #B5A38B;
   --color-muted: #6B6B6B;
   --color-sand: #F7F4EF;
+  /* لون وظيفي لرسائل الخطأ فقط */
+  --color-danger: #A63D32;
 }
 
 @theme inline {
