@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, ChevronLeft, Users } from "lucide-react";
-import ServiceRequestForm from "@/components/forms/ServiceRequestForm";
+import { ArrowRight, Check, ChevronLeft, MessageCircle, ShieldCheck, Users } from "lucide-react";
 import { getService, serviceHref, services } from "@/lib/data/services";
 
 export function generateStaticParams() {
@@ -58,13 +57,13 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
               </div>
               <h1 className="mt-3 text-3xl font-bold leading-snug text-charcoal md:text-5xl">{service.title}</h1>
               <p className="mt-6 text-base leading-9 text-muted md:text-lg">{service.intro}</p>
-              <a
-                href="#request"
+              <Link
+                href={`/requests/new/${service.slug}`}
                 className="group mt-8 inline-flex items-center gap-3 rounded-sm bg-gold px-7 py-3.5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white"
               >
                 اطلب الخدمة الآن
-                <ArrowRight aria-hidden className="size-4 rotate-90" />
-              </a>
+                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              </Link>
             </div>
           </div>
         </div>
@@ -123,19 +122,38 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           </div>
         </aside>
 
-        {/* نموذج الطلب */}
+        {/* بدء الطلب */}
         <section id="request" aria-labelledby="request-title" className="lg:col-span-7">
           <div className="relative border border-charcoal/10 bg-white p-6 shadow-[0_30px_60px_-40px_rgb(34_34_34/0.3)] md:p-10">
             <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
             <h2 id="request-title" className="text-2xl font-bold text-charcoal">
-              نموذج طلب الخدمة
+              اطلب الخدمة
             </h2>
-            <p className="mt-2 text-sm leading-7 text-muted">
-              املأ التفاصيل التالية، وسيتواصل معك فريق المنصة لاستكمال الطلب.
-            </p>
-            <div className="mt-8">
-              <ServiceRequestForm slug={service.slug} />
-            </div>
+            <p className="mt-2 text-sm leading-7 text-muted">نموذج مرحلي يناسب هذه الخدمة، تُحفظ إجاباتك تلقائياً ويمكنك إكماله لاحقاً.</p>
+            <ol className="mt-8 space-y-5">
+              {[
+                { icon: MessageCircle, title: "ادخل برقم هاتفك", text: "يصلك رمز تحقق على واتساب أو برسالة نصية — بدون كلمة مرور أو تسجيل معقّد." },
+                { icon: Check, title: "أجب عن أسئلة الخدمة وارفع المخططات", text: "PDF أو DWG أو صور أو Excel حسب الخدمة، مع إمكانية الحفظ والإكمال لاحقاً." },
+                { icon: ShieldCheck, title: "استلم عرض السعر قبل أي التزام", text: "لا يبدأ العمل إلا بعد موافقتك على السعر ومدة الإنجاز." },
+              ].map((s) => (
+                <li key={s.title} className="flex gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center bg-sand text-charcoal">
+                    <s.icon aria-hidden className="size-5" strokeWidth={1.5} />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-charcoal">{s.title}</p>
+                    <p className="mt-1 text-sm leading-7 text-muted">{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Link
+              href={`/requests/new/${service.slug}`}
+              className="mt-10 inline-flex w-full items-center justify-center gap-3 rounded-sm bg-gold px-7 py-4 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white sm:w-auto"
+            >
+              ابدأ طلب {service.title}
+              <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+            </Link>
           </div>
         </section>
       </div>

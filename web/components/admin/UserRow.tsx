@@ -1,0 +1,61 @@
+"use client";
+
+import { Loader2 } from "lucide-react";
+import { updateUser } from "@/lib/actions/workflow";
+import { useAction } from "@/components/requests/useAction";
+import { ErrorLine } from "@/components/requests/ActionPanels";
+import { inputClass } from "@/components/ui/controls";
+
+type Role = "client" | "engineer" | "admin";
+
+export default function UserRow({
+  user,
+  self,
+}: {
+  user: { id: string; name: string; phone: string; governorate: string | null; role: Role; isActive: boolean; joined: string; lastLogin: string };
+  self: boolean;
+}) {
+  const a = useAction();
+  return (
+    <li className={`grid gap-3 px-5 py-4 md:grid-cols-[1fr_160px_140px] md:items-center ${user.isActive ? "" : "bg-sand/60"}`}>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-charcoal">
+          {user.name} {self && <span className="text-xs font-normal text-muted">(أنت)</span>}
+          {!user.isActive && <span className="ms-2 text-xs font-normal text-danger">موقوف</span>}
+        </p>
+        <p className="mt-0.5 text-xs text-muted">
+          <span dir="ltr">{user.phone}</span>
+          {user.governorate ? ` · ${user.governorate}` : ""} · انضم {user.joined} · آخر دخول {user.lastLogin}
+        </p>
+        <ErrorLine error={a.error} />
+      </div>
+      <div className="flex items-center gap-2">
+        <label htmlFor={`role-${user.id}`} className="sr-only">
+          الدور
+        </label>
+        <select
+          id={`role-${user.id}`}
+          value={user.role}
+          disabled={self || a.pending}
+          onChange={(e) => a.run(() => updateUser(user.id, { role: e.target.value as Role }))}
+          className={inputClass()}
+        >
+          <option value="client">عميل</option>
+          <option value="engineer">مهندس</option>
+          <option value="admin">مدير</option>
+        </select>
+        {a.pending && <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-muted" />}
+      </div>
+      <button
+        type="button"
+        disabled={self || a.pending}
+        onClick={() => a.run(() => updateUser(user.id, { isActive: !user.isActive }))}
+        className={`rounded-sm border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
+          user.isActive ? "border-danger/40 text-danger hover:bg-danger hover:text-white" : "border-charcoal/20 text-charcoal hover:border-charcoal"
+        }`}
+      >
+        {user.isActive ? "إيقاف الحساب" : "إعادة التفعيل"}
+      </button>
+    </li>
+  );
+}

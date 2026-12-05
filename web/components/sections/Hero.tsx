@@ -25,13 +25,13 @@ export default function Hero() {
           </h1>
 
           <p className="mt-7 max-w-xl text-base leading-9 text-muted md:text-lg">
-            نربط أصحاب المشاريع بالمهندسين والمقاولين ومقدمي الخدمات،
-            ونساعدك على تنظيم أعمال البناء والهندسة من الفكرة إلى التنفيذ.
+            حصر الكميات، مراجعة التصاميم، وثائق المناقصات، والتصميم الهندسي —
+            اطلب الخدمة برقم هاتفك فقط، وتابع عرض السعر والتنفيذ والتسليم من مكان واحد.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-4">
             <Button href="/services" withArrow>
-              اكتشف خدماتنا
+              اطلب خدمة
             </Button>
             <Button href="/#how" variant="outline">
               كيف تعمل المنصة؟

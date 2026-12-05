@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { desc, ilike, or } from "drizzle-orm";
+import { Search } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Loading from "@/components/ui/Loading";
+import UserRow from "@/components/admin/UserRow";
+import { requireUser } from "@/lib/auth/session";
+import { getDb, schema } from "@/lib/db";
+import { formatLocal } from "@/lib/auth/phone";
+import { fmtDate } from "@/lib/format";
+import { btn, inputClass } from "@/components/ui/controls";
+
+export const metadata: Metadata = { title: "المستخدمون | لوحة الإدارة", robots: { index: false } };
+
+export default function UsersPage({ searchParams }: PageProps<"/admin/users">) {
+  return (
+    <>
+      <PageHeader
+        title="المستخدمون والصلاحيات"
+        description="يسجّل الجميع برقم الهاتف. حدّد هنا من هو مهندس أو مدير، أو أوقف حساباً. لا يمكنك تعديل حسابك بنفسك."
+        crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "المستخدمون" }]}
+      />
+      <div className="mx-auto max-w-7xl px-6 py-10">
+        <Suspense fallback={<Loading />}>
+          <UsersList searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/users">["searchParams"] }) {
+  const me = await requireUser(["admin"], "/admin/users");
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  const db = await getDb();
+  const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+  const users = await db
+    .select()
+    .from(schema.users)
+    .where(q ? or(ilike(schema.users.fullName, like), ilike(schema.users.phone, like)) : undefined)
+    .orderBy(desc(schema.users.createdAt))
+    .limit(300);
+
+  return (
+    <div>
+      <form action="/admin/users" className="mb-6 flex gap-3">
+        <label htmlFor="uq" className="sr-only">
+          بحث
+        </label>
+        <input id="uq" name="q" defaultValue={q} placeholder="الاسم أو رقم الهاتف" className={`${inputClass()} max-w-sm`} />
+        <button className={btn.dark}>
+          <Search aria-hidden className="size-4" /> بحث
+        </button>
+      </form>
+      <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+        {users.map((u) => (
+          <UserRow
+            key={u.id}
+            user={{
+              id: u.id,
+              name: u.fullName ?? "بدون اسم",
+              phone: formatLocal(u.phone),
+              governorate: u.governorate,
+              role: u.role,
+              isActive: u.isActive,
+              joined: fmtDate(u.createdAt),
+              lastLogin: u.lastLoginAt ? fmtDate(u.lastLoginAt) : "—",
+            }}
+            self={u.id === me.id}
+          />
+        ))}
+        {users.length === 0 && <li className="p-8 text-center text-sm text-muted">لا يوجد مستخدمون مطابقون.</li>}
+      </ul>
+    </div>
+  );
+}

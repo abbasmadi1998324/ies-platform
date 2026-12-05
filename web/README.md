@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# منصة الحلول الهندسية وخدمات البناء
 
-## Getting Started
+منصة عراقية لطلب الخدمات الهندسية: حصر الكميات، مراجعة التصاميم، وثائق المناقصات، والتصميم الهندسي.
+يدخل العميل برقم هاتفه ورمز تحقق عبر واتساب أو SMS، ويتابع طلبه من الإرسال حتى استلام المخرجات.
 
-First, run the development server:
+## التقنيات
+
+- Next.js 16 (App Router + Cache Components) · React 19 · TypeScript · Tailwind CSS 4
+- PostgreSQL عبر Drizzle ORM (محلياً: PGlite تلقائياً بلا تثبيت)
+- رموز التحقق: Twilio Verify (واتساب مع SMS بديل)
+- الملفات: أي تخزين متوافق مع S3 (روابط رفع/تنزيل موقّعة ومؤقتة)
+
+## التشغيل محلياً
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- لا يلزم أي متغير بيئة: قاعدة PGlite تُنشأ في `.data/pglite` وتُرحَّل تلقائياً، والملفات تُحفظ في `.data/uploads`.
+- رمز التحقق يظهر على شاشة الدخول (بيئة التطوير فقط).
+- لتصبح مديراً: ضع رقمك في `ADMIN_PHONES` داخل `.env.local` ثم ادخل به.
+- لمسح بيانات التجربة: أوقف الخادم واحذف مجلد `.data`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## الأدوار
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| الدور | كيف يُمنح | ما يفعله |
+|---|---|---|
+| عميل | تلقائياً لأي رقم جديد | ينشئ الطلبات، يقبل العرض، يستلم المخرجات ويعتمدها أو يطلب تعديلاً |
+| مدير | `ADMIN_PHONES` أو من صفحة المستخدمين | يفرز الطلبات، يرسل عروض الأسعار، يعيّن المهندس، يراجع الجودة، يسلّم |
+| مهندس | يعيّنه المدير من `/admin/users` | ينفّذ الطلبات المسندة إليه ويقدّم المخرجات للجودة |
 
-## Learn More
+## مسار الطلب
 
-To learn more about Next.js, take a look at the following resources:
+مسودة ← تم الإرسال ← بانتظار التدقيق ← (استكمال بيانات) ← عرض سعر ← موافقة العميل ← تعيين مهندس ← قيد التنفيذ ← مراجعة الجودة ← جاهز للتسليم ← تم التسليم ← مكتمل / طلب تعديل.
+كل انتقال يُسجَّل (من، متى، لماذا) ويولّد إشعاراً داخل المنصة. المنطق في `lib/requests/status.ts` و`lib/requests/core.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## النشر في الإنتاج
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. ما تحتاج تجهيزه
 
-## Deploy on Vercel
+| الخدمة | مقترح | ملاحظات |
+|---|---|---|
+| استضافة Next.js | Vercel أو أي خادم Node 20+ | |
+| PostgreSQL | Supabase / Neon / خادم خاص | استخدم رابط الـ pooler |
+| تخزين ملفات S3 | Cloudflare R2 / Supabase Storage / AWS S3 | حاوية **خاصة** (غير عامة) |
+| Twilio Verify | حساب Twilio + Verify Service | فعّل قناة WhatsApp (تتطلب مرسل واتساب معتمد) وقناة SMS |
+| نطاق | | HTTPS إلزامي (ملف الجلسة `secure`) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 2. متغيرات البيئة
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+انسخ [.env.example](.env.example) واملأ القيم. الإلزامي في الإنتاج:
+`SESSION_SECRET` · `DATABASE_URL` · `ADMIN_PHONES` · `TWILIO_*` · `S3_*`.
+
+بدون Twilio لن يعمل الدخول في الإنتاج (لا يظهر الرمز على الشاشة إلا في التطوير)، وبدون S3 يتعطّل رفع الملفات برسالة واضحة.
+
+### 3. قاعدة البيانات
+
+```bash
+DATABASE_URL=... npm run db:migrate   # قبل كل نشر
+```
+
+أو اضبط `DATABASE_AUTO_MIGRATE=true` لتطبيق الترحيلات عند التشغيل. عند تعديل `lib/db/schema.ts` شغّل `npm run db:generate` وارفع ملف الترحيل الناتج من `drizzle/`.
+
+### 4. CORS لحاوية الملفات
+
+الرفع يتم مباشرة من المتصفح إلى الحاوية برابط موقّع، فيجب السماح بـ `PUT` من نطاقك. مثال (R2 / S3):
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://your-domain.iq"],
+    "AllowedMethods": ["PUT", "GET"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+### 5. البناء والتشغيل
+
+```bash
+npm run build
+npm start
+```
+
+## الفحوصات
+
+```bash
+npm run typecheck   # next typegen + tsc
+npm run lint
+npm run build
+```
+
+## الأمان (ملخص)
+
+- جلسات عشوائية مخزّنة كبصمة SHA-256، ملف `httpOnly` لمدة 30 يوماً، وتُلغى عند إيقاف الحساب.
+- حدود محاولات: 3 رموز لكل رقم / 10 دقائق، 15 لكل IP / ساعة، 8 محاولات خاطئة / 10 دقائق.
+- كل وصول للملفات يمر بفحص الصلاحية ويُسجَّل، والروابط صالحة 5 دقائق فقط. يُتحقق من نوع الملف ببصمته (magic bytes) وحجمه.
+- سجل تدقيق (`audit_logs`) لكل عملية مهمة.
+
+## حدود معروفة
+
+- لا يوجد فحص فيروسات للملفات (التحقق من النوع والحجم فقط).
+- ملفات PDF للتقارير تُنتج عبر «طباعة / حفظ PDF» من المتصفح.
+- الإشعارات داخل المنصة فقط؛ لا تُرسل حالياً رسائل واتساب/SMS بتحديثات الطلب.
+- لا يوجد دفع إلكتروني؛ الدفع يُتفق عليه خارج المنصة.
+- خدمة المناقصات تُعدّ الوثائق؛ لا يوجد سوق لتقديم المقاولين عروضهم داخل المنصة.

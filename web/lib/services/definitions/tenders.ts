@@ -1,0 +1,150 @@
+import type { FormDefinition } from "../form-types";
+import { finalConsents, locationFields, o, projectTypes } from "./common";
+
+export const contractTypes = o([
+  ["turnkey", "تسليم مفتاح"],
+  ["materials_labor", "مواد ومصنعية"],
+  ["labor_only", "مصنعية فقط"],
+  ["specific_works", "أعمال محددة"],
+  ["subcontract", "مقاولة جزئية"],
+  ["supply", "تجهيز مواد"],
+  ["structure", "هيكل إنشائي"],
+  ["finishes", "تشطيبات"],
+  ["electrical", "كهرباء"],
+  ["plumbing", "صحيات"],
+  ["insulation", "عزل"],
+  ["external", "أعمال خارجية"],
+]);
+
+export const tendersForm: FormDefinition = {
+  version: 1,
+  title: (d) => (typeof d.tender_title === "string" ? d.tender_title : undefined),
+  steps: [
+    {
+      key: "info",
+      title: "معلومات التندر",
+      description: "يتولى فريق المنصة تنظيم وثائق التندر ومراجعتها قبل طرحها على المقاولين.",
+      sections: [
+        {
+          key: "info",
+          fields: [
+            { key: "tender_title", label: "عنوان التندر", type: "text", required: true, placeholder: "مثال: تنفيذ هيكل دار سكنية بطابقين" },
+            { key: "project_type", label: "نوع المشروع", type: "select", options: projectTypes, required: true, placeholder: "اختر" },
+            { key: "contract_type", label: "نوع العقد", type: "select", options: contractTypes, required: true, placeholder: "اختر" },
+            ...locationFields,
+            { key: "scope_summary", label: "نطاق العمل", type: "textarea", rows: 4, width: "full", required: true, minLength: 20 },
+            { key: "exclusions", label: "الاستثناءات (أعمال غير مشمولة)", type: "textarea", rows: 2, width: "full" },
+          ],
+        },
+      ],
+    },
+    {
+      key: "schedule",
+      title: "الجدول الزمني",
+      sections: [
+        {
+          key: "schedule",
+          fields: [
+            { key: "expected_start", label: "موعد البدء المتوقع", type: "date", future: true },
+            { key: "duration_days", label: "مدة التنفيذ المتوقعة", type: "number", integer: true, min: 1, max: 3650, unit: "يوم" },
+            { key: "bids_deadline", label: "آخر موعد لاستلام العروض", type: "date", future: true, required: true },
+            { key: "site_visit", label: "زيارة موقع للمقاولين", type: "boolean" },
+            {
+              key: "site_visit_notes",
+              label: "تفاصيل زيارة الموقع",
+              type: "text",
+              showIf: { field: "site_visit", equals: true },
+              required: true,
+            },
+            {
+              key: "payment_preference",
+              label: "طريقة الدفعات المفضلة",
+              type: "select",
+              placeholder: "اختر",
+              options: o([
+                ["milestones", "حسب مراحل الإنجاز"],
+                ["monthly", "شهرية حسب الكشوفات"],
+                ["advance_milestones", "دفعة مقدمة ثم مراحل"],
+                ["to_discuss", "تُحدد لاحقاً"],
+              ]),
+            },
+          ],
+        },
+      ],
+    },
+    {
+      key: "items",
+      title: "البنود",
+      description: "أضف بنود الأعمال. لكل مجموعة أعمال حقول خاصة بها. لا تُدخل قيماً هندسية لا تستند إلى مخطط أو مواصفة.",
+      sections: [
+        {
+          key: "items",
+          fields: [
+            {
+              key: "items_source",
+              label: "طريقة إدخال البنود",
+              type: "radio",
+              required: true,
+              width: "full",
+              options: o([
+                ["manual", "سأدخل البنود الآن"],
+                ["boq_file", "لدي جدول كميات جاهز سأرفقه"],
+                ["platform", "أريد من فريق المنصة إعداد البنود من المخططات"],
+              ]),
+            },
+            {
+              key: "items",
+              label: "بنود الأعمال",
+              type: "tender-items",
+              showIf: { field: "items_source", equals: "manual" },
+              required: true,
+              maxItems: 300,
+              width: "full",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      key: "files",
+      title: "المستندات",
+      sections: [
+        {
+          key: "files",
+          fields: [
+            { key: "f_drawings", label: "المخططات", type: "attachment", accept: ["drawing"], required: true },
+            { key: "f_specs", label: "المواصفات الفنية", type: "attachment", accept: ["doc"] },
+            {
+              key: "f_boq",
+              label: "جدول الكميات",
+              type: "attachment",
+              accept: ["sheet", "doc"],
+              requiredIf: { field: "items_source", equals: "boq_file" },
+            },
+            { key: "f_other", label: "مستندات أخرى", type: "attachment", accept: ["doc", "image"] },
+          ],
+        },
+      ],
+    },
+    {
+      key: "terms",
+      title: "الشروط التعاقدية",
+      description: "اكتب ما يهمك؛ سيصوغ فريق المنصة الشروط في مسودة العقد بعد اختيار العرض.",
+      sections: [
+        {
+          key: "terms",
+          fields: [
+            { key: "t_responsibilities", label: "مسؤوليات الأطراف", type: "textarea", rows: 2, width: "full" },
+            { key: "t_materials", label: "المواد والنقل والتخزين", type: "textarea", rows: 2, width: "full" },
+            { key: "t_delay", label: "التأخير والغرامات", type: "textarea", rows: 2, width: "full" },
+            { key: "t_variations", label: "التعديلات والأعمال الإضافية", type: "textarea", rows: 2, width: "full" },
+            { key: "t_acceptance", label: "الاختبارات والاستلام", type: "textarea", rows: 2, width: "full" },
+            { key: "t_warranty", label: "العيوب والضمان", type: "textarea", rows: 2, width: "full" },
+            { key: "t_other", label: "شروط أخرى", type: "textarea", rows: 2, width: "full" },
+          ],
+        },
+      ],
+    },
+    { key: "review", title: "المراجعة والإرسال", sections: [finalConsents()] },
+  ],
+};

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // حزم الخادم التي تحمّل ملفات WASM/أصلية ولا يجب تجميعها
+  serverExternalPackages: ["@electric-sql/pglite", "postgres", "exceljs"],
   partialPrefetching: true,
   turbopack: {
     rules: {

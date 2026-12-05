@@ -1,0 +1,62 @@
+/** تعريفات محرك النماذج الديناميكية — مشتركة بين المتصفح والخادم */
+
+export type Option = { value: string; label: string };
+
+/** شروط الظهور/الإلزام */
+export type Cond =
+  | { field: string; equals: string | boolean }
+  | { field: string; in: string[] }
+  | { field: string; includes: string } // للحقول متعددة الاختيار
+  | { field: string; includesAny: string[] }
+  | { all: Cond[] }
+  | { any: Cond[] }
+  | { not: Cond };
+
+type Base = {
+  key: string;
+  label: string;
+  hint?: string;
+  showIf?: Cond;
+  required?: boolean;
+  requiredIf?: Cond;
+  width?: "half" | "full";
+};
+
+export type TextField = Base & { type: "text" | "textarea"; placeholder?: string; minLength?: number; maxLength?: number; rows?: number };
+export type NumberField = Base & { type: "number"; min?: number; max?: number; unit?: string; integer?: boolean; placeholder?: string };
+export type ChoiceField = Base & { type: "select" | "radio"; options: Option[]; placeholder?: string };
+export type MultiField = Base & { type: "multiselect"; options: Option[]; selectAllValue?: string; minItems?: number };
+export type BooleanField = Base & { type: "boolean" };
+export type DateField = Base & { type: "date"; future?: boolean };
+export type GovernorateField = Base & { type: "governorate" };
+export type ScalarField = TextField | NumberField | ChoiceField | MultiField | BooleanField | DateField | GovernorateField;
+
+export type RepeatField = Base & {
+  type: "repeat";
+  fields: ScalarField[];
+  minItems?: number;
+  maxItems: number;
+  itemLabel: string;
+  addLabel: string;
+};
+
+export type FileKind = "drawing" | "image" | "sheet" | "doc";
+export type AttachmentField = Base & { type: "attachment"; accept: FileKind[]; maxFiles?: number };
+export type ConsentField = Base & { type: "consent" };
+export type TenderItemsField = Base & { type: "tender-items"; minItems?: number; maxItems: number };
+
+export type Field = ScalarField | RepeatField | AttachmentField | ConsentField | TenderItemsField;
+
+export type Section = { key: string; title?: string; description?: string; showIf?: Cond; fields: Field[] };
+export type Step = { key: string; title: string; description?: string; showIf?: Cond; sections: Section[] };
+
+export type FormDefinition = {
+  version: number;
+  steps: Step[];
+  /** عنوان مختصر للطلب يُستخرج من الإجابات */
+  title: (data: FormData) => string | undefined;
+};
+
+export type FormData = Record<string, unknown>;
+export type FormErrors = Record<string, string>;
+export type AttachmentCounts = Record<string, number>;
