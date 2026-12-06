@@ -2,6 +2,8 @@ import { Download, FileText } from "lucide-react";
 import type { Field, FormData, FormDefinition } from "@/lib/services/form-types";
 import { optionLabel, visibleFields, visibleSteps } from "@/lib/services/engine";
 import { tenderTemplateFields, tenderTemplates, workGroups } from "@/lib/services/tender-templates";
+import { specTypeInfo } from "@/lib/contracts/library";
+import { activeGroups, execLabels, normalizeSpec, supplyLabels } from "@/lib/contracts/spec";
 
 export type SummaryFile = { versionId?: string; name: string; size: number };
 
@@ -52,7 +54,7 @@ export default function FormSummary({
 
 function SummaryItem({ field, data, files, downloadable }: { field: Field; data: FormData; files: SummaryFile[]; downloadable?: boolean }) {
   const value = data[field.key];
-  const wide = field.type === "textarea" || field.type === "repeat" || field.type === "tender-items" || field.type === "multiselect" || field.width === "full";
+  const wide = field.type === "textarea" || field.type === "repeat" || field.type === "tender-items" || field.type === "contract-spec" || field.type === "multiselect" || field.width === "full";
 
   let content: React.ReactNode;
   if (field.type === "attachment") {
@@ -141,6 +143,8 @@ function SummaryItem({ field, data, files, downloadable }: { field: Field; data:
     ) : (
       "—"
     );
+  } else if (field.type === "contract-spec") {
+    content = value ? <SpecSummary value={value} /> : "—";
   } else {
     content = <span className="whitespace-pre-line">{optionLabel(field, value)}</span>;
   }
@@ -149,6 +153,48 @@ function SummaryItem({ field, data, files, downloadable }: { field: Field; data:
     <div className={wide ? "sm:col-span-2" : ""}>
       <dt className="text-xs text-muted">{field.label}</dt>
       <dd className="mt-1 text-sm text-charcoal">{content}</dd>
+    </div>
+  );
+}
+
+/** ملخص مواصفات العمل (نظام فقرات العقد): المجموعات المشمولة وإجابات صاحب العمل */
+function SpecSummary({ value }: { value: unknown }) {
+  const d = normalizeSpec(value);
+  const groups = activeGroups(d);
+  return (
+    <div className="space-y-3">
+      <p className="font-semibold">{specTypeInfo(d.type)?.label ?? "—"}</p>
+      {groups.map((g, gi) => {
+        const answered = g.items.filter((i) => i.status !== "unanswered" && i.status !== "na" && i.status !== "excluded");
+        const off = g.items.filter((i) => i.status === "na" || i.status === "excluded");
+        const gs = d.groups[g.key];
+        return (
+          <div key={g.key} className="border border-charcoal/10 p-3">
+            <p className="text-sm font-semibold text-charcoal">
+              {gi + 1}. {g.label}
+            </p>
+            {gs?.supply && (
+              <p className="mt-0.5 text-xs text-muted">
+                توفير المواد: {supplyLabels[gs.supply]} · التنفيذ: {gs.exec === "other" ? gs.execOther : gs.exec ? execLabels[gs.exec] : "—"}
+              </p>
+            )}
+            {answered.length ? (
+              <dl className="mt-2 space-y-1.5 text-xs">
+                {answered.map((i) => (
+                  <div key={i.id}>
+                    <dt className="inline font-medium text-charcoal">{i.title}: </dt>
+                    <dd className="inline whitespace-pre-line text-charcoal">{i.state.first?.trim() || "—"}</dd>
+                    {i.state.review && <span className="ms-2 text-danger">(تحتاج مراجعة فنية)</span>}
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="mt-1 text-xs text-muted">لا توجد إجابات.</p>
+            )}
+            {off.length > 0 && <p className="mt-2 text-[11px] text-muted">غير منطبقة أو غير مشمولة: {off.map((i) => i.title).join("، ")}</p>}
+          </div>
+        );
+      })}
     </div>
   );
 }

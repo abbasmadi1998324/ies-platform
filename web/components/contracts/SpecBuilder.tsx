@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, ChevronDown, Eye, FileCheck2, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { btn, card, inputClass } from "@/components/ui/controls";
@@ -29,6 +29,13 @@ import {
 import { issueContract, saveContractDraft } from "@/lib/actions/contracts";
 import { Choice, Labeled, TextArea, TextInput, YesNo } from "./bits";
 import { StepClauses, StepIntro, StepMoney, type Update } from "./MoneyClauses";
+
+/** وضع التندر: صاحب العمل وحده يجيب عن الفقرات، والمقاولون يردّون بعروضهم (لا موافقة طرف ثانٍ) */
+export const TenderMode = createContext(false);
+const useTender = () => useContext(TenderMode);
+type ItemStatusKey = keyof typeof statusInfo;
+const statusLabel = (st: ItemStatusKey, tender: boolean) => (tender && st === "awaiting" ? "تمت الإجابة" : statusInfo[st].label);
+const statusTone = (st: ItemStatusKey, tender: boolean) => (tender && st === "awaiting" ? "ok" : statusInfo[st].tone);
 
 type Props = {
   id?: string;
@@ -275,7 +282,8 @@ function Section({ k, children }: { k: SectionKey; children: ReactNode }) {
 
 /* ───────────── نوع العقد ───────────── */
 
-function StepType({ data, update }: { data: SpecData; update: Update }) {
+export function StepType({ data, update }: { data: SpecData; update: Update }) {
+  const tender = useTender();
   return (
     <section>
       <StepIntro title="نوع العقد" text="كل نوع يعرض فقرات العمل المناسبة له. يمكنكم دائماً إضافة فقرات أو مجموعات أخرى." />
@@ -299,6 +307,11 @@ function StepType({ data, update }: { data: SpecData; update: Update }) {
           );
         })}
       </div>
+      {tender ? (
+        <div className="mt-6 border border-charcoal/10 bg-sand p-5 text-sm leading-7 text-muted">
+          أجب عن أسئلة «هل توجد…؟» ثم عن سؤال كل فقرة عمل. هذه الإجابات هي المواصفات التي يسعّر عليها المقاولون، وتُنقل كما هي إلى عقد المقاولة بعد اختيار العرض. الفقرة التي لا تخص مشروعك علّمها «غير منطبقة».
+        </div>
+      ) : (
       <div className="mt-8 border border-charcoal/10 bg-sand p-5 text-sm leading-7 text-muted">
         <p className="font-semibold text-charcoal">شلون يُبنى العقد؟</p>
         <p className="mt-1">
@@ -307,6 +320,7 @@ function StepType({ data, update }: { data: SpecData; update: Update }) {
         </p>
         <p className="mt-1">لا يصدر العقد مع وجود فقرة إلزامية غير محسومة. المنصة ليست طرفاً في العقد ولا تراجع محتواه، والقيم الفنية تستند إلى تصميمكم ومواصفاتكم والكود المعتمد.</p>
       </div>
+      )}
     </section>
   );
 }
@@ -408,7 +422,7 @@ function StepParties({ data, update, show }: { data: SpecData; update: Update; s
 
 /* ───────────── الأعمال المشمولة ───────────── */
 
-function StepScope({ data, update, show }: { data: SpecData; update: Update; show: (p: string) => boolean }) {
+export function StepScope({ data, update, show }: { data: SpecData; update: Update; show: (p: string) => boolean }) {
   const info = specTypeInfo(data.type)!;
   const groups = groupsForType(data.type).filter((g) => !g.always);
   const setHas = (key: string, v: boolean) => update((d) => void (d.groups[key] = { ...(d.groups[key] ?? {}), has: v }));
@@ -519,9 +533,11 @@ function StepScope({ data, update, show }: { data: SpecData; update: Update; sho
 
 /* ───────────── فقرات العمل ───────────── */
 
-function StepItems({ data, update, show, showMissing }: { data: SpecData; update: Update; show: (p: string) => boolean; showMissing: boolean }) {
+export function StepItems({ data, update, show, showMissing }: { data: SpecData; update: Update; show: (p: string) => boolean; showMissing: boolean }) {
+  const tender = useTender();
   const groups = activeGroups(data);
   const counts = statusCounts(data);
+  const keys = (Object.keys(statusInfo) as ItemStatusKey[]).filter((k) => !tender || !["proposal", "agreed"].includes(k));
   const setItem = (id: string, fn: (s: ItemState) => void) =>
     update((d) => {
       const s = (d.items[id] ??= {});
@@ -531,12 +547,16 @@ function StepItems({ data, update, show, showMissing }: { data: SpecData; update
     <section className="space-y-4">
       <StepIntro
         title="فقرات العمل"
-        text="لكل فقرة: يجيب الطرف الأول، ثم يضغط الطرف الثاني «موافق» أو يقترح تعديلاً. الفقرة التي لا تخص مشروعكم علّموها «غير منطبقة». النصوص الرمادية أمثلة فقط ولا تدخل العقد."
+        text={
+          tender
+            ? "أجب عن سؤال كل فقرة بما تريده في مشروعك. الفقرة التي لا تخص مشروعك علّمها «غير منطبقة»، وإذا لم تكن متأكداً علّمها «تحتاج مراجعة فنية» ليراجعها فريق المنصة. النصوص الرمادية أمثلة فقط."
+            : "لكل فقرة: يجيب الطرف الأول، ثم يضغط الطرف الثاني «موافق» أو يقترح تعديلاً. الفقرة التي لا تخص مشروعكم علّموها «غير منطبقة». النصوص الرمادية أمثلة فقط ولا تدخل العقد."
+        }
       />
       <div className="flex flex-wrap gap-2 text-xs">
-        {(Object.keys(statusInfo) as (keyof typeof statusInfo)[]).map((k) => (
-          <span key={k} className={`rounded-sm px-2 py-1 ${toneClass[statusInfo[k].tone]}`}>
-            {statusInfo[k].label}: {counts[k]}
+        {keys.map((k) => (
+          <span key={k} className={`rounded-sm px-2 py-1 ${toneClass[statusTone(k, tender)]}`}>
+            {statusLabel(k, tender)}: {counts[k]}
           </span>
         ))}
       </div>
@@ -564,11 +584,14 @@ function GroupCard({
   show: (p: string) => boolean;
   showMissing: boolean;
 }) {
+  const tender = useTender();
   const [open, setOpen] = useState(index === 0);
   const gs = data.groups[g.key];
-  const agreed = g.items.filter((i) => i.status === "agreed").length;
-  const blocking = g.items.filter((i) => ["review", "proposal", "awaiting"].includes(i.status) || (i.required && i.status === "unanswered")).length;
+  const agreed = g.items.filter((i) => i.status === (tender ? "awaiting" : "agreed")).length;
+  const blocking = g.items.filter((i) => blockingStatus(i, tender)).length;
   const needsResp = !g.def?.always;
+  const info = specTypeInfo(data.type);
+  const role = (label: string) => (info ? label.replace("الطرف الأول", `الطرف الأول (${info.first})`).replace("الطرف الثاني", `الطرف الثاني (${info.second})`) : label);
   const setGroup = (fn: (s: NonNullable<SpecData["groups"][string]>) => void) => update((d) => fn((d.groups[g.key] ??= {})));
 
   return (
@@ -580,7 +603,7 @@ function GroupCard({
         </span>
         <span className="flex items-center gap-3 text-xs">
           <span className="text-muted">
-            متفق عليها {agreed} من {g.items.length}
+            {tender ? "تمت الإجابة" : "متفق عليها"} {agreed} من {g.items.length}
           </span>
           {blocking > 0 && <span className={`font-semibold ${showMissing ? "text-danger" : "text-muted"}`}>غير محسومة {blocking}</span>}
           <ChevronDown className={`size-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
@@ -595,7 +618,7 @@ function GroupCard({
                   label="مسؤولية توفير المواد"
                   value={gs?.supply}
                   missing={show(`groups.${g.key}.supply`)}
-                  options={Object.entries(supplyLabels).map(([value, label]) => ({ value: value as "first", label }))}
+                  options={Object.entries(supplyLabels).map(([value, label]) => ({ value: value as "first", label: role(label) }))}
                   onChange={(v) => setGroup((s) => void (s.supply = v))}
                 />
               </Labeled>
@@ -604,7 +627,7 @@ function GroupCard({
                   label="مسؤولية التنفيذ"
                   value={gs?.exec}
                   missing={show(`groups.${g.key}.exec`)}
-                  options={Object.entries(execLabels).map(([value, label]) => ({ value: value as "second", label }))}
+                  options={Object.entries(execLabels).map(([value, label]) => ({ value: value as "second", label: role(label) }))}
                   onChange={(v) => setGroup((s) => void (s.exec = v))}
                 />
                 {gs?.exec === "other" && (
@@ -627,7 +650,7 @@ function GroupCard({
   );
 }
 
-const blockingStatus = (i: ActiveItem) => ["review", "proposal", "awaiting"].includes(i.status) || (i.required && i.status === "unanswered");
+const blockingStatus = (i: ActiveItem, tender: boolean) => (tender ? false : ["review", "proposal", "awaiting"].includes(i.status)) || (i.required && i.status === "unanswered");
 
 function ItemCard({
   item: i,
@@ -644,10 +667,10 @@ function ItemCard({
   setItem: (id: string, fn: (s: ItemState) => void) => void;
   showMissing: boolean;
 }) {
+  const tender = useTender();
   const [open, setOpen] = useState(false);
   const s = i.state;
-  const st = statusInfo[i.status];
-  const red = showMissing && blockingStatus(i);
+  const red = showMissing && blockingStatus(i, tender);
   const off = i.status === "na" || i.status === "excluded";
   const custom = i.custom ? data.customItems.find((c) => c.id === i.id) : undefined;
   const fid = `it-${i.id.replace(/[^\w-]/g, "-")}`;
@@ -665,7 +688,7 @@ function ItemCard({
           </span>
           {!open && i.question && <span className="mt-0.5 block truncate text-xs text-muted">{i.question}</span>}
         </span>
-        <span className={`shrink-0 rounded-sm px-2 py-0.5 text-[11px] font-medium ${toneClass[st.tone]}`}>{st.label}</span>
+        <span className={`shrink-0 rounded-sm px-2 py-0.5 text-[11px] font-medium ${toneClass[statusTone(i.status, tender)]}`}>{statusLabel(i.status, tender)}</span>
       </button>
       {open && (
         <div className="space-y-4 border-t border-charcoal/10 px-4 py-4">
@@ -683,7 +706,7 @@ function ItemCard({
 
           {!off && (
             <>
-              <Labeled id={`${fid}-first`} label="إجابة الطرف الأول">
+              <Labeled id={`${fid}-first`} label={tender ? "المواصفة المطلوبة (إجابة صاحب العمل)" : "إجابة الطرف الأول"}>
                 <TextArea
                   id={`${fid}-first`}
                   value={s.first}
@@ -699,7 +722,7 @@ function ItemCard({
                 />
               </Labeled>
 
-              {s.first?.trim() && (
+              {!tender && s.first?.trim() && (
                 <div className="border-s-2 border-gold/60 ps-4">
                   <p className="mb-2 text-sm font-medium text-charcoal">رد الطرف الثاني</p>
                   <div className="flex flex-wrap gap-2">
@@ -754,7 +777,7 @@ function ItemCard({
                 </div>
               )}
 
-              {i.status === "agreed" && (
+              {!tender && i.status === "agreed" && (
                 <div className="border border-gold/50 bg-gold/5 p-3">
                   <p className="text-xs font-semibold text-charcoal">المواصفة النهائية المتفق عليها</p>
                   <p className="mt-1 whitespace-pre-line text-sm leading-7 text-charcoal">{s.final}</p>

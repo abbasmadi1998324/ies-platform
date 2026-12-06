@@ -1,14 +1,15 @@
 import type { FormDefinition } from "../form-types";
 import { finalConsents, locationFields, o, projectTypes } from "./common";
 
-/** ثلاثة أنواع فقط — مطابقة لأداة العقود */
-export const contractTypes = o([
+/** حقل «نوع العقد» في النموذج السابق — يظهر فقط في الطلبات القديمة التي تحمل قيمة له.
+ * الطلبات الجديدة تختار النوع ضمن «مواصفات العمل» (نظام فقرات العقد، الأنواع الخمسة). */
+const oldContractTypes = o([
   ["structure", "عقد هيكل"],
   ["finishes", "عقد تشطيبات"],
   ["turnkey", "عقد تسليم مفتاح"],
 ]);
 
-/** أنواع أُلغيت — تبقى لعرض الطلبات القديمة فقط */
+/** أنواع أُلغيت قبل ذلك — لعرض الطلبات القديمة فقط */
 const legacyContractTypes = o([
   ["materials_labor", "العمل مع تجهيز المواد"],
   ["labor_only", "العمل فقط (المواد على صاحب العمل)"],
@@ -22,7 +23,7 @@ const legacyContractTypes = o([
 ]);
 
 export const tendersForm: FormDefinition = {
-  version: 1,
+  version: 2,
   singlePage: true,
   title: (d) => (typeof d.tender_title === "string" ? d.tender_title : undefined),
   steps: [
@@ -36,13 +37,19 @@ export const tendersForm: FormDefinition = {
           fields: [
             { key: "tender_title", label: "عنوان التندر", type: "text", required: true, placeholder: "مثال: تنفيذ هيكل دار سكنية بطابقين" },
             { key: "project_type", label: "نوع المشروع", type: "select", options: projectTypes, required: true, placeholder: "اختر" },
-            { key: "contract_type", label: "نوع العقد", type: "select", options: contractTypes, legacyOptions: legacyContractTypes, required: true, placeholder: "اختر" },
+            { key: "contract_type", label: "نوع العقد (النموذج السابق)", type: "select", options: oldContractTypes, legacyOptions: legacyContractTypes, showIf: { field: "contract_type", exists: true }, placeholder: "اختر" },
             ...locationFields,
-            { key: "scope_summary", label: "نطاق العمل", type: "textarea", rows: 4, width: "full", required: true, minLength: 20 },
+            { key: "scope_summary", label: "وصف مختصر للعمل", type: "textarea", rows: 3, width: "full", required: true, minLength: 10, placeholder: "مثال: بناء هيكل دار سكنية بطابقين على قطعة 200 م²" },
             { key: "exclusions", label: "الاستثناءات (أعمال غير مشمولة)", type: "textarea", rows: 2, width: "full" },
           ],
         },
       ],
+    },
+    {
+      key: "spec",
+      title: "مواصفات العمل",
+      description: "نفس نظام فقرات عقد المقاولة: اختر نوع العقد، أجب عن أسئلة «هل توجد…؟»، ثم أجب عن سؤال كل فقرة عمل. يسعّر المقاولون على هذه المواصفات، وتُنقل إلى العقد بعد اختيار العرض.",
+      sections: [{ key: "spec", fields: [{ key: "spec", label: "مواصفات العمل", type: "contract-spec", required: true, width: "full" }] }],
     },
     {
       key: "schedule",
@@ -80,8 +87,8 @@ export const tendersForm: FormDefinition = {
     },
     {
       key: "items",
-      title: "البنود",
-      description: "أضف بنود الأعمال. لكل مجموعة أعمال حقول خاصة بها. لا تُدخل قيماً هندسية لا تستند إلى مخطط أو مواصفة.",
+      title: "جدول الكميات",
+      description: "الكميات التي يسعّر عليها المقاولون. المواصفات نفسها تُحدد في «مواصفات العمل» أعلاه. لا تُدخل قيماً هندسية لا تستند إلى مخطط.",
       sections: [
         {
           key: "items",
@@ -134,17 +141,17 @@ export const tendersForm: FormDefinition = {
     },
     {
       key: "terms",
-      title: "الشروط التعاقدية",
-      description: "اكتب ما يهمك؛ سيصوغ فريق المنصة الشروط في مسودة العقد بعد اختيار العرض.",
+      title: "شروط إضافية",
+      description: "مسؤولية المواد والتنفيذ والفحص والاستلام تُحدد لكل مجموعة وفقرة في «مواصفات العمل». اكتب هنا ما يهمك غير ذلك.",
       sections: [
         {
           key: "terms",
           fields: [
-            { key: "t_responsibilities", label: "مسؤوليات الأطراف", type: "textarea", rows: 2, width: "full" },
-            { key: "t_materials", label: "المواد والنقل والتخزين", type: "textarea", rows: 2, width: "full" },
+            { key: "t_responsibilities", label: "مسؤوليات الأطراف (النموذج السابق)", type: "textarea", rows: 2, width: "full", showIf: { field: "t_responsibilities", exists: true } },
+            { key: "t_materials", label: "المواد والنقل والتخزين (النموذج السابق)", type: "textarea", rows: 2, width: "full", showIf: { field: "t_materials", exists: true } },
             { key: "t_delay", label: "التأخير والغرامات", type: "textarea", rows: 2, width: "full" },
             { key: "t_variations", label: "التعديلات والأعمال الإضافية", type: "textarea", rows: 2, width: "full" },
-            { key: "t_acceptance", label: "الاختبارات والاستلام", type: "textarea", rows: 2, width: "full" },
+            { key: "t_acceptance", label: "الاختبارات والاستلام (النموذج السابق)", type: "textarea", rows: 2, width: "full", showIf: { field: "t_acceptance", exists: true } },
             { key: "t_warranty", label: "العيوب والضمان", type: "textarea", rows: 2, width: "full" },
             { key: "t_other", label: "شروط أخرى", type: "textarea", rows: 2, width: "full" },
           ],

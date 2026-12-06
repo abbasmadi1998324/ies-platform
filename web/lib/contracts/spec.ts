@@ -218,25 +218,14 @@ export type Issue = { section: SectionKey; path: string; message: string; group?
 
 const filled = (v: string | undefined) => !!v && v.trim().length > 0;
 
-export function validateSpec(d: SpecData): Issue[] {
-  const issues: Issue[] = [];
-  const add = (section: SectionKey, path: string, message: string, group?: string) => issues.push({ section, path, message, group });
+
+type AddIssue = (section: SectionKey, path: string, message: string, group?: string) => void;
+
+/** التحقق من الأعمال المشمولة وفقرات العمل — مشترك بين العقد وطلب التندر.
+ * tender = صاحب العمل وحده يجيب (المقاولون يردّون بعروضهم)، فلا موافقة طرف ثانٍ. */
+function scopeIssues(d: SpecData, add: AddIssue, tender: boolean) {
   const info = specTypeInfo(d.type);
-  if (!info) {
-    add("type", "type", "اختر نوع العقد");
-    return issues;
-  }
-
-  if (!filled(d.contractDate)) add("parties", "contractDate", "تاريخ تحرير العقد");
-  for (const [k, label] of [["first", `الطرف الأول (${info.first})`], ["second", `الطرف الثاني (${info.second})`]] as const) {
-    const p = d.parties[k];
-    if (!filled(p.name) || p.name!.trim().length < 3) add("parties", `parties.${k}.name`, `اسم ${label}`);
-    if (!filled(p.address)) add("parties", `parties.${k}.address`, `عنوان ${label}`);
-  }
-  if (!filled(d.project.governorate)) add("parties", "project.governorate", "محافظة المشروع");
-  if (!filled(d.project.address)) add("parties", "project.address", "موقع المشروع");
-  if (!filled(d.project.buildingType)) add("parties", "project.buildingType", "نوع البناء");
-
+  if (!info) return;
   /* الأعمال المشمولة */
   const groups = groupsForType(d.type);
   if (info.pick) {
@@ -270,13 +259,40 @@ export function validateSpec(d: SpecData): Issue[] {
     for (const i of g.items) {
       if (i.custom && !filled(d.customItems.find((c) => c.id === i.id)?.title)) add("items", `items.${i.id}.title`, `${g.label}: عنوان الفقرة المضافة`, g.key);
       const s = i.status;
+      if (tender) {
+        if (s === "unanswered" && i.required) add("items", `items.${i.id}`, `${g.label}: ${i.title} — فقرة إلزامية لم تتم الإجابة عنها`, g.key);
+        continue;
+      }
       if (s === "review") add("items", `items.${i.id}`, `${g.label}: ${i.title} — تحتاج مراجعة فنية`, g.key);
       else if (s === "proposal") add("items", `items.${i.id}`, `${g.label}: ${i.title} — يوجد اقتراح تعديل لم يُحسم`, g.key);
       else if (s === "awaiting") add("items", `items.${i.id}`, `${g.label}: ${i.title} — بانتظار الطرف الثاني`, g.key);
       else if (s === "unanswered" && i.required) add("items", `items.${i.id}`, `${g.label}: ${i.title} — فقرة إلزامية لم تتم الإجابة عنها`, g.key);
     }
   }
-  if (!active.some((g) => g.items.some(inContract) && !g.def?.always)) add("items", "items", "لا توجد أي فقرة عمل متفق عليها");
+  const counted = (i: ActiveItem) => (tender ? !["unanswered", "na", "excluded"].includes(i.status) : inContract(i));
+  if (!active.some((g) => g.items.some(counted) && !g.def?.always)) add("items", "items", tender ? "أجب عن فقرة عمل واحدة على الأقل" : "لا توجد أي فقرة عمل متفق عليها");
+}
+
+export function validateSpec(d: SpecData): Issue[] {
+  const issues: Issue[] = [];
+  const add = (section: SectionKey, path: string, message: string, group?: string) => issues.push({ section, path, message, group });
+  const info = specTypeInfo(d.type);
+  if (!info) {
+    add("type", "type", "اختر نوع العقد");
+    return issues;
+  }
+
+  if (!filled(d.contractDate)) add("parties", "contractDate", "تاريخ تحرير العقد");
+  for (const [k, label] of [["first", `الطرف الأول (${info.first})`], ["second", `الطرف الثاني (${info.second})`]] as const) {
+    const p = d.parties[k];
+    if (!filled(p.name) || p.name!.trim().length < 3) add("parties", `parties.${k}.name`, `اسم ${label}`);
+    if (!filled(p.address)) add("parties", `parties.${k}.address`, `عنوان ${label}`);
+  }
+  if (!filled(d.project.governorate)) add("parties", "project.governorate", "محافظة المشروع");
+  if (!filled(d.project.address)) add("parties", "project.address", "موقع المشروع");
+  if (!filled(d.project.buildingType)) add("parties", "project.buildingType", "نوع البناء");
+
+  scopeIssues(d, add, false);
 
   /* المبلغ والمدة */
   if (!d.money.method) add("money", "money.method", "طريقة تحديد مبلغ العقد");
@@ -328,4 +344,37 @@ export function statusCounts(d: SpecData) {
   const counts: Record<ItemStatus, number> = { unanswered: 0, awaiting: 0, proposal: 0, agreed: 0, excluded: 0, na: 0, review: 0 };
   for (const g of activeGroups(d)) for (const i of g.items) counts[i.status]++;
   return counts;
+}
+
+/* ───────────── مواصفات التندر ───────────── */
+
+/** الجزء الذي يُحفظ في طلب التندر: النوع والأعمال المشمولة وإجابات صاحب العمل عن الفقرات */
+export type TenderSpec = Pick<SpecData, "schema" | "type" | "groups" | "items" | "customGroups" | "customItems">;
+
+const str = (v: unknown, max = 4000) => (typeof v === "string" ? v.slice(0, max) : undefined);
+
+export function sanitizeTenderSpec(raw: unknown): TenderSpec {
+  const d = normalizeSpec(raw);
+  const items: Record<string, ItemState> = {};
+  for (const [k, v] of Object.entries(d.items).slice(0, 600)) {
+    const x = obj<ItemState>(v);
+    const details = Object.fromEntries(Object.entries(obj<Record<string, unknown>>(x.details)).map(([dk, dv]) => [dk, str(dv, 2000)]).filter(([, dv]) => dv));
+    items[k.slice(0, 80)] = { first: str(x.first), details, notes: str(x.notes, 2000), na: x.na === true || undefined, excluded: x.excluded === true || undefined, review: x.review === true || undefined };
+  }
+  return {
+    schema: 2,
+    type: d.type,
+    groups: d.groups,
+    items,
+    customGroups: d.customGroups.slice(0, 30).map((c) => ({ id: String(c.id).slice(0, 40), label: str(c.label, 200) })),
+    customItems: d.customItems.slice(0, 200).map((c) => ({ id: String(c.id).slice(0, 40), group: String(c.group).slice(0, 40), title: str(c.title, 200), question: str(c.question, 500) })),
+  };
+}
+
+export function validateTenderSpec(raw: unknown): Issue[] {
+  const d = normalizeSpec(raw);
+  const issues: Issue[] = [];
+  if (!specTypeInfo(d.type)) return [{ section: "type", path: "type", message: "اختر نوع العقد" }];
+  scopeIssues(d, (section, path, message, group) => issues.push({ section, path, message, group }), true);
+  return issues;
 }

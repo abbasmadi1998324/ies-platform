@@ -10,7 +10,8 @@ export type Cond =
   | { field: string; includesAny: string[] }
   | { all: Cond[] }
   | { any: Cond[] }
-  | { not: Cond };
+  | { not: Cond }
+  | { field: string; exists: boolean }; // لعرض حقول النموذج السابق في الطلبات القديمة فقط
 
 type Base = {
   key: string;
@@ -51,7 +52,9 @@ export type AttachmentField = Base & { type: "attachment"; accept: FileKind[]; m
 export type ConsentField = Base & { type: "consent" };
 export type TenderItemsField = Base & { type: "tender-items"; minItems?: number; maxItems: number };
 
-export type Field = ScalarField | RepeatField | AttachmentField | ConsentField | TenderItemsField;
+/** مواصفات العمل بنظام فقرات العقد (lib/contracts/library.ts) — نوع العقد، الأعمال المشمولة، وإجابات صاحب العمل */
+export type ContractSpecField = Base & { type: "contract-spec" };
+export type Field = ScalarField | RepeatField | AttachmentField | ConsentField | TenderItemsField | ContractSpecField;
 
 export type Section = { key: string; title?: string; description?: string; showIf?: Cond; fields: Field[] };
 export type Step = { key: string; title: string; description?: string; showIf?: Cond; sections: Section[] };

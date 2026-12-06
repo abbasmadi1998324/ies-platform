@@ -11,6 +11,7 @@ import { saveDraft, submitRequest } from "@/lib/actions/wizard";
 import FieldControl from "./FieldControl";
 import RepeatControl from "./RepeatControl";
 import TenderItemsControl from "./TenderItemsControl";
+import ContractSpecControl from "./ContractSpecControl";
 import AttachmentControl, { type UploadedFile } from "./AttachmentControl";
 import FormSummary from "@/components/requests/FormSummary";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
@@ -99,9 +100,10 @@ export default function Wizard(props: Props) {
     return () => clearTimeout(t);
   }, [data, persist, stepIndex, single]);
 
+  /** القيمة أو دالة تأخذ القيمة السابقة (للحقول المركبة التي تتغير عدة مرات قبل إعادة العرض) */
   const update = (key: string, value: unknown) => {
     dirty.current = true;
-    setData((d) => ({ ...d, [key]: value }));
+    setData((d) => ({ ...d, [key]: typeof value === "function" ? (value as (prev: unknown) => unknown)(d[key]) : value }));
     setErrors((e) => {
       if (!Object.keys(e).some((k) => k === key || k.startsWith(`${key}.`))) return e;
       const next = { ...e };
@@ -219,7 +221,7 @@ export default function Wizard(props: Props) {
     if (!evalCond(field.showIf, data)) return null;
     const required = isRequired(field, data);
     const id = `f-${field.key}`;
-    const full = field.width === "full" || ["textarea", "multiselect", "repeat", "tender-items", "attachment", "consent", "radio"].includes(field.type);
+    const full = field.width === "full" || ["textarea", "multiselect", "repeat", "tender-items", "contract-spec", "attachment", "consent", "radio"].includes(field.type);
     let control: React.ReactNode;
 
     switch (field.type) {
@@ -228,6 +230,18 @@ export default function Wizard(props: Props) {
         break;
       case "tender-items":
         control = <TenderItemsControl field={field} value={data[field.key]} onChange={(v) => update(field.key, v)} errors={errors} />;
+        break;
+      case "contract-spec":
+        control = (
+          <div id={id}>
+            <ContractSpecControl fieldKey={field.key} value={data[field.key]} onChange={(v) => update(field.key, v)} errors={errors} />
+            {errors[field.key] && (
+              <p role="alert" className="mt-4 border border-danger/30 bg-danger/5 p-3 text-xs font-medium leading-6 text-danger">
+                {errors[field.key]}
+              </p>
+            )}
+          </div>
+        );
         break;
       case "attachment":
         control = (

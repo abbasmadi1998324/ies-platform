@@ -12,6 +12,7 @@ import type {
   Step,
 } from "./form-types";
 import { tenderTemplates, tenderTemplateFields, workGroups } from "./tender-templates";
+import { sanitizeTenderSpec, validateTenderSpec } from "@/lib/contracts/spec";
 
 /* ───────────── الشروط ───────────── */
 
@@ -21,6 +22,7 @@ export function evalCond(cond: Cond | undefined, data: FormData): boolean {
   if ("any" in cond) return cond.any.some((c) => evalCond(c, data));
   if ("not" in cond) return !evalCond(cond.not, data);
   const value = data[cond.field];
+  if ("exists" in cond) return (value !== undefined && value !== null && value !== "") === cond.exists;
   if ("equals" in cond) return value === cond.equals;
   if ("in" in cond) return typeof value === "string" && cond.in.includes(value);
   if ("includes" in cond) return Array.isArray(value) && value.includes(cond.includes);
@@ -87,6 +89,8 @@ export function sanitize(def: FormDefinition, input: FormData): FormData {
             });
           } else if (field.type === "tender-items") {
             out[field.key] = sanitizeTenderItems(raw, field.maxItems);
+          } else if (field.type === "contract-spec") {
+            out[field.key] = raw === undefined || raw === null ? undefined : sanitizeTenderSpec(raw);
           } else {
             out[field.key] = normalizeScalar(field, raw);
           }
@@ -193,6 +197,12 @@ export function validateFields(fields: Field[], data: FormData, attachments: Att
           if (e) errors[`${field.key}.${i}.${sub.key}`] = e;
         }
       });
+      continue;
+    }
+    if (field.type === "contract-spec") {
+      const issues = value ? validateTenderSpec(value) : [{ path: "type", message: "اختر نوع العقد" }];
+      if (issues.length) errors[field.key] = `باقي ${issues.length} نقطة في مواصفات العمل: ${issues.slice(0, 3).map((i) => i.message).join("، ")}${issues.length > 3 ? "…" : ""}`;
+      for (const i of issues) errors[`${field.key}.${i.path}`] = i.message;
       continue;
     }
     if (field.type === "tender-items") {
