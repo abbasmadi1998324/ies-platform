@@ -24,7 +24,13 @@ type Base = {
 
 export type TextField = Base & { type: "text" | "textarea"; placeholder?: string; minLength?: number; maxLength?: number; rows?: number };
 export type NumberField = Base & { type: "number"; min?: number; max?: number; unit?: string; integer?: boolean; placeholder?: string };
-export type ChoiceField = Base & { type: "select" | "radio"; options: Option[]; placeholder?: string };
+export type ChoiceField = Base & {
+  type: "select" | "radio";
+  options: Option[];
+  placeholder?: string;
+  /** خيارات أُلغيت: لا تظهر للاختيار، لكن تُعرض تسميتها في الطلبات القديمة */
+  legacyOptions?: Option[];
+};
 export type MultiField = Base & { type: "multiselect"; options: Option[]; selectAllValue?: string; minItems?: number };
 export type BooleanField = Base & { type: "boolean" };
 export type DateField = Base & { type: "date"; future?: boolean };

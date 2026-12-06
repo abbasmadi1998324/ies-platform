@@ -247,7 +247,7 @@ export function optionLabel(field: Field, value: unknown): string {
   if (value === undefined || value === null || value === "") return "—";
   if (field.type === "select" || field.type === "radio" || field.type === "multiselect") {
     const values = Array.isArray(value) ? value : [value];
-    return values.map((v) => field.options.find((o) => o.value === v)?.label ?? String(v)).join("، ") || "—";
+    return values.map((v) => (field.options.find((o) => o.value === v) ?? ("legacyOptions" in field ? field.legacyOptions?.find((o) => o.value === v) : undefined))?.label ?? String(v)).join("، ") || "—";
   }
   if (field.type === "boolean") return value === true ? "نعم" : value === false ? "لا" : "—";
   if (field.type === "number") return `${Number(value).toLocaleString("ar-IQ")}${field.unit ? ` ${field.unit}` : ""}`;

@@ -64,6 +64,14 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
                 اطلب الخدمة الآن
                 <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
               </Link>
+              {service.slug === "tenders" && (
+                <Link
+                  href="/contracts/new"
+                  className="mt-8 inline-flex items-center gap-3 rounded-sm border border-charcoal/20 bg-white px-7 py-3.5 text-sm font-semibold text-charcoal transition-colors hover:border-charcoal sm:ms-3"
+                >
+                  أنشئ عقد مقاولة بنفسك
+                </Link>
+              )}
             </div>
           </div>
         </div>

@@ -1,15 +1,20 @@
 import type { FormDefinition } from "../form-types";
 import { finalConsents, locationFields, o, projectTypes } from "./common";
 
+/** ثلاثة أنواع فقط — مطابقة لأداة العقود */
 export const contractTypes = o([
-  ["turnkey", "تسليم مفتاح"],
+  ["structure", "عقد هيكل"],
+  ["finishes", "عقد تشطيبات"],
+  ["turnkey", "عقد تسليم مفتاح"],
+]);
+
+/** أنواع أُلغيت — تبقى لعرض الطلبات القديمة فقط */
+const legacyContractTypes = o([
   ["materials_labor", "العمل مع تجهيز المواد"],
   ["labor_only", "العمل فقط (المواد على صاحب العمل)"],
   ["specific_works", "أعمال محددة"],
   ["subcontract", "مقاولة ثانوية"],
   ["supply", "تجهيز مواد"],
-  ["structure", "هيكل إنشائي"],
-  ["finishes", "تشطيبات"],
   ["electrical", "كهرباء"],
   ["plumbing", "صحيات"],
   ["insulation", "عزل"],
@@ -30,7 +35,7 @@ export const tendersForm: FormDefinition = {
           fields: [
             { key: "tender_title", label: "عنوان التندر", type: "text", required: true, placeholder: "مثال: تنفيذ هيكل دار سكنية بطابقين" },
             { key: "project_type", label: "نوع المشروع", type: "select", options: projectTypes, required: true, placeholder: "اختر" },
-            { key: "contract_type", label: "نوع العقد", type: "select", options: contractTypes, required: true, placeholder: "اختر" },
+            { key: "contract_type", label: "نوع العقد", type: "select", options: contractTypes, legacyOptions: legacyContractTypes, required: true, placeholder: "اختر" },
             ...locationFields,
             { key: "scope_summary", label: "نطاق العمل", type: "textarea", rows: 4, width: "full", required: true, minLength: 20 },
             { key: "exclusions", label: "الاستثناءات (أعمال غير مشمولة)", type: "textarea", rows: 2, width: "full" },

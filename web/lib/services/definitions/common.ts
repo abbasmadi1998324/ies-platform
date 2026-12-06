@@ -14,7 +14,7 @@ export const projectTypes = o([
 ]);
 
 export const structuralSystems = o([
-  ["rc_frame", "هيكلي خرساني"],
+  ["rc_frame", "هيكل كونكريتي"],
   ["load_bearing", "جدران حاملة"],
   ["steel", "هيكل حديدي"],
   ["mixed", "مختلط"],
