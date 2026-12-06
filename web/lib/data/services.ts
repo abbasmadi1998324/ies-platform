@@ -133,6 +133,7 @@ export const steps = [
 export const navLinks = [
   { label: "الرئيسية", href: "/" },
   { label: "الخدمات", href: "/services" },
+  { label: "العقود", href: "/contracts" },
   { label: "كيف تعمل المنصة", href: "/#how" },
   { label: "عن المنصة", href: "/#about" },
 ];

@@ -132,3 +132,21 @@ export async function downloadUrl(key: string, fileName: string): Promise<string
   }
   return `/api/uploads/local?${signLocal(key, "get")}&name=${encodeURIComponent(fileName)}`;
 }
+
+/** حفظ ملف يولّده الخادم نفسه (مثل ملف PDF للعقد) */
+export async function putObject(key: string, body: Uint8Array, mime: string): Promise<void> {
+  const cfg = s3Config();
+  if (cfg) {
+    const res = await cfg.client.fetch(objectUrl(cfg, key), {
+      method: "PUT",
+      headers: { "Content-Type": mime, "Content-Length": String(body.byteLength) },
+      body: body as unknown as BodyInit,
+    });
+    if (!res.ok) throw new Error(`STORAGE_PUT_FAILED ${res.status}`);
+    return;
+  }
+  if (storageDriver() !== "local") throw new Error("STORAGE_NOT_CONFIGURED");
+  const { writeFile } = await import("node:fs/promises");
+  await ensureLocalDir(key);
+  await writeFile(localPath(key), body);
+}

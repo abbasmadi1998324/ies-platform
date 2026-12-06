@@ -21,9 +21,14 @@ export default function DashboardPage() {
         title="طلباتي"
         description="تابع حالة طلباتك وعروض الأسعار والمخرجات. النقطة الذهبية تعني أن الطلب بانتظار إجراء منك."
         actions={
-          <Link href="/services" className={btn.primary}>
-            <Plus aria-hidden className="size-4" /> طلب خدمة جديدة
-          </Link>
+          <>
+            <Link href="/services" className={btn.primary}>
+              <Plus aria-hidden className="size-4" /> طلب خدمة جديدة
+            </Link>
+            <Link href="/contracts" className={btn.outline}>
+              عقودي
+            </Link>
+          </>
         }
       />
       <div className="mx-auto max-w-7xl px-6 py-10">

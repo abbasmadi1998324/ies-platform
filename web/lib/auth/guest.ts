@@ -44,6 +44,8 @@ export async function mergeGuestInto(guestId: string, targetId: string) {
   await db.update(schema.requestMessages).set({ senderId: targetId }).where(eq(schema.requestMessages.senderId, guestId));
   await db.update(schema.requestEvents).set({ actorId: targetId }).where(eq(schema.requestEvents.actorId, guestId));
   await db.update(schema.notifications).set({ userId: targetId }).where(eq(schema.notifications.userId, guestId));
+  await db.update(schema.contracts).set({ ownerId: targetId }).where(eq(schema.contracts.ownerId, guestId));
+  await db.update(schema.contractVersions).set({ createdBy: targetId }).where(eq(schema.contractVersions.createdBy, guestId));
   await db.delete(schema.sessions).where(eq(schema.sessions.userId, guestId));
   await db.update(schema.users).set({ isActive: false }).where(eq(schema.users.id, guestId));
   await audit(targetId, "user.guest_merged", "user", targetId, { guestId });

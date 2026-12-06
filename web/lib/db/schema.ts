@@ -343,6 +343,53 @@ export const notifications = pgTable(
   (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
 );
 
+/* ───────────── العقود (منشئ العقود) ───────────── */
+
+export const contractStatus = pgEnum("contract_status", ["draft", "issued"]);
+
+/** عقد يُعدّه المستخدم بين صاحب العمل والمقاول — المنصة ليست طرفاً فيه ولا تراجعه */
+export const contracts = pgTable(
+  "contracts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: text("number").unique(), // CT-YYYY-NNNNN — يُحدد عند أول إصدار
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id),
+    type: text("type").notNull(),
+    status: contractStatus("status").notNull().default("draft"),
+    title: text("title"),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull(),
+    currentStep: integer("current_step").notNull().default(0),
+    issuedAt: timestamp("issued_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    ...timestamps,
+  },
+  (t) => [index("contracts_owner_idx").on(t.ownerId, t.updatedAt)],
+);
+
+/** كل إصدار للعقد نسخة مستقلة (ملف PDF + لقطة البيانات) لا تُعدّل */
+export const contractVersions = pgTable(
+  "contract_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contractId: uuid("contract_id")
+      .notNull()
+      .references(() => contracts.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    storageKey: text("storage_key").notNull(),
+    sha256: text("sha256").notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+    pages: integer("pages").notNull(),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+    createdBy: uuid("created_by").references(() => users.id),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("contract_versions_uq").on(t.contractId, t.version)],
+);
+
+export type Contract = typeof contracts.$inferSelect;
+
 /** سجل العمليات — إضافة فقط */
 export const auditLogs = pgTable(
   "audit_logs",

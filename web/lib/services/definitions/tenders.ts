@@ -3,10 +3,10 @@ import { finalConsents, locationFields, o, projectTypes } from "./common";
 
 export const contractTypes = o([
   ["turnkey", "تسليم مفتاح"],
-  ["materials_labor", "مواد ومصنعية"],
-  ["labor_only", "مصنعية فقط"],
+  ["materials_labor", "العمل مع تجهيز المواد"],
+  ["labor_only", "العمل فقط (المواد على صاحب العمل)"],
   ["specific_works", "أعمال محددة"],
-  ["subcontract", "مقاولة جزئية"],
+  ["subcontract", "مقاولة ثانوية"],
   ["supply", "تجهيز مواد"],
   ["structure", "هيكل إنشائي"],
   ["finishes", "تشطيبات"],

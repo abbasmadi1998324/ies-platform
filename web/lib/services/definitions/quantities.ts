@@ -174,7 +174,7 @@ export const quantitiesForm: FormDefinition = {
               width: "full",
               selectAllValue: "__all",
               options: o([
-                ["foundations", "الأساسات"],
+                ["foundations", "الأسس"],
                 ["footings", "القواعد"],
                 ["tie_beams", "الميدات"],
                 ["columns", "الأعمدة"],
@@ -260,9 +260,9 @@ export const quantitiesForm: FormDefinition = {
               options: o([
                 ["floors", "الأرضيات"],
                 ["walls", "الجدران"],
-                ["ceilings", "الأسقف"],
-                ["paint", "الدهانات"],
-                ["plaster", "اللياسة"],
+                ["ceilings", "السقوف"],
+                ["paint", "الأصباغ"],
+                ["plaster", "اللبخ"],
                 ["gypsum", "الجبس"],
                 ["doors_windows", "الأبواب والشبابيك"],
                 ["stone_tiles", "الحجر والرخام والسيراميك والبورسلان"],
@@ -549,7 +549,7 @@ export const quantitiesForm: FormDefinition = {
           fields: [
             {
               key: "f_foundations",
-              label: "مخططات الأساسات",
+              label: "مخططات الأسس",
               type: "attachment",
               accept: ["drawing"],
               requiredIf: { field: "st_elements", includesAny: ["foundations", "footings", "tie_beams"] },

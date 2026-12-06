@@ -135,7 +135,7 @@ export const designReviewForm: FormDefinition = {
           title: "الإنشائي",
           showIf: dt("structural"),
           fields: [
-            { key: "f_foundations", label: "مخططات الأساسات", type: "attachment", accept: ["drawing"], required: true },
+            { key: "f_foundations", label: "مخططات الأسس", type: "attachment", accept: ["drawing"], required: true },
             { key: "f_frame", label: "الأعمدة والجسور والسقوف", type: "attachment", accept: ["drawing"], required: true },
             { key: "f_rebar", label: "تفاصيل التسليح", type: "attachment", accept: ["drawing"] },
             { key: "f_calcs", label: "الحسابات الإنشائية", type: "attachment", accept: ["doc", "sheet"] },
