@@ -23,6 +23,7 @@ const legacyContractTypes = o([
 
 export const tendersForm: FormDefinition = {
   version: 1,
+  singlePage: true,
   title: (d) => (typeof d.tender_title === "string" ? d.tender_title : undefined),
   steps: [
     {

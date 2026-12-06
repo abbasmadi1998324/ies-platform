@@ -61,6 +61,8 @@ export type FormDefinition = {
   steps: Step[];
   /** عنوان مختصر للطلب يُستخرج من الإجابات */
   title: (data: FormData) => string | undefined;
+  /** عرض كل المراحل في صفحة واحدة بدل التنقل مرحلةً بمرحلة */
+  singlePage?: boolean;
 };
 
 export type FormData = Record<string, unknown>;

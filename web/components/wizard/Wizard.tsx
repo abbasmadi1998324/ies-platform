@@ -54,7 +54,9 @@ export default function Wizard(props: Props) {
   const steps = useMemo(() => visibleSteps(form, data), [form, data]);
   const stepIndex = Math.max(0, steps.findIndex((s) => s.key === stepKey));
   const step = steps[stepIndex] ?? steps[0];
-  const isLast = stepIndex === steps.length - 1;
+  /** كل المراحل في صفحة واحدة (مثل خدمة التندرات) */
+  const single = !!form.singlePage;
+  const isLast = single || stepIndex === steps.length - 1;
 
   const counts: AttachmentCounts = useMemo(
     () => Object.fromEntries(Object.entries(files).map(([k, list]) => [k, list.filter((f) => f.status === "ready").length])),
@@ -92,10 +94,10 @@ export default function Wizard(props: Props) {
 
   // حفظ تلقائي بعد التوقف عن الكتابة
   useEffect(() => {
-    if (!dirty.current || !idRef.current) return;
+    if (!dirty.current || (!idRef.current && !single)) return;
     const t = setTimeout(() => persist(stepIndex), 2500);
     return () => clearTimeout(t);
-  }, [data, persist, stepIndex]);
+  }, [data, persist, stepIndex, single]);
 
   const update = (key: string, value: unknown) => {
     dirty.current = true;
@@ -178,6 +180,11 @@ export default function Wizard(props: Props) {
         return;
       }
       setErrors(errs);
+      if (single) {
+        setBanner("يوجد نقص في بعض الحقول المشار إليها باللون الأحمر. أكملها ثم أرسل الطلب.");
+        focusFirstError(errs);
+        return;
+      }
       if (firstStep) setStepKey(firstStep);
       setBanner("يوجد نقص في بعض المراحل. أكمل الحقول المشار إليها ثم أرسل الطلب.");
       scrollTop();
@@ -197,7 +204,7 @@ export default function Wizard(props: Props) {
     }
     if (res.errors && Object.keys(res.errors).length) {
       setErrors(res.errors);
-      if (res.firstStep) setStepKey(res.firstStep);
+      if (res.firstStep && !single) setStepKey(res.firstStep);
       setBanner("تحقق الخادم من الطلب ووجد حقولاً ناقصة. أكملها ثم أرسل مجدداً.");
       setSubmitting(false);
       scrollTop();
@@ -268,10 +275,122 @@ export default function Wizard(props: Props) {
     );
   };
 
+  const renderStep = (st: (typeof steps)[number], n: number) => (
+        <div key={st.key} id={`step-${st.key}`} className="relative scroll-mt-24 border border-charcoal/10 bg-white p-5 md:p-8">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
+          <h2 className="text-xl font-bold text-charcoal">{single && <span className="me-2 text-beige tabular-nums">{String(n + 1).padStart(2, "0")}</span>}{st.title}</h2>
+          {st.description && <p className="mt-2 text-sm leading-7 text-muted">{st.description}</p>}
+  
+          {st.key === "review" && (
+            <div className="mt-6 space-y-6">
+              {!single && <FormSummary
+                form={form}
+                data={sanitize(form, data)}
+                files={Object.fromEntries(Object.entries(files).map(([k, l]) => [k, l.filter((f) => f.status === "ready")]))}
+                onEditStep={(key) => {
+                  setStepKey(key);
+                  scrollTop();
+                }}
+              />}
+              <section aria-labelledby="contact-title" className="border border-gold/50 bg-sand/60 p-5">
+                <h3 id="contact-title" className="text-base font-bold text-charcoal">
+                  بيانات التواصل
+                </h3>
+                <p className="mt-1 text-xs leading-6 text-muted">
+                  {props.contact.phone
+                    ? "سيتواصل معك فريق المنصة على رقمك المسجّل."
+                    : "رقمك هو حسابك في المنصة: تتابع به طلبك وعرض السعر والمخرجات. لا حاجة لكلمة مرور."}
+                </p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-name" className={labelClass}>
+                      الاسم الكامل <span className="text-danger">*</span>
+                    </label>
+                    <input
+                      id="contact-name"
+                      autoComplete="name"
+                      value={contactName}
+                      onChange={(e) => {
+                        setContactName(e.target.value);
+                        clearError("contact.name");
+                      }}
+                      className={inputClass(!!errors["contact.name"])}
+                      aria-invalid={!!errors["contact.name"]}
+                      aria-describedby={errors["contact.name"] ? "contact-name-msg" : undefined}
+                    />
+                    {errors["contact.name"] && (
+                      <p id="contact-name-msg" className="mt-1.5 text-xs text-danger">
+                        {errors["contact.name"]}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label htmlFor="contact-phone" className={labelClass}>
+                      رقم الموبايل <span className="text-danger">*</span>
+                    </label>
+                    {props.contact.phone ? (
+                      <p id="contact-phone" dir="ltr" className="py-2.5 text-end text-sm font-semibold text-charcoal">
+                        {props.contact.phone.replace(/^\+964/, "0")}
+                      </p>
+                    ) : (
+                      <input
+                        id="contact-phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        dir="ltr"
+                        placeholder="07XXXXXXXXX"
+                        value={contactPhone}
+                        onChange={(e) => {
+                          setContactPhone(e.target.value);
+                          clearError("contact.phone");
+                        }}
+                        className={`${inputClass(!!errors["contact.phone"])} text-right`}
+                        aria-invalid={!!errors["contact.phone"]}
+                        aria-describedby={errors["contact.phone"] ? "contact-phone-msg" : undefined}
+                      />
+                    )}
+                    {errors["contact.phone"] && (
+                      <p id="contact-phone-msg" className="mt-1.5 text-xs text-danger">
+                        {errors["contact.phone"]}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </section>
+            </div>
+          )}
+  
+          {st.sections
+            .filter((sec) => evalCond(sec.showIf, data))
+            .map((sec) => (
+              <section key={sec.key} className="mt-8 first:mt-6">
+                {sec.title && (
+                  <h3 className="mb-5 flex items-center gap-3 text-base font-bold text-charcoal">
+                    <span aria-hidden className="h-4 w-0.5 bg-gold" />
+                    {sec.title}
+                  </h3>
+                )}
+                <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">{sec.fields.map(renderField)}</div>
+              </section>
+            ))}
+        </div>
+  );
+
   return (
     <div ref={topRef} className="scroll-mt-24">
       {/* مؤشر المراحل */}
-      <ol className="mb-8 hidden gap-1 md:flex" aria-label="مراحل الطلب">
+      {single && (
+        <nav aria-label="أقسام الطلب" className="mb-6 flex flex-wrap gap-2">
+          {steps.map((st, n) => (
+            <a key={st.key} href={`#step-${st.key}`} className="rounded-sm border border-charcoal/15 bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-charcoal hover:text-charcoal">
+              <span className="me-1 tabular-nums text-beige">{String(n + 1).padStart(2, "0")}</span>
+              {st.title}
+            </a>
+          ))}
+        </nav>
+      )}
+      <ol className={`mb-8 hidden gap-1 ${single ? "" : "md:flex"}`} aria-label="مراحل الطلب">
         {steps.map((s, i) => {
           const done = i < stepIndex;
           const current = i === stepIndex;
@@ -295,13 +414,13 @@ export default function Wizard(props: Props) {
           );
         })}
       </ol>
-      <div className="mb-6 flex items-center justify-between text-sm md:hidden">
+      <div className={`mb-6 flex items-center justify-between text-sm md:hidden ${single ? "hidden" : ""}`}>
         <span className="font-semibold text-charcoal">{step.title}</span>
         <span className="text-muted">
           المرحلة {stepIndex + 1} من {steps.length}
         </span>
       </div>
-      <div className="mb-8 h-0.5 bg-charcoal/10 md:hidden">
+      <div className={`mb-8 h-0.5 bg-charcoal/10 md:hidden ${single ? "hidden" : ""}`}>
         <div className="h-full bg-gold transition-all" style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} />
       </div>
 
@@ -318,105 +437,7 @@ export default function Wizard(props: Props) {
         </div>
       )}
 
-      <div className="relative border border-charcoal/10 bg-white p-5 md:p-8">
-        <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
-        <h2 className="text-xl font-bold text-charcoal">{step.title}</h2>
-        {step.description && <p className="mt-2 text-sm leading-7 text-muted">{step.description}</p>}
-
-        {step.key === "review" && (
-          <div className="mt-6 space-y-6">
-            <FormSummary
-              form={form}
-              data={sanitize(form, data)}
-              files={Object.fromEntries(Object.entries(files).map(([k, l]) => [k, l.filter((f) => f.status === "ready")]))}
-              onEditStep={(key) => {
-                setStepKey(key);
-                scrollTop();
-              }}
-            />
-            <section aria-labelledby="contact-title" className="border border-gold/50 bg-sand/60 p-5">
-              <h3 id="contact-title" className="text-base font-bold text-charcoal">
-                بيانات التواصل
-              </h3>
-              <p className="mt-1 text-xs leading-6 text-muted">
-                {props.contact.phone
-                  ? "سيتواصل معك فريق المنصة على رقمك المسجّل."
-                  : "رقمك هو حسابك في المنصة: تتابع به طلبك وعرض السعر والمخرجات. لا حاجة لكلمة مرور."}
-              </p>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className={labelClass}>
-                    الاسم الكامل <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    id="contact-name"
-                    autoComplete="name"
-                    value={contactName}
-                    onChange={(e) => {
-                      setContactName(e.target.value);
-                      clearError("contact.name");
-                    }}
-                    className={inputClass(!!errors["contact.name"])}
-                    aria-invalid={!!errors["contact.name"]}
-                    aria-describedby={errors["contact.name"] ? "contact-name-msg" : undefined}
-                  />
-                  {errors["contact.name"] && (
-                    <p id="contact-name-msg" className="mt-1.5 text-xs text-danger">
-                      {errors["contact.name"]}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label htmlFor="contact-phone" className={labelClass}>
-                    رقم الموبايل <span className="text-danger">*</span>
-                  </label>
-                  {props.contact.phone ? (
-                    <p id="contact-phone" dir="ltr" className="py-2.5 text-end text-sm font-semibold text-charcoal">
-                      {props.contact.phone.replace(/^\+964/, "0")}
-                    </p>
-                  ) : (
-                    <input
-                      id="contact-phone"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      dir="ltr"
-                      placeholder="07XXXXXXXXX"
-                      value={contactPhone}
-                      onChange={(e) => {
-                        setContactPhone(e.target.value);
-                        clearError("contact.phone");
-                      }}
-                      className={`${inputClass(!!errors["contact.phone"])} text-right`}
-                      aria-invalid={!!errors["contact.phone"]}
-                      aria-describedby={errors["contact.phone"] ? "contact-phone-msg" : undefined}
-                    />
-                  )}
-                  {errors["contact.phone"] && (
-                    <p id="contact-phone-msg" className="mt-1.5 text-xs text-danger">
-                      {errors["contact.phone"]}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
-
-        {step.sections
-          .filter((sec) => evalCond(sec.showIf, data))
-          .map((sec) => (
-            <section key={sec.key} className="mt-8 first:mt-6">
-              {sec.title && (
-                <h3 className="mb-5 flex items-center gap-3 text-base font-bold text-charcoal">
-                  <span aria-hidden className="h-4 w-0.5 bg-gold" />
-                  {sec.title}
-                </h3>
-              )}
-              <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">{sec.fields.map(renderField)}</div>
-            </section>
-          ))}
-      </div>
+      {single ? <div className="space-y-6">{steps.map((st, n) => renderStep(st, n))}</div> : renderStep(step, stepIndex)}
 
       {/* أزرار التنقل */}
       <div className="sticky bottom-0 z-10 -mx-6 mt-6 border-t border-charcoal/10 bg-white/95 px-6 py-4 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
@@ -433,14 +454,14 @@ export default function Wizard(props: Props) {
               </>
             )}
             {saveState.status === "error" && <span className="text-danger">{saveState.error}</span>}
-            {saveState.status === "idle" && requestId && (
+            {saveState.status === "idle" && (requestId || single) && (
               <button type="button" onClick={() => persist(stepIndex)} className="flex items-center gap-1 hover:text-charcoal">
                 <Save aria-hidden className="size-3.5" /> حفظ المسودة
               </button>
             )}
           </div>
           <div className="flex gap-3">
-            {stepIndex > 0 && (
+            {!single && stepIndex > 0 && (
               <button type="button" onClick={goBack} className={btn.outline} disabled={submitting}>
                 <ArrowRight aria-hidden className="size-4 ltr:rotate-180" />
                 السابق

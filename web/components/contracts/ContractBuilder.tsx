@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Eye, FileCheck2, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Eye, FileCheck2, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { btn, card, inputClass } from "@/components/ui/controls";
 import { governorates } from "@/lib/data/request-fields";
 import { groupsFor, workLabel, type PointDef } from "@/lib/contracts/catalog";
@@ -40,8 +40,8 @@ const annexSuggestions = ["المخططات المعمارية", "المخططا
 export default function ContractBuilder(props: Props) {
   const router = useRouter();
   const [data, setData] = useState<ContractData>(props.initialData);
-  const [stepIndex, setStepIndex] = useState(() => Math.min(props.initialStep, steps.length - 1));
-  const [visited, setVisited] = useState<Set<StepKey>>(() => new Set(steps.slice(0, props.initialStep).map((s) => s.key)));
+  /** تظهر النقاط الناقصة باللون الأحمر بعد أول محاولة إصدار */
+  const [showMissing, setShowMissing] = useState(false);
   const [save, setSave] = useState<{ status: "idle" | "saving" | "saved" | "error"; error?: string }>({ status: "idle" });
   const [issuing, setIssuing] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -50,6 +50,7 @@ export default function ContractBuilder(props: Props) {
   const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
   const idRef = useRef(props.id);
   const dirty = useRef(false);
+  const saving = useRef<Promise<string | null> | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
   const update: Update = (fn) => {
@@ -63,35 +64,42 @@ export default function ContractBuilder(props: Props) {
 
   const issues = useMemo(() => validateContract(data), [data]);
   const missing = useMemo(() => new Set(issues.map((i) => i.path)), [issues]);
-  const step = steps[stepIndex];
-  const show = (path: string, key: StepKey = step.key) => visited.has(key) && missing.has(path);
+  const show = (path: string) => showMissing && missing.has(path);
   const countFor = (key: StepKey) => issues.filter((i) => i.step === key).length;
+  const sections = steps.filter((s) => s.key !== "type");
 
-  async function persist(): Promise<string | null> {
+  const persist = useCallback(async (): Promise<string | null> => {
     if (!data.type) return null;
     if (!dirty.current && idRef.current) return idRef.current;
-    setSave({ status: "saving" });
-    const res = await saveContractDraft({ id: idRef.current, data, step: stepIndex });
-    if (!res.ok) {
-      setSave({ status: "error", error: res.error });
-      return null;
-    }
-    dirty.current = false;
-    if (!idRef.current) {
-      idRef.current = res.id;
-      window.history.replaceState(null, "", `/contracts/${res.id}`);
-    }
-    setSave({ status: "saved" });
-    return res.id;
-  }
+    if (saving.current) await saving.current;
+    const run = (async () => {
+      setSave({ status: "saving" });
+      dirty.current = false;
+      const res = await saveContractDraft({ id: idRef.current, data, step: 0 });
+      if (!res.ok) {
+        dirty.current = true;
+        setSave({ status: "error", error: res.error });
+        return null;
+      }
+      if (!idRef.current) {
+        idRef.current = res.id;
+        window.history.replaceState(null, "", `/contracts/${res.id}`);
+      }
+      setSave({ status: "saved" });
+      return res.id;
+    })();
+    saving.current = run.finally(() => (saving.current = null));
+    return run;
+  }, [data]);
 
-  async function go(index: number) {
-    setVisited((v) => new Set(v).add(step.key));
-    if (data.type) await persist();
-    setStepIndex(index);
-    setBanner(null);
-    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  // حفظ تلقائي بعد التوقف عن الكتابة
+  useEffect(() => {
+    if (!dirty.current || !data.type) return;
+    const t = setTimeout(() => persist(), 2500);
+    return () => clearTimeout(t);
+  }, [data, persist]);
+
+  const jump = (k: StepKey) => document.getElementById(`sec-${k}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   async function preview() {
     const id = await persist();
@@ -99,9 +107,10 @@ export default function ContractBuilder(props: Props) {
   }
 
   async function issue() {
-    setVisited(new Set(steps.map((s) => s.key)));
+    setShowMissing(true);
     if (issues.length) {
-      setBanner(`باقي ${issues.length} بند لم يُتفق عليه بعد. أكملوها أو علّموها «لا ينطبق» ثم أصدروا العقد.`);
+      setBanner(`باقي ${issues.length} نقطة لم يُتفق عليها بعد (مؤشرة باللون الأحمر). أكملوها أو علّموها «لا ينطبق» ثم أصدروا العقد.`);
+      jump(issues[0].step);
       return;
     }
     const errs: Record<string, string> = {};
@@ -114,6 +123,7 @@ export default function ContractBuilder(props: Props) {
 
     setIssuing(true);
     setBanner(null);
+    dirty.current = true;
     const id = await persist();
     if (!id) {
       setIssuing(false);
@@ -123,119 +133,130 @@ export default function ContractBuilder(props: Props) {
     setIssuing(false);
     if (!res.ok) return setBanner(res.error);
     if (res.contactErrors) return setContactErrors(res.contactErrors);
-    if (res.issues?.length) return setBanner(`باقي ${res.issues.length} بند لم يُتفق عليه بعد.`);
+    if (res.issues?.length) return setBanner(`باقي ${res.issues.length} نقطة لم يُتفق عليها بعد.`);
     router.replace(`/contracts/${id}?issued=${res.version ?? 1}`);
   }
 
   return (
     <div ref={topRef} className="scroll-mt-24">
-      {/* المراحل */}
-      <ol className="mb-8 flex gap-1.5 overflow-x-auto pb-2" aria-label="مراحل إعداد العقد">
-        {steps.map((s, i) => {
-          const n = countFor(s.key);
-          const done = visited.has(s.key) && n === 0;
-          const current = i === stepIndex;
-          const locked = !data.type && i > 0;
-          return (
-            <li key={s.key} className="min-w-fit flex-1">
-              <button
-                type="button"
-                disabled={locked}
-                onClick={() => go(i)}
-                aria-current={current ? "step" : undefined}
-                className={`flex w-full items-center gap-2 border-b-2 px-2 pb-2 pt-1 text-start text-xs transition-colors disabled:opacity-40 ${
-                  current ? "border-gold font-semibold text-charcoal" : "border-charcoal/10 text-muted hover:text-charcoal"
-                }`}
-              >
-                <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] ${done ? "bg-charcoal text-white" : current ? "bg-gold text-charcoal" : "bg-sand text-muted"}`}>
-                  {done ? "✓" : i + 1}
-                </span>
-                <span className="whitespace-nowrap">{s.label}</span>
-                {visited.has(s.key) && n > 0 && <span className="rounded-full bg-danger/10 px-1.5 text-[10px] font-semibold text-danger">{n}</span>}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <StepType data={data} update={update} />
 
-      <div className="min-h-[18rem]">
-        {step.key === "type" && <StepType data={data} update={update} />}
-        {step.key === "parties" && <StepParties data={data} update={update} show={show} />}
-        {step.key === "scope" && <StepScope data={data} update={update} show={show} />}
-        {step.key === "details" && <StepDetails data={data} update={update} showMissing={visited.has("details")} />}
-        {step.key === "money" && <StepMoney data={data} update={update} show={show} />}
-        {step.key === "clauses" && <StepClauses data={data} update={update} show={show} />}
-        {step.key === "review" && (
-          <StepReview
-            data={data}
-            update={update}
-            issues={issues}
-            jump={(k) => go(steps.findIndex((s) => s.key === k))}
-            contact={props.contact}
-            contactName={contactName}
-            setContactName={(v) => {
-              setContactName(v);
-              setContactErrors((e) => ({ ...e, "contact.name": "" }));
-            }}
-            contactPhone={contactPhone}
-            setContactPhone={(v) => {
-              setContactPhone(v);
-              setContactErrors((e) => ({ ...e, "contact.phone": "" }));
-            }}
-            contactErrors={contactErrors}
-          />
-        )}
-      </div>
+      {data.type && (
+        <>
+          {/* روابط الأقسام */}
+          <nav aria-label="أقسام العقد" className="sticky top-[4.25rem] z-20 -mx-6 mt-10 flex gap-2 overflow-x-auto border-y border-charcoal/10 bg-white/95 px-6 py-3 backdrop-blur">
+            {sections.map((s, i) => {
+              const n = countFor(s.key);
+              return (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => jump(s.key)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-sm border border-charcoal/15 bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-charcoal hover:text-charcoal"
+                >
+                  <span className="tabular-nums text-beige">{String(i + 1).padStart(2, "0")}</span>
+                  {s.label}
+                  {s.key !== "review" &&
+                    (n ? (
+                      <span className={`rounded-full px-1.5 text-[10px] font-semibold ${showMissing ? "bg-danger/10 text-danger" : "bg-sand text-muted"}`}>{n}</span>
+                    ) : (
+                      <CheckCircle2 aria-label="مكتمل" className="size-3.5 text-gold" />
+                    ))}
+                </button>
+              );
+            })}
+          </nav>
 
-      {banner && (
-        <p role="alert" className="mt-6 flex items-start gap-2 border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" /> {banner}
-        </p>
-      )}
+          <div className="space-y-14">
+            <Section k="parties">
+              <StepParties data={data} update={update} show={show} />
+            </Section>
+            <Section k="scope">
+              <StepScope data={data} update={update} show={show} />
+            </Section>
+            <Section k="details">
+              <StepDetails data={data} update={update} showMissing={showMissing} />
+            </Section>
+            <Section k="money">
+              <StepMoney data={data} update={update} show={show} />
+            </Section>
+            <Section k="clauses">
+              <StepClauses data={data} update={update} show={show} />
+            </Section>
+            <Section k="review">
+              <StepReview
+                data={data}
+                update={update}
+                issues={issues}
+                jump={jump}
+                contact={props.contact}
+                contactName={contactName}
+                setContactName={(v) => {
+                  setContactName(v);
+                  setContactErrors((e) => ({ ...e, "contact.name": "" }));
+                }}
+                contactPhone={contactPhone}
+                setContactPhone={(v) => {
+                  setContactPhone(v);
+                  setContactErrors((e) => ({ ...e, "contact.phone": "" }));
+                }}
+                contactErrors={contactErrors}
+              />
+            </Section>
+          </div>
 
-      {/* أزرار التنقل */}
-      <div className="mt-10 flex flex-col-reverse gap-4 border-t border-charcoal/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3 text-xs text-muted" aria-live="polite">
-          {save.status === "saving" && (
-            <>
-              <Loader2 className="size-3.5 animate-spin" /> جارٍ الحفظ…
-            </>
+          {banner && (
+            <p role="alert" className="mt-6 flex items-start gap-2 border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" /> {banner}
+            </p>
           )}
-          {save.status === "saved" && (
-            <>
-              <CheckCircle2 className="size-3.5 text-charcoal" /> حُفظت المسودة
-            </>
-          )}
-          {save.status === "error" && <span className="text-danger">{save.error}</span>}
-          {data.type && save.status !== "saving" && (
-            <button type="button" className={btn.ghost} onClick={() => persist()}>
-              <Save className="size-4" /> حفظ المسودة
-            </button>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {stepIndex > 0 && (
-            <button type="button" className={btn.outline} onClick={() => go(stepIndex - 1)}>
-              <ArrowRight className="size-4" /> السابق
-            </button>
-          )}
-          {step.key === "review" ? (
-            <>
-              <button type="button" className={btn.outline} onClick={preview} disabled={!data.type}>
+
+          <div className="sticky bottom-0 z-10 -mx-6 mt-10 flex flex-col-reverse gap-3 border-t border-charcoal/10 bg-white/95 px-6 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3 text-xs text-muted" aria-live="polite">
+              {save.status === "saving" && (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" /> جارٍ الحفظ…
+                </>
+              )}
+              {save.status === "saved" && (
+                <>
+                  <CheckCircle2 className="size-3.5 text-gold" /> حُفظت المسودة
+                </>
+              )}
+              {save.status === "error" && <span className="text-danger">{save.error}</span>}
+              {save.status !== "saving" && (
+                <button
+                  type="button"
+                  className={btn.ghost}
+                  onClick={() => {
+                    dirty.current = true;
+                    persist();
+                  }}
+                >
+                  <Save className="size-4" /> حفظ المسودة
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className={btn.outline} onClick={preview}>
                 <Eye className="size-4" /> معاينة العقد
               </button>
               <button type="button" className={btn.primary} onClick={issue} disabled={issuing}>
                 {issuing ? <Loader2 className="size-4 animate-spin" /> : <FileCheck2 className="size-4" />}
                 {issuing ? "جارٍ إصدار العقد…" : "إصدار العقد (PDF)"}
               </button>
-            </>
-          ) : (
-            <button type="button" className={btn.dark} disabled={!data.type} onClick={() => go(stepIndex + 1)}>
-              التالي <ArrowLeft className="size-4" />
-            </button>
-          )}
-        </div>
-      </div>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Section({ k, children }: { k: StepKey; children: React.ReactNode }) {
+  return (
+    <div id={`sec-${k}`} className="scroll-mt-36 border-t border-charcoal/10 pt-10 first:border-t-0">
+      {children}
     </div>
   );
 }
@@ -986,7 +1007,7 @@ function Stat({ label, value, danger }: { label: string; value: string; danger?:
 function StepIntro({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-6">
-      <h2 className="text-lg font-bold text-charcoal">{title}</h2>
+      <h2 className="text-xl font-bold text-charcoal">{title}</h2>
       {text && <p className="mt-1 max-w-3xl text-sm leading-7 text-muted">{text}</p>}
     </div>
   );
