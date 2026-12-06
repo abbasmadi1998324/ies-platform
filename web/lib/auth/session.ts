@@ -79,11 +79,12 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 });
 
 /** يتطلب تسجيل الدخول، ويتحقق من الدور إن طُلب */
-export async function requireUser(roles?: UserRole[], next?: string): Promise<CurrentUser> {
+export async function requireUser(roles?: UserRole[], next?: string): Promise<CurrentUser & { phone: string }> {
   const user = await getCurrentUser();
-  if (!user) redirect(`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+  // حساب الضيف (بلا رقم) يُعامل كغير مسجّل في الصفحات التي تتطلب حساباً؛ مسوداته تنتقل عند الدخول
+  if (!user || !user.phone) redirect(`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
   if (roles && !roles.includes(user.role)) redirect("/dashboard");
-  return user;
+  return user as CurrentUser & { phone: string };
 }
 
 export function homeFor(role: UserRole) {

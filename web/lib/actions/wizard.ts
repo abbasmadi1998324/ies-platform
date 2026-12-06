@@ -3,7 +3,10 @@
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { getDb, schema } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth/session";
+import { createSession, getCurrentUser, type CurrentUser } from "@/lib/auth/session";
+import { getOrCreateGuest, mergeGuestInto } from "@/lib/auth/guest";
+import { adminPhoneList, otpRequired } from "@/lib/auth/mode";
+import { toE164Iraq } from "@/lib/auth/phone";
 import { ActionError, adminIds, attachmentCounts, loadRequest, logEvent, nextRequestNumber, notify, transition } from "@/lib/requests/core";
 import { clientEditable } from "@/lib/requests/status";
 import { serviceForms, isServiceSlug } from "@/lib/services/registry";
@@ -21,7 +24,9 @@ async function requireClient() {
 /** حفظ المسودة (ينشئ الطلب عند أول حفظ) */
 export async function saveDraft(input: { requestId?: string; service: string; data: WizardData; step: number }) {
   return run(async () => {
-    const user = await requireClient();
+    // بدء طلب جديد لا يتطلب الدخول: يُنشأ حساب ضيف ويُطلب الرقم عند الإرسال
+    const user = !input.requestId && !otpRequired() ? await getOrCreateGuest() : await requireClient();
+    if (user.role !== "client") throw new ActionError("إنشاء الطلبات متاح لحسابات العملاء فقط.");
     if (!isServiceSlug(input.service)) throw new ActionError("خدمة غير معروفة");
     const { form } = serviceForms[input.service];
     const data = sanitize(form, input.data ?? {});
@@ -58,10 +63,10 @@ export async function saveDraft(input: { requestId?: string; service: string; da
 }
 
 /** إرسال الطلب: تحقق كامل على الخادم + رقم + حالة + سجل + إشعارات */
-export async function submitRequest(requestId: string) {
+export async function submitRequest(requestId: string, contact: { name?: string; phone?: string } = {}) {
   return run<{ id: string; errors?: FormErrors; firstStep?: string | null }>(async () => {
-    const user = await requireClient();
-    const req = await loadRequest(user, requestId);
+    let user = await requireClient();
+    let req = await loadRequest(user, requestId);
     if (req.clientId !== user.id) throw new ActionError("غير مصرح");
     if (!clientEditable.includes(req.status)) throw new ActionError("تم إرسال هذا الطلب مسبقاً.");
     if (!isServiceSlug(req.serviceCode)) throw new ActionError("خدمة غير معروفة");
@@ -73,7 +78,11 @@ export async function submitRequest(requestId: string) {
       return { id: req.id, errors, firstStep };
     }
 
-    if (!user.fullName) throw new ActionError("أكمل اسمك في الملف الشخصي قبل الإرسال.");
+    // بيانات التواصل (آخر خطوة): الاسم والرقم
+    const claimed = await applyContact(user, contact, typeof data.governorate === "string" ? data.governorate : null);
+    if ("errors" in claimed) return { id: req.id, errors: claimed.errors, firstStep: "review" };
+    if (claimed.user.id !== user.id) req = await loadRequest(claimed.user, req.id);
+    user = claimed.user;
 
     const db = await getDb();
     if (req.status === "draft") {
@@ -98,6 +107,52 @@ export async function submitRequest(requestId: string) {
     refresh();
     return { id: req.id };
   });
+}
+
+/**
+ * يثبّت اسم العميل ورقمه عند الإرسال.
+ * - حساب ضيف + رقم جديد: يُسجَّل الرقم على الحساب نفسه.
+ * - حساب ضيف + رقم مسجّل لعميل: تُنقل المسودة لحسابه ويُفتح حسابه.
+ */
+async function applyContact(
+  user: CurrentUser,
+  contact: { name?: string; phone?: string },
+  governorate: string | null,
+): Promise<{ user: CurrentUser } | { errors: FormErrors }> {
+  const errors: FormErrors = {};
+  const name = (contact.name ?? "").trim() || user.fullName || "";
+  if (name.length < 3 || name.length > 120) errors["contact.name"] = "أدخل الاسم الكامل (3 أحرف على الأقل)";
+
+  let phone = user.phone;
+  if (!phone) {
+    if (otpRequired()) throw new ActionError("سجّل الدخول برقم هاتفك لإرسال الطلب.");
+    phone = toE164Iraq(contact.phone ?? "");
+    if (!phone) errors["contact.phone"] = "أدخل رقم موبايل عراقي صحيح، مثل 07801234567";
+  }
+  if (Object.keys(errors).length || !phone) return { errors };
+
+  const db = await getDb();
+  let target = user;
+  if (!user.phone) {
+    if (adminPhoneList().includes(phone)) return { errors: { "contact.phone": "هذا الرقم مخصص لفريق المنصة. استخدم رقماً آخر." } };
+    const [existing] = await db.select().from(schema.users).where(eq(schema.users.phone, phone)).limit(1);
+    if (existing) {
+      if (existing.role !== "client") return { errors: { "contact.phone": "هذا الرقم مخصص لفريق المنصة. استخدم رقماً آخر." } };
+      if (!existing.isActive) return { errors: { "contact.phone": "الحساب المرتبط بهذا الرقم موقوف. تواصل مع إدارة المنصة." } };
+      await mergeGuestInto(user.id, existing.id);
+      await createSession(existing.id);
+      target = { id: existing.id, phone: existing.phone, fullName: existing.fullName, email: existing.email, governorate: existing.governorate, role: existing.role };
+    } else {
+      await db.update(schema.users).set({ phone }).where(eq(schema.users.id, user.id));
+      await audit(user.id, "user.phone_added", "user", user.id);
+      target = { ...user, phone };
+    }
+  }
+  const patch: Partial<typeof schema.users.$inferInsert> = { lastLoginAt: new Date() };
+  if (target.fullName !== name) patch.fullName = name;
+  if (!target.governorate && governorate) patch.governorate = governorate;
+  await db.update(schema.users).set(patch).where(eq(schema.users.id, target.id));
+  return { user: { ...target, fullName: name, governorate: target.governorate ?? governorate } };
 }
 
 /** إلغاء الطلب من العميل (قبل البدء بالتنفيذ) أو من الإدارة */

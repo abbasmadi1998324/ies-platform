@@ -17,7 +17,8 @@ export function toE164Iraq(input: string): string | null {
 }
 
 /** عرض الرقم بالصيغة المحلية: 0780 123 4567 */
-export function formatLocal(e164: string): string {
+export function formatLocal(e164: string | null): string {
+  if (!e164) return "—";
   const national = e164.replace(/^\+964/, "0");
   return `${national.slice(0, 4)} ${national.slice(4, 7)} ${national.slice(7)}`;
 }

@@ -10,7 +10,7 @@ import * as schema from "./schema";
  */
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
-type Holder = { db?: Promise<Database> };
+type Holder = { db?: Promise<Database>; journal?: number; migrating?: Promise<void> };
 const globalHolder = globalThis as unknown as { __engDb?: Holder };
 const holder: Holder = (globalHolder.__engDb ??= {});
 
@@ -44,16 +44,38 @@ async function connect(): Promise<Database> {
   await mkdir(path.dirname(dataDir), { recursive: true });
   const client = new PGlite(dataDir);
   const db = drizzle(client, { schema });
+  holder.journal = await journalStamp();
   await migrate(db, { migrationsFolder: MIGRATIONS });
   return db as unknown as Database;
 }
 
-export function getDb(): Promise<Database> {
+/** بصمة ملف سجل الترحيلات — لاكتشاف ترحيل جديد أثناء التطوير */
+async function journalStamp() {
+  const { stat } = await import("node:fs/promises");
+  return (await stat(path.join(MIGRATIONS, "meta", "_journal.json"))).mtimeMs;
+}
+
+/** التطوير المحلي فقط: تطبيق أي ترحيل جديد دون إعادة تشغيل الخادم */
+async function migrateIfChanged(db: Database) {
+  const stamp = await journalStamp();
+  if (stamp === holder.journal) return;
+  holder.migrating ??= (async () => {
+    const { migrate } = await import("drizzle-orm/pglite/migrator");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await migrate(db as any, { migrationsFolder: MIGRATIONS });
+    holder.journal = stamp;
+  })().finally(() => (holder.migrating = undefined));
+  await holder.migrating;
+}
+
+export async function getDb(): Promise<Database> {
   holder.db ??= connect().catch((error) => {
     holder.db = undefined;
     throw error;
   });
-  return holder.db;
+  const db = await holder.db;
+  if (!process.env.DATABASE_URL && process.env.NODE_ENV !== "production") await migrateIfChanged(db);
+  return db;
 }
 
 export { schema };

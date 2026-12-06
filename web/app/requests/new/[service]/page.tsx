@@ -6,7 +6,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
 import { getService, services } from "@/lib/data/services";
 import { isServiceSlug } from "@/lib/services/registry";
-import { requireUser } from "@/lib/auth/session";
+import { getCurrentUser, requireUser } from "@/lib/auth/session";
+import { otpRequired } from "@/lib/auth/mode";
 import { ActionError, loadRequest } from "@/lib/requests/core";
 import { requestFiles } from "@/lib/requests/queries";
 import { clientEditable } from "@/lib/requests/status";
@@ -61,19 +62,22 @@ async function WizardLoader({ service, searchParams }: { service: string; search
   const sp = await searchParams;
   const id = typeof sp.id === "string" ? sp.id : undefined;
   const self = `/requests/new/${service}${id ? `?id=${id}` : ""}`;
-  const user = await requireUser(undefined, self);
-  if (!user.fullName) redirect(`/welcome?next=${encodeURIComponent(self)}`);
-  if (user.role !== "client") {
+  // بدء طلب جديد لا يتطلب الدخول؛ الاسم والرقم يُطلبان في آخر خطوة.
+  // متابعة مسودة محفوظة أو تفعيل رمز التحقق يتطلبان الدخول.
+  const current = await getCurrentUser();
+  if (!current && (id || otpRequired())) await requireUser(undefined, self);
+  const user = current;
+  if (user && user.role !== "client") {
     return <p className="border border-charcoal/10 bg-sand p-6 text-sm text-muted">إنشاء الطلبات متاح لحسابات العملاء فقط.</p>;
   }
   if (!isServiceSlug(service)) notFound();
 
-  let data: Record<string, unknown> = { governorate: user.governorate ?? undefined };
+  let data: Record<string, unknown> = { governorate: user?.governorate ?? undefined };
   let step = 0;
   let mode: "draft" | "info_required" = "draft";
   const files: Record<string, UploadedFile[]> = {};
 
-  if (id) {
+  if (id && user) {
     let req;
     try {
       req = await loadRequest(user, id);
@@ -100,7 +104,7 @@ async function WizardLoader({ service, searchParams }: { service: string; search
       initialStep={step}
       initialFiles={files}
       mode={mode}
-      contact={{ name: user.fullName, phone: user.phone }}
+      contact={{ name: user?.fullName ?? null, phone: user?.phone ?? null }}
     />
   );
 }

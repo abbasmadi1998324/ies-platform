@@ -47,6 +47,6 @@ async function LoginContent({ searchParams }: { searchParams: PageProps<"/login"
   const sp = await searchParams;
   const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : undefined;
   const user = await getCurrentUser();
-  if (user) redirect(next ?? homeFor(user.role));
+  if (user?.phone) redirect(next ?? homeFor(user.role));
   return <LoginForm next={next} otp={otpRequired()} />;
 }

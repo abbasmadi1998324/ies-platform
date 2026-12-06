@@ -8,7 +8,7 @@ import { getDb, schema } from "@/lib/db";
 export default async function AccountNav() {
   const user = await getCurrentUser();
 
-  if (!user) {
+  if (!user || !user.phone) {
     return (
       <Link
         href="/login"

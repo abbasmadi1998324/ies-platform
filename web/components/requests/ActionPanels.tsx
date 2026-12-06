@@ -198,7 +198,7 @@ export function AssignForm({
   currentDue,
 }: {
   requestId: string;
-  engineers: { id: string; fullName: string | null; phone: string }[];
+  engineers: { id: string; fullName: string | null; phone: string | null }[];
   current?: string | null;
   currentDue?: string | null;
 }) {
@@ -219,7 +219,7 @@ export function AssignForm({
             <option value="">اختر</option>
             {engineers.map((e) => (
               <option key={e.id} value={e.id}>
-                {e.fullName ?? e.phone}
+                {e.fullName ?? e.phone ?? "—"}
               </option>
             ))}
           </select>

@@ -7,7 +7,8 @@ import { getDb, schema } from "@/lib/db";
 import { toE164Iraq } from "@/lib/auth/phone";
 import { checkOtp, sendOtp, type OtpChannel } from "@/lib/auth/otp-provider";
 import { clientIp, createSession, destroySession, getCurrentUser, homeFor } from "@/lib/auth/session";
-import { otpRequired } from "@/lib/auth/mode";
+import { adminPhoneList, otpRequired } from "@/lib/auth/mode";
+import { mergeGuestInto } from "@/lib/auth/guest";
 import { audit } from "@/lib/audit";
 import { governorates } from "@/lib/data/request-fields";
 
@@ -107,13 +108,6 @@ export async function verifyCode(prev: LoginState, formData: FormData): Promise<
   return finishLogin(prev.phone, next);
 }
 
-function adminPhoneList() {
-  return (process.env.ADMIN_PHONES ?? "")
-    .split(",")
-    .map((p) => toE164Iraq(p.trim()))
-    .filter(Boolean);
-}
-
 /** هل الرقم لحساب إدارة أو مهندس (أو مدير أولي من ADMIN_PHONES)؟ */
 async function isStaffPhone(phone: string) {
   if (adminPhoneList().includes(phone)) return true;
@@ -167,6 +161,10 @@ async function finishLogin(phone: string, next: string | null): Promise<LoginSta
   if (!user.isActive) {
     return { step: "phone", error: "هذا الحساب موقوف. تواصل مع إدارة المنصة." };
   }
+
+  // مسودات الضيف (إن وُجدت) تنتقل إلى الحساب الذي دخل به
+  const current = await getCurrentUser();
+  if (current && !current.phone) await mergeGuestInto(current.id, user.id);
 
   await db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, user.id));
   await createSession(user.id);

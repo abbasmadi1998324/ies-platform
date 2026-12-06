@@ -13,7 +13,8 @@ import RepeatControl from "./RepeatControl";
 import TenderItemsControl from "./TenderItemsControl";
 import AttachmentControl, { type UploadedFile } from "./AttachmentControl";
 import FormSummary from "@/components/requests/FormSummary";
-import { btn } from "@/components/ui/controls";
+import { btn, inputClass, labelClass } from "@/components/ui/controls";
+import { normalizeDigits } from "@/lib/forms/validate";
 
 type Props = {
   service: ServiceSlug;
@@ -22,7 +23,7 @@ type Props = {
   initialStep: number;
   initialFiles: Record<string, UploadedFile[]>;
   mode: "draft" | "info_required";
-  contact: { name: string | null; phone: string };
+  contact: { name: string | null; phone: string | null };
 };
 
 export default function Wizard(props: Props) {
@@ -36,6 +37,15 @@ export default function Wizard(props: Props) {
   const [saveState, setSaveState] = useState<{ status: "idle" | "saving" | "saved" | "error"; at?: Date; error?: string }>({ status: "idle" });
   const [submitting, setSubmitting] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [contactName, setContactName] = useState(props.contact.name ?? "");
+  const [contactPhone, setContactPhone] = useState("");
+  const clearError = (key: string) =>
+    setErrors((e) => {
+      if (!e[key]) return e;
+      const next = { ...e };
+      delete next[key];
+      return next;
+    });
   const idRef = useRef(props.requestId);
   const creating = useRef<Promise<string | null> | null>(null);
   const dirty = useRef(false);
@@ -156,7 +166,17 @@ export default function Wizard(props: Props) {
     setBanner(null);
     const clean = sanitize(form, data);
     const { errors: errs, firstStep } = validateAll(form, clean, counts);
+    // بيانات التواصل في المرحلة الأخيرة
+    if (contactName.trim().length < 3) errs["contact.name"] = "أدخل الاسم الكامل (3 أحرف على الأقل)";
+    if (!props.contact.phone && !/^(\+?964|0)?7\d{9}$/.test(normalizeDigits(contactPhone).replace(/[\s-]/g, ""))) {
+      errs["contact.phone"] = "أدخل رقم موبايل عراقي صحيح، مثل 07801234567";
+    }
     if (Object.keys(errs).length) {
+      if (!firstStep && (errs["contact.name"] || errs["contact.phone"])) {
+        setErrors(errs);
+        setBanner("أكمل بيانات التواصل لإرسال الطلب.");
+        return;
+      }
       setErrors(errs);
       if (firstStep) setStepKey(firstStep);
       setBanner("يوجد نقص في بعض المراحل. أكمل الحقول المشار إليها ثم أرسل الطلب.");
@@ -169,7 +189,7 @@ export default function Wizard(props: Props) {
       setSubmitting(false);
       return;
     }
-    const res = await submitRequest(id);
+    const res = await submitRequest(id, { name: contactName, phone: contactPhone });
     if (!res.ok) {
       setBanner(res.error);
       setSubmitting(false);
@@ -314,13 +334,72 @@ export default function Wizard(props: Props) {
                 scrollTop();
               }}
             />
-            <div className="border border-charcoal/10 bg-sand/60 p-5 text-sm leading-7">
-              <div className="font-bold text-charcoal">بيانات التواصل</div>
-              <div className="mt-1 text-muted">
-                {props.contact.name ?? "—"} ·{" "}
-                <bdi dir="ltr">{props.contact.phone.replace(/^\+964/, "0")}</bdi>
+            <section aria-labelledby="contact-title" className="border border-gold/50 bg-sand/60 p-5">
+              <h3 id="contact-title" className="text-base font-bold text-charcoal">
+                بيانات التواصل
+              </h3>
+              <p className="mt-1 text-xs leading-6 text-muted">
+                {props.contact.phone
+                  ? "سيتواصل معك فريق المنصة على رقمك المسجّل."
+                  : "رقمك هو حسابك في المنصة: تتابع به طلبك وعرض السعر والمخرجات. لا حاجة لكلمة مرور."}
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className={labelClass}>
+                    الاسم الكامل <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="contact-name"
+                    autoComplete="name"
+                    value={contactName}
+                    onChange={(e) => {
+                      setContactName(e.target.value);
+                      clearError("contact.name");
+                    }}
+                    className={inputClass(!!errors["contact.name"])}
+                    aria-invalid={!!errors["contact.name"]}
+                    aria-describedby={errors["contact.name"] ? "contact-name-msg" : undefined}
+                  />
+                  {errors["contact.name"] && (
+                    <p id="contact-name-msg" className="mt-1.5 text-xs text-danger">
+                      {errors["contact.name"]}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label htmlFor="contact-phone" className={labelClass}>
+                    رقم الموبايل <span className="text-danger">*</span>
+                  </label>
+                  {props.contact.phone ? (
+                    <p id="contact-phone" dir="ltr" className="py-2.5 text-end text-sm font-semibold text-charcoal">
+                      {props.contact.phone.replace(/^\+964/, "0")}
+                    </p>
+                  ) : (
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      dir="ltr"
+                      placeholder="07XXXXXXXXX"
+                      value={contactPhone}
+                      onChange={(e) => {
+                        setContactPhone(e.target.value);
+                        clearError("contact.phone");
+                      }}
+                      className={`${inputClass(!!errors["contact.phone"])} text-right`}
+                      aria-invalid={!!errors["contact.phone"]}
+                      aria-describedby={errors["contact.phone"] ? "contact-phone-msg" : undefined}
+                    />
+                  )}
+                  {errors["contact.phone"] && (
+                    <p id="contact-phone-msg" className="mt-1.5 text-xs text-danger">
+                      {errors["contact.phone"]}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            </section>
           </div>
         )}
 

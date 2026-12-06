@@ -57,7 +57,7 @@ const timestamps = {
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
-  phone: text("phone").notNull().unique(), // E.164: +9647XXXXXXXXX
+  phone: text("phone").unique(), // E.164: +9647XXXXXXXXX — فارغ لحساب الضيف قبل إدخال رقمه
   fullName: text("full_name"),
   email: text("email"),
   governorate: text("governorate"),
