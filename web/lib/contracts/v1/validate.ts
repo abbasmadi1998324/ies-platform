@@ -1,6 +1,6 @@
 import { basePoints, groupsFor, pointsFor, workLabel, type GroupDef, type PointDef, type WorkDef } from "./catalog";
-import { clauseDefs } from "./clauses";
-import { term } from "./terms";
+import { clauseDefs } from "../clauses";
+import { term } from "../terms";
 import { toNumber, type ContractData, type PointValue } from "./types";
 
 export type StepKey = "type" | "parties" | "scope" | "details" | "money" | "clauses" | "review";

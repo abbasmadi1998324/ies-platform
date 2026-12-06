@@ -7,12 +7,13 @@ import Loading from "@/components/ui/Loading";
 import { btn } from "@/components/ui/controls";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listContracts } from "@/lib/contracts/queries";
-import { contractTypes, typeInfo } from "@/lib/contracts/types";
+import { specTypeInfo, specTypes } from "@/lib/contracts/library";
+import { typeInfo } from "@/lib/contracts/v1/types";
 import { fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "منشئ العقود | الحلول الهندسية",
-  description: "إعداد عقد مقاولة (هيكل، تشطيبات، تسليم مفتاح) بصيغة رسمية: قائمة بكل النقاط التي يتفق عليها صاحب العمل والمقاول.",
+  description: "إعداد عقد مقاولة (تسليم مفتاح، هيكل، تشطيبات، مقاولة ثانوية، أعمال تخصصية) من فقرات عمل يتفق عليها الطرفان فقرةً فقرة، ويصدر كملف PDF واحد.",
 };
 
 export default function ContractsPage() {
@@ -20,7 +21,7 @@ export default function ContractsPage() {
     <>
       <PageHeader
         title="منشئ عقود المقاولة"
-        description="قائمة بكل النقاط اللي لازم يتفق عليها صاحب العمل والمقاول — شنو العمل، كميته، مواده ومنشأها، طريقة تنفيذه واستلامه — تُصاغ بعدها كعقد رسمي في ملف PDF واحد."
+        description="العقد يُبنى من فقرات عمل، ولكل فقرة سؤال واضح: يجيب الطرف الأول، ويوافق الطرف الثاني أو يقترح تعديلاً، وتُكتب المواصفة النهائية المتفق عليها. لا يصدر العقد قبل حسم كل فقرة إلزامية، ويصدر كملف PDF واحد."
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "العقود" }]}
         actions={
           <Link href="/contracts/new" className={btn.primary}>
@@ -29,8 +30,8 @@ export default function ContractsPage() {
         }
       />
       <div className="mx-auto max-w-5xl space-y-10 px-6 py-10">
-        <section className="grid gap-4 md:grid-cols-3">
-          {contractTypes.map((t) => (
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {specTypes.map((t) => (
             <Link key={t.value} href={`/contracts/new?type=${t.value}`} className="group border border-charcoal/10 bg-white p-5 transition-colors hover:border-charcoal/40">
               <p className="font-bold text-charcoal">{t.label}</p>
               <p className="mt-2 text-sm leading-7 text-muted">{t.description}</p>
@@ -72,7 +73,7 @@ async function MyContracts() {
           <li key={c.id}>
             <Link href={`/contracts/${c.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-sand">
               <span>
-                <span className="block text-sm font-semibold text-charcoal">{c.title ?? typeInfo(c.type)?.label}</span>
+                <span className="block text-sm font-semibold text-charcoal">{c.title ?? specTypeInfo(c.type)?.label ?? typeInfo(c.type)?.label}</span>
                 <span className="text-xs text-muted">
                   {c.number ? <span dir="ltr">{c.number}</span> : "بدون رقم"} · آخر تعديل {fmtDateTime(c.updatedAt)}
                 </span>

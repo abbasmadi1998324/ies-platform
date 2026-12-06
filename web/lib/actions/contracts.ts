@@ -11,8 +11,9 @@ import { applyContact, type ContactInput } from "@/lib/auth/contact";
 import { ActionError } from "@/lib/requests/core";
 import { audit } from "@/lib/audit";
 import { putObject } from "@/lib/storage";
-import { normalizeContract, typeInfo, type ContractData } from "@/lib/contracts/types";
-import { validateContract, type Issue } from "@/lib/contracts/validate";
+import { specTypeInfo } from "@/lib/contracts/library";
+import { isSpec, normalizeSpec, validateSpec, type Issue, type SpecData } from "@/lib/contracts/spec";
+import { renderSpecHtml } from "@/lib/contracts/render-spec";
 import { generateContractPdf, PdfUnavailableError } from "@/lib/contracts/pdf";
 import { run } from "./result";
 
@@ -30,8 +31,10 @@ async function loadOwned(user: CurrentUser, id: string) {
   return row;
 }
 
-function contractTitle(d: ContractData) {
-  const type = typeInfo(d.type)?.label ?? "عقد";
+const LEGACY = "هذا العقد أُعدّ بالنظام السابق ولا يمكن تعديله. أنشئ عقداً جديداً.";
+
+function contractTitle(d: SpecData) {
+  const type = specTypeInfo(d.type)?.label ?? "عقد";
   const where = d.project.name?.trim() || d.parties.second.name?.trim() || d.project.address?.trim();
   return (where ? `${type} — ${where}` : type).slice(0, 200);
 }
@@ -39,7 +42,7 @@ function contractTitle(d: ContractData) {
 /** حفظ مسودة العقد — بدء عقد جديد لا يتطلب الدخول */
 export async function saveContractDraft(input: { id?: string; data: unknown; step: number }) {
   return run<{ id: string }>(async () => {
-    const data = normalizeContract(input.data);
+    const data = normalizeSpec(input.data);
     if (!data.type) throw new ActionError("اختر نوع العقد أولاً.");
     if (JSON.stringify(data).length > MAX_DATA_BYTES) throw new ActionError("حجم بيانات العقد كبير جداً.");
     const step = Math.max(0, Math.min(10, Math.floor(Number(input.step) || 0)));
@@ -60,6 +63,7 @@ export async function saveContractDraft(input: { id?: string; data: unknown; ste
     const user = await getCurrentUser();
     if (!user) throw new ActionError("انتهت الجلسة. سجّل الدخول مجدداً.");
     const row = await loadOwned(user, input.id);
+    if (!isSpec(row.data)) throw new ActionError(LEGACY);
     if (row.status !== "draft") throw new ActionError("هذا العقد صادر. اضغط «تعديل العقد» لفتحه للتعديل وإصدار نسخة جديدة.");
     await db
       .update(schema.contracts)
@@ -90,9 +94,10 @@ export async function issueContract(id: string, contact: ContactInput = {}) {
     if (!user) throw new ActionError("انتهت الجلسة. سجّل الدخول مجدداً.");
     const row = await loadOwned(user, id);
     if (row.status !== "draft") throw new ActionError("هذا العقد صادر مسبقاً.");
-    const data = normalizeContract(row.data);
+    if (!isSpec(row.data)) throw new ActionError(LEGACY);
+    const data = normalizeSpec(row.data);
 
-    const issues = validateContract(data);
+    const issues = validateSpec(data);
     if (issues.length) return { id, issues };
 
     const claimed = await applyContact(user, contact, data.project.governorate ?? null);
@@ -104,7 +109,7 @@ export async function issueContract(id: string, contact: ContactInput = {}) {
     let pdf: Uint8Array;
     let pages: number;
     try {
-      ({ pdf, pages } = await generateContractPdf(data, number));
+      ({ pdf, pages } = await generateContractPdf((o) => renderSpecHtml(data, o), number));
     } catch (e) {
       if (e instanceof PdfUnavailableError) throw new ActionError("توليد ملف PDF غير مفعّل على الخادم حالياً. تواصل مع إدارة المنصة.");
       throw e;
@@ -148,6 +153,7 @@ export async function reopenContract(id: string) {
     if (!user) throw new ActionError("انتهت الجلسة. سجّل الدخول مجدداً.");
     const row = await loadOwned(user, id);
     if (row.status !== "issued") return {};
+    if (!isSpec(row.data)) throw new ActionError(LEGACY);
     const db = await getDb();
     await db.update(schema.contracts).set({ status: "draft", updatedAt: new Date() }).where(eq(schema.contracts.id, id));
     await audit(user.id, "contract.reopened", "contract", id);

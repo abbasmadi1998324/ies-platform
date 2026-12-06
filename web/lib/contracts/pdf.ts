@@ -2,8 +2,6 @@ import "server-only";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { renderContractHtml } from "./render";
-import type { ContractData } from "./types";
 
 /**
  * توليد ملف PDF للعقد بمتصفح Chromium بدون واجهة (puppeteer-core).
@@ -57,7 +55,9 @@ const pageCount = (pdf: Uint8Array) => (Buffer.from(pdf).toString("latin1").matc
 export class PdfUnavailableError extends Error {}
 
 /** يولّد ملف العقد ويعيده مع عدد صفحاته */
-export async function generateContractPdf(data: ContractData, number: string): Promise<{ pdf: Uint8Array; pages: number }> {
+export type ContractRenderer = (opts: { number: string; pages: number | null; fontCss: string }) => string;
+
+export async function generateContractPdf(render: ContractRenderer, number: string): Promise<{ pdf: Uint8Array; pages: number }> {
   const executablePath = browserPath();
   if (!executablePath) throw new PdfUnavailableError("CHROMIUM_PATH غير مضبوط");
   const { default: puppeteer } = await import("puppeteer-core");
@@ -76,8 +76,8 @@ export async function generateContractPdf(data: ContractData, number: string): P
     const footer = `<div style="width:100%;font-size:8pt;color:#555;padding:0 16mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif">
 <span>عقد رقم ${number}</span><span>صفحة <span class="pageNumber"></span> من <span class="totalPages"></span></span></div>`;
 
-    const render = async (pages: number | null) => {
-      await page.setContent(renderContractHtml(data, { number, pages, fontCss }), { waitUntil: "load" });
+    const renderPdf = async (pages: number | null) => {
+      await page.setContent(render({ number, pages, fontCss }), { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       return page.pdf({
         format: "A4",
@@ -91,13 +91,13 @@ export async function generateContractPdf(data: ContractData, number: string): P
     };
 
     // التوليد الأول لمعرفة عدد الصفحات، ثم التوليد النهائي بذكر العدد في الأحكام الختامية
-    const draft = await render(null);
+    const draft = await renderPdf(null);
     let pages = pageCount(draft);
-    let pdf = await render(pages);
+    let pdf = await renderPdf(pages);
     const finalPages = pageCount(pdf);
     if (finalPages !== pages) {
       pages = finalPages;
-      pdf = await render(pages);
+      pdf = await renderPdf(pages);
     }
     return { pdf, pages: pageCount(pdf) };
   } finally {

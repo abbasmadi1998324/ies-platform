@@ -1,5 +1,5 @@
 import type { ContractType } from "./types";
-import { term } from "./terms";
+import { term } from "../terms";
 
 /**
  * فهرس الأعمال لكل نوع عقد.

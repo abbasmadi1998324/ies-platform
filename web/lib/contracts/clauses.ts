@@ -1,4 +1,3 @@
-import type { ContractData } from "./types";
 
 /**
  * الشروط العامة للعقد.
@@ -23,7 +22,7 @@ export type ClauseDef = {
   always?: boolean;
   fields: ClauseField[];
   /** نص المادة في العقد */
-  text: (f: Record<string, string>, d: ContractData) => string[];
+  text: (f: Record<string, string>) => string[];
 };
 
 const party = (v: string | undefined) => (v === "first" ? "الطرف الأول" : v === "second" ? "الطرف الثاني" : "(…)");

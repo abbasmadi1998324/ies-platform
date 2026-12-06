@@ -1,8 +1,10 @@
 import { getCurrentUser } from "@/lib/auth/session";
 import { getOwnedContract } from "@/lib/contracts/queries";
 import { contractFontCss } from "@/lib/contracts/pdf";
-import { renderContractHtml } from "@/lib/contracts/render";
-import { normalizeContract } from "@/lib/contracts/types";
+import { renderContractHtml } from "@/lib/contracts/v1/render";
+import { normalizeContract } from "@/lib/contracts/v1/types";
+import { isSpec, normalizeSpec } from "@/lib/contracts/spec";
+import { renderSpecHtml } from "@/lib/contracts/render-spec";
 
 /** معاينة العقد بصيغته النهائية في المتصفح — لصاحب العقد فقط */
 export async function GET(_request: Request, ctx: RouteContext<"/api/contracts/[id]/preview">) {
@@ -12,11 +14,9 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/contracts/[
   const contract = await getOwnedContract(user, id);
   if (!contract) return new Response("غير موجود", { status: 404 });
 
-  const html = renderContractHtml(normalizeContract(contract.data), {
-    number: contract.number,
-    fontCss: await contractFontCss(),
-    draft: contract.status === "draft",
-  });
+  const opts = { number: contract.number, fontCss: await contractFontCss(), draft: contract.status === "draft" };
+  // العقود الصادرة بالنظام السابق تُعرض بصيغتها الأصلية
+  const html = isSpec(contract.data) ? renderSpecHtml(normalizeSpec(contract.data), opts) : renderContractHtml(normalizeContract(contract.data), opts);
   return new Response(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",

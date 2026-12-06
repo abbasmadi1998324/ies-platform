@@ -6,12 +6,14 @@ import { CheckCircle2, Download, Eye } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
 import { btn, card } from "@/components/ui/controls";
-import ContractBuilder from "@/components/contracts/ContractBuilder";
+import SpecBuilder from "@/components/contracts/SpecBuilder";
 import ReopenButton from "@/components/contracts/ReopenButton";
 import { getCurrentUser, requireUser } from "@/lib/auth/session";
 import { contractVersions, getOwnedContract } from "@/lib/contracts/queries";
-import { includedWorks } from "@/lib/contracts/validate";
-import { normalizeContract, typeInfo } from "@/lib/contracts/types";
+import { specTypeInfo } from "@/lib/contracts/library";
+import { activeGroups, isSpec, normalizeSpec, statusCounts } from "@/lib/contracts/spec";
+import { includedWorks } from "@/lib/contracts/v1/validate";
+import { normalizeContract, typeInfo } from "@/lib/contracts/v1/types";
 import { fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "العقد | الحلول الهندسية", robots: { index: false } };
@@ -36,20 +38,44 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
   const user = (await getCurrentUser()) ?? (await requireUser(undefined, `/contracts/${id}`));
   const row = await getOwnedContract(user, id);
   if (!row) notFound();
-  const data = normalizeContract(row.data);
-  const info = typeInfo(data.type);
+  const spec = isSpec(row.data);
+  const data = spec ? normalizeSpec(row.data) : null;
+  const legacy = spec ? null : normalizeContract(row.data);
+  const info = data ? specTypeInfo(data.type) : typeInfo(legacy?.type);
+  const parties = (data ?? legacy)!.parties;
   const crumbs = [{ label: "الرئيسية", href: "/" }, { label: "العقود", href: "/contracts" }, { label: row.number ?? "مسودة" }];
 
-  if (row.status === "draft") {
+  if (row.status === "draft" && !data) {
+    return (
+      <>
+        <PageHeader title={row.title ?? info?.label ?? "عقد"} description="مسودة أُعدّت بالنظام السابق للعقود." crumbs={crumbs} />
+        <div className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+          <p className="border border-charcoal/10 bg-sand p-5 text-sm leading-7 text-charcoal">
+            تغيّر نظام العقود: صار العقد يُبنى من فقرات عمل يتفق عليها الطرفان فقرةً فقرة. هذه المسودة أُعدّت بالنظام السابق، فهي محفوظة للاطلاع فقط ولا يمكن تعديلها أو إصدارها. أنشئوا عقداً جديداً بالنظام الحالي.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/contracts/new" className={btn.primary}>
+              عقد جديد
+            </Link>
+            <a href={`/api/contracts/${row.id}/preview`} target="_blank" rel="noopener" className={btn.outline}>
+              <Eye className="size-4" /> عرض المسودة القديمة
+            </a>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (row.status === "draft" && data) {
     return (
       <>
         <PageHeader
           title={row.title ?? info?.label ?? "عقد"}
-          description={row.number ? `العقد ${row.number} مفتوح للتعديل. عند إصداره تُحفظ نسخة جديدة.` : "مسودة — تُحفظ عند الانتقال بين المراحل."}
+          description={row.number ? `العقد ${row.number} مفتوح للتعديل. عند إصداره تُحفظ نسخة جديدة.` : "مسودة — تُحفظ تلقائياً أثناء الكتابة."}
           crumbs={crumbs}
         />
         <div className="mx-auto max-w-5xl px-6 py-10">
-          <ContractBuilder key={`${row.status}-${row.updatedAt.getTime()}`} id={row.id} initialData={data} initialStep={row.currentStep} contact={{ name: user.fullName, phone: user.phone }} />
+          <SpecBuilder key={`${row.status}-${row.updatedAt.getTime()}`} id={row.id} initialData={data} contact={{ name: user.fullName, phone: user.phone }} />
         </div>
       </>
     );
@@ -57,7 +83,9 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
 
   const versions = await contractVersions(row.id);
   const latest = versions[0];
-  const works = includedWorks(data);
+  const summary = data
+    ? `${activeGroups(data).length} مجموعة · ${statusCounts(data).agreed} فقرة متفق عليها`
+    : `${includedWorks(legacy!).length} عمل`;
   return (
     <>
       <PageHeader
@@ -88,9 +116,9 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-3">
-          <Fact label="الطرف الأول (صاحب العمل)" value={data.parties.first.name} />
-          <Fact label="الطرف الثاني (المقاول)" value={data.parties.second.name} />
-          <Fact label="الأعمال المشمولة" value={`${works.length} عمل`} />
+          <Fact label={`الطرف الأول (${data ? specTypeInfo(data.type)?.first : "صاحب العمل"})`} value={parties.first.name} />
+          <Fact label={`الطرف الثاني (${data ? specTypeInfo(data.type)?.second : "المقاول"})`} value={parties.second.name} />
+          <Fact label="الأعمال المشمولة" value={summary} />
         </div>
 
         <section className={card}>
@@ -116,7 +144,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
         </section>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <ReopenButton id={row.id} />
+          {data ? <ReopenButton id={row.id} /> : <p className="text-xs text-muted">عقد صادر بالنظام السابق — يبقى ملفه متاحاً للتحميل ولا يُعدَّل.</p>}
           <Link href="/contracts" className={btn.ghost}>
             كل العقود
           </Link>
