@@ -1,346 +1,342 @@
-import type { Cond, FormDefinition } from "../form-types";
-import { codeReferences, finalConsents, locationFields, o, projectTypes, structuralSystems } from "./common";
+import type { Cond, FormDefinition, Step } from "../form-types";
+import { finalConsents, keysOf, legacySectionsOf, o } from "./common";
+import { designTypes, designTypeOf, facadeStyles } from "../design-types";
+import { designRequestFormV1 } from "./v1/design-request-v1";
 
-const any = (...v: string[]): Cond => ({ field: "design_types", includesAny: v });
+/**
+ * طلب التصميم الهندسي (الإصدار 2) — خمسة أنواع، ولا تظهر إلا حقول النوع المختار:
+ * - خرائط معمارية 2D / خرائط وواجهة / تصميم متكامل: بيانات الأرض والطوابق نفسها (مرة واحدة).
+ * - تصميم واجهة فقط: يُطلب المخطط الموجود.
+ * - إنشائي: المخطط المعماري وملاحظات النظام الإنشائي فقط — التصميم والتسليح مسؤولية فريق المنصة.
+ * - داخلي: المساحات المطلوبة والصور والملاحظات.
+ */
+
+const type = (...v: string[]): Cond => ({ field: "design_type", in: v });
+const facadeOnly: Cond = { all: [type("arch_facade"), { field: "facade_scope", equals: "facade_only" }] };
+/** يحتاج خرائط معمارية: بيانات الأرض والطوابق وملاحظات الطوابق */
+const needsPlans: Cond = { any: [type("arch_2d", "integrated"), { all: [type("arch_facade"), { field: "facade_scope", equals: "plans_facade" }] }] };
+const hasFacade: Cond = { any: [type("integrated"), { all: [type("arch_facade"), { field: "facade_scope", exists: true }] }] };
+
+const steps: Step[] = [
+  {
+    key: "type",
+    title: "نوع التصميم",
+    description: "اختر الخدمة التي تحتاجها، وستظهر لك الحقول الخاصة بها فقط.",
+    sections: [
+      {
+        key: "type",
+        fields: [
+          {
+            key: "design_type",
+            label: "نوع التصميم",
+            type: "radio",
+            display: "cards",
+            required: true,
+            width: "full",
+            options: designTypes.map((t) => ({ value: t.value, label: t.label, description: t.description, image: t.image })),
+          },
+          {
+            key: "facade_scope",
+            label: "ما المطلوب؟",
+            type: "radio",
+            width: "full",
+            showIf: type("arch_facade"),
+            required: true,
+            options: o([
+              ["plans_facade", "خرائط معمارية مع تصميم واجهة"],
+              ["facade_only", "تصميم واجهة فقط (لدي مخطط)"],
+            ]),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    key: "project",
+    title: "بياناتك والمشروع",
+    contact: true,
+    sections: [
+      {
+        key: "address",
+        fields: [
+          { key: "governorate", label: "المحافظة", type: "governorate", required: true },
+          { key: "project_address", label: "عنوان المشروع", type: "text", required: true, maxLength: 300, placeholder: "مثال: البصرة، حي الجزائر، قرب جامع…" },
+        ],
+      },
+      {
+        key: "land",
+        title: "الأرض والطوابق",
+        showIf: needsPlans,
+        fields: [
+          { key: "frontage", label: "عرض الواجهة", type: "number", unit: "م", min: 1, max: 10_000, required: true, placeholder: "مثال: 10" },
+          { key: "depth", label: "عمق الأرض", type: "number", unit: "م", min: 1, max: 10_000, required: true, placeholder: "مثال: 20" },
+          {
+            key: "facade_direction",
+            label: "اتجاه الواجهة",
+            type: "select",
+            required: true,
+            placeholder: "اختر",
+            options: o([
+              ["north", "شمال"],
+              ["south", "جنوب"],
+              ["east", "شرق"],
+              ["west", "غرب"],
+              ["north_east", "شمال شرق"],
+              ["north_west", "شمال غرب"],
+              ["south_east", "جنوب شرق"],
+              ["south_west", "جنوب غرب"],
+              ["unknown", "لا أعرف"],
+            ]),
+          },
+          {
+            key: "floors_count",
+            label: "عدد الطوابق المطلوب تصميمها",
+            type: "radio",
+            required: true,
+            width: "full",
+            options: o([
+              ["ground", "أرضي"],
+              ["two", "طابقان"],
+              ["three", "ثلاثة طوابق"],
+            ]),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    key: "needs",
+    title: "متطلباتك",
+    sections: [
+      /* ───── الخرائط المعمارية (2D / مع واجهة / متكامل) ───── */
+      {
+        key: "plans",
+        showIf: needsPlans,
+        fields: [
+          {
+            key: "requirements",
+            label: "متطلباتك الأساسية",
+            type: "textarea",
+            rows: 4,
+            width: "full",
+            required: true,
+            minLength: 10,
+            maxLength: 4000,
+            showIf: { not: type("integrated") },
+            placeholder: "اكتب احتياجاتك بكلماتك: عدد غرف النوم، المطبخ، الصالة، الضيوف، الكراج…",
+          },
+          {
+            key: "integrated_notes",
+            label: "متطلباتك وملاحظاتك",
+            type: "textarea",
+            rows: 5,
+            width: "full",
+            required: true,
+            minLength: 10,
+            maxLength: 4000,
+            showIf: type("integrated"),
+            hint: "التصميم المتكامل يشمل: خرائط 2D، تصميم الواجهة، مخططات الكهرباء والصحيات والكاميرات والتبريد والتكييف.",
+            placeholder: "مثال: 4 غرف نوم، مطبخ مغلق، مكان الغسالة في السطح، كاميرات على المدخل والكراج، سبلت في كل غرفة…",
+          },
+          {
+            key: "key_note",
+            label: "أهم ملاحظة يجب توفرها في المخطط",
+            type: "textarea",
+            rows: 2,
+            width: "full",
+            maxLength: 1000,
+            placeholder: "مثال: غرفة نوم في الطابق الأرضي لكبار السن",
+          },
+          { key: "notes_ground", label: "ملاحظات الطابق الأرضي", type: "textarea", rows: 2, width: "full", maxLength: 2000 },
+          {
+            key: "notes_first",
+            label: "ملاحظات الطابق الأول",
+            type: "textarea",
+            rows: 2,
+            width: "full",
+            maxLength: 2000,
+            showIf: { field: "floors_count", in: ["two", "three"] },
+          },
+          {
+            key: "notes_second",
+            label: "ملاحظات الطابق الثاني",
+            type: "textarea",
+            rows: 2,
+            width: "full",
+            maxLength: 2000,
+            showIf: { field: "floors_count", equals: "three" },
+          },
+          {
+            key: "f_files",
+            label: "إرفاق ملف",
+            type: "attachment",
+            accept: ["drawing", "image", "doc"],
+            maxFiles: 10,
+            hint: "اختياري: سند أو مخطط الأرض، رسم يدوي، أو أي ملف يوضح طلبك.",
+          },
+        ],
+      },
+
+      /* ───── تصميم واجهة فقط ───── */
+      {
+        key: "existing",
+        showIf: facadeOnly,
+        fields: [
+          {
+            key: "f_existing_plan",
+            label: "المخطط الموجود لديك",
+            type: "attachment",
+            accept: ["drawing", "image"],
+            maxFiles: 10,
+            required: true,
+            hint: "مطلوب لتصميم الواجهة: المخطط المعماري بصيغة PDF أو DWG، أو صور واضحة له.",
+          },
+        ],
+      },
+
+      /* ───── الواجهة (خرائط وواجهة / واجهة فقط / متكامل) ───── */
+      {
+        key: "facade",
+        title: "الواجهة",
+        showIf: hasFacade,
+        fields: [
+          {
+            key: "facade_style",
+            label: "نمط الواجهة",
+            type: "radio",
+            display: "cards",
+            required: true,
+            width: "full",
+            options: facadeStyles.map((s) => ({ value: s.value, label: s.label, description: s.description, image: s.image })),
+          },
+          {
+            key: "facade_style_other",
+            label: "صف النمط الذي تريده",
+            type: "text",
+            width: "full",
+            maxLength: 300,
+            required: true,
+            showIf: { field: "facade_style", equals: "other" },
+            placeholder: "مثال: تراثي بغدادي بالشناشيل",
+          },
+          {
+            key: "facade_finishes",
+            label: "تفضيلات تشطيب الواجهة",
+            type: "multiselect",
+            width: "full",
+            options: o([
+              ["paint", "صبغ"],
+              ["porcelain", "بورسلين"],
+              ["marble", "مرمر"],
+              ["stone", "حجر"],
+            ]),
+          },
+          { key: "facade_finishes_other", label: "تفضيلات أخرى للتشطيب", type: "text", width: "full", maxLength: 300, placeholder: "مثال: كلادينج، طابوق جفقيم، ألوان فاتحة" },
+          {
+            key: "f_references",
+            label: "صور مرجعية لواجهات تعجبك",
+            type: "attachment",
+            accept: ["image", "doc", "drawing"],
+            maxFiles: 15,
+            hint: "اختياري — يمكنك إرفاق أكثر من صورة.",
+          },
+        ],
+      },
+
+      /* ───── التصميم الإنشائي ───── */
+      {
+        key: "structural",
+        showIf: type("structural"),
+        fields: [
+          {
+            key: "f_arch_plans",
+            label: "المخططات المعمارية أو الملفات المتوفرة",
+            type: "attachment",
+            accept: ["drawing", "image", "doc"],
+            maxFiles: 15,
+            required: true,
+            hint: "مطلوبة للتصميم الإنشائي: PDF أو DWG أو صور واضحة. يمكنك إرفاق أكثر من ملف.",
+          },
+          {
+            key: "structural_notes",
+            label: "النظام الإنشائي أو ملاحظاتك الخاصة",
+            type: "textarea",
+            rows: 4,
+            width: "full",
+            maxLength: 4000,
+            hint: "لا حاجة لتفاصيل التسليح أو الحسابات — هذه مسؤولية فريق التصميم في المنصة.",
+            placeholder: "مثال: أفضّل هيكل كونكريتي، وأريد إمكانية إضافة طابق مستقبلاً",
+          },
+        ],
+      },
+
+      /* ───── التصميم الداخلي ───── */
+      {
+        key: "interior",
+        showIf: type("interior"),
+        fields: [
+          {
+            key: "interior_spaces",
+            label: "المساحات المطلوب تصميمها",
+            type: "multiselect",
+            required: true,
+            width: "full",
+            options: o([
+              ["living", "الصالة"],
+              ["guests", "الضيوف / المجلس"],
+              ["master_bedroom", "غرفة النوم الرئيسية"],
+              ["bedrooms", "غرف النوم"],
+              ["kitchen", "المطبخ"],
+              ["bathrooms", "الحمامات"],
+              ["entrance", "المدخل والممرات"],
+              ["other", "أخرى"],
+            ]),
+          },
+          {
+            key: "interior_spaces_other",
+            label: "حدد المساحات الأخرى",
+            type: "text",
+            width: "full",
+            maxLength: 300,
+            required: true,
+            showIf: { field: "interior_spaces", includes: "other" },
+          },
+          {
+            key: "f_interior_plans",
+            label: "المخططات المعمارية",
+            type: "attachment",
+            accept: ["drawing", "image", "doc"],
+            maxFiles: 10,
+            hint: "يفضّل PDF، أو أي ملفات متوفرة لديك.",
+          },
+          { key: "f_current_photos", label: "صور المساحات الحالية", type: "attachment", accept: ["image"], maxFiles: 20, hint: "إن وجدت." },
+          { key: "f_inspiration", label: "صور مرجعية لتصاميم تعجبك", type: "attachment", accept: ["image", "doc"], maxFiles: 20 },
+          { key: "general_notes", label: "ملاحظاتك العامة", type: "textarea", rows: 4, width: "full", maxLength: 4000, placeholder: "الألوان المفضلة، الأسلوب، الميزانية التقريبية، أي تفاصيل تهمك…" },
+        ],
+      },
+    ],
+  },
+];
 
 export const designRequestForm: FormDefinition = {
-  version: 1,
-  title: (d) => (typeof d.project_name === "string" ? d.project_name : undefined),
+  version: 2,
+  singlePage: true,
+  title: (d) => {
+    const t = designTypeOf(d.design_type)?.label;
+    const label = d.design_type === "arch_facade" && d.facade_scope === "facade_only" ? "تصميم واجهة فقط" : t;
+    const where = typeof d.project_address === "string" && d.project_address.trim() ? d.project_address.trim().slice(0, 60) : undefined;
+    return label ? (where ? `${label} — ${where}` : label) : undefined;
+  },
   steps: [
+    ...steps,
     {
-      key: "type",
-      title: "نوع التصميم",
-      sections: [
-        {
-          key: "type",
-          fields: [
-            {
-              key: "design_types",
-              label: "التصاميم المطلوبة",
-              type: "multiselect",
-              required: true,
-              width: "full",
-              options: o([
-                ["integrated", "تصميم متكامل (كل التخصصات)"],
-                ["architectural", "معماري"],
-                ["structural", "إنشائي"],
-                ["electrical", "كهربائي"],
-                ["plumbing_mech", "صحي وميكانيكي"],
-                ["facades", "واجهات"],
-                ["interior", "داخلي"],
-                ["modification", "تعديل تصميم سابق"],
-              ]),
-            },
-            { key: "project_name", label: "اسم المشروع", type: "text", required: true, placeholder: "مثال: دار السكن — البصرة" },
-            {
-              key: "modification_description",
-              label: "ما التعديل المطلوب على التصميم السابق؟",
-              type: "textarea",
-              rows: 3,
-              width: "full",
-              showIf: { field: "design_types", includes: "modification" },
-              required: true,
-              minLength: 10,
-            },
-          ],
-        },
-      ],
+      key: "legacy",
+      legacy: true,
+      title: "بيانات النموذج السابق",
+      description: "للاطلاع فقط (يظهر لفريق المنصة): بيانات أُدخلت بالنموذج السابق قبل التحديث.",
+      showIf: { field: "design_types", exists: true },
+      sections: legacySectionsOf(designRequestFormV1, keysOf(steps)),
     },
-    {
-      key: "land",
-      title: "معلومات الأرض",
-      sections: [
-        {
-          key: "location",
-          fields: [
-            ...locationFields,
-            { key: "plot_number", label: "رقم القطعة", type: "text", required: true },
-            { key: "muqataa_number", label: "رقم المقاطعة", type: "text" },
-            { key: "mahalla", label: "رقم المحلة", type: "text" },
-            { key: "zuqaq", label: "رقم الزقاق", type: "text" },
-          ],
-        },
-        {
-          key: "geometry",
-          title: "أبعاد الأرض",
-          fields: [
-            { key: "land_area", label: "مساحة الأرض", type: "number", unit: "م²", min: 1, max: 10_000_000, required: true },
-            { key: "frontage", label: "طول الواجهة", type: "number", unit: "م", min: 1, max: 10_000, required: true },
-            { key: "depth", label: "عمق الأرض", type: "number", unit: "م", min: 1, max: 10_000, required: true },
-            {
-              key: "plot_shape",
-              label: "شكل القطعة",
-              type: "select",
-              placeholder: "اختر",
-              options: o([
-                ["regular", "منتظمة"],
-                ["irregular", "غير منتظمة"],
-                ["corner", "زاوية"],
-              ]),
-            },
-            { key: "facades_count", label: "عدد الواجهات", type: "number", integer: true, min: 1, max: 4, required: true },
-            {
-              key: "north_direction",
-              label: "اتجاه الواجهة الرئيسية",
-              type: "select",
-              placeholder: "اختر",
-              options: o([
-                ["north", "شمال"],
-                ["south", "جنوب"],
-                ["east", "شرق"],
-                ["west", "غرب"],
-                ["north_east", "شمال شرق"],
-                ["north_west", "شمال غرب"],
-                ["south_east", "جنوب شرق"],
-                ["south_west", "جنوب غرب"],
-              ]),
-            },
-            {
-              key: "streets",
-              label: "الشوارع المحيطة",
-              type: "repeat",
-              width: "full",
-              maxItems: 4,
-              itemLabel: "شارع",
-              addLabel: "إضافة شارع",
-              fields: [
-                { key: "side", label: "الجهة", type: "text", required: true },
-                { key: "width", label: "عرض الشارع", type: "number", unit: "م", min: 1, max: 200, required: true },
-              ],
-            },
-            { key: "map_link", label: "رابط الموقع على الخريطة", type: "text", placeholder: "رابط Google Maps (اختياري)" },
-            { key: "f_survey", label: "المخطط المساحي أو مستند الأبعاد", type: "attachment", accept: ["drawing", "image", "doc"] },
-          ],
-        },
-      ],
-    },
-    {
-      key: "program",
-      title: "برنامج المبنى",
-      sections: [
-        {
-          key: "program",
-          fields: [
-            { key: "building_type", label: "نوع المبنى", type: "select", options: projectTypes, required: true, placeholder: "اختر" },
-            { key: "floors", label: "عدد الطوابق", type: "number", integer: true, min: 1, max: 200, required: true },
-            { key: "bedrooms", label: "عدد غرف النوم", type: "number", integer: true, min: 0, max: 200 },
-            { key: "majlis", label: "عدد المجالس / الضيوف", type: "number", integer: true, min: 0, max: 50 },
-            { key: "bathrooms", label: "عدد الحمامات", type: "number", integer: true, min: 0, max: 200 },
-            {
-              key: "kitchen",
-              label: "المطبخ",
-              type: "select",
-              placeholder: "اختر",
-              options: o([
-                ["open", "مفتوح"],
-                ["closed", "مغلق"],
-                ["main_prep", "رئيسي + تحضيري"],
-              ]),
-            },
-            { key: "garage_cars", label: "سعة المرآب", type: "number", integer: true, min: 0, max: 100, unit: "سيارة" },
-            { key: "garden", label: "حديقة", type: "boolean" },
-            { key: "elevator", label: "مصعد", type: "boolean" },
-            {
-              key: "roof_use",
-              label: "استخدام السطح",
-              type: "select",
-              placeholder: "اختر",
-              options: o([
-                ["none", "بدون استخدام"],
-                ["service", "خدمات وخزانات"],
-                ["living", "جلسة / استخدام معيشي"],
-                ["future_floor", "تهيئة لطابق مستقبلي"],
-              ]),
-            },
-            {
-              key: "spaces",
-              label: "المساحات المطلوبة",
-              type: "repeat",
-              width: "full",
-              maxItems: 60,
-              itemLabel: "فراغ",
-              addLabel: "إضافة فراغ",
-              fields: [
-                { key: "name", label: "الفراغ", type: "text", required: true },
-                { key: "area", label: "المساحة التقريبية", type: "number", unit: "م²", min: 1, max: 100_000 },
-              ],
-            },
-            {
-              key: "client_needs",
-              label: "احتياجاتك وتصورك للمبنى",
-              type: "textarea",
-              rows: 4,
-              width: "full",
-              required: true,
-              minLength: 20,
-              placeholder: "مثال: عائلة من 6 أفراد، نحتاج غرفة نوم في الطابق الأرضي لكبار السن…",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      key: "requirements",
-      title: "المتطلبات الفنية",
-      sections: [
-        {
-          key: "architectural",
-          title: "المتطلبات المعمارية",
-          showIf: any("integrated", "architectural", "facades", "interior"),
-          fields: [
-            {
-              key: "style",
-              label: "النمط المعماري",
-              type: "select",
-              placeholder: "اختر",
-              options: o([
-                ["modern", "حديث"],
-                ["classic", "كلاسيكي"],
-                ["neo_classic", "نيو كلاسيك"],
-                ["islamic", "إسلامي / تراثي"],
-                ["undecided", "غير محدد"],
-              ]),
-            },
-            { key: "facade_materials", label: "مواد الواجهة", type: "text" },
-            { key: "colors", label: "الألوان المفضلة", type: "text" },
-            {
-              key: "privacy",
-              label: "مستوى الخصوصية",
-              type: "select",
-              placeholder: "اختر",
-              options: o([
-                ["high", "عالٍ"],
-                ["medium", "متوسط"],
-                ["normal", "عادي"],
-              ]),
-            },
-            { key: "lighting_ventilation", label: "الإضاءة والتهوية", type: "text" },
-            { key: "future_expansion", label: "التوسع المستقبلي", type: "text" },
-            { key: "interior_layout", label: "ملاحظات على التوزيع الداخلي", type: "textarea", rows: 2, width: "full" },
-            { key: "f_references", label: "صور مرجعية", type: "attachment", accept: ["image"], maxFiles: 15 },
-          ],
-        },
-        {
-          key: "structural",
-          title: "المتطلبات الإنشائية",
-          showIf: any("integrated", "structural"),
-          fields: [
-            { key: "preferred_system", label: "النظام الإنشائي المفضل", type: "select", options: structuralSystems, placeholder: "اختر" },
-            { key: "special_loads", label: "أحمال خاصة", type: "text" },
-            { key: "spans", label: "البحور والفضاءات الكبيرة", type: "text" },
-            { key: "tanks_loads", label: "الخزانات والأحمال الإضافية", type: "text" },
-            { key: "code_reference", label: "الكود المعتمد", type: "select", options: codeReferences, placeholder: "اختر" },
-            { key: "f_soil", label: "تقرير التربة", type: "attachment", accept: ["doc"] },
-            {
-              key: "f_arch_for_structural",
-              label: "المخططات المعمارية المعتمدة",
-              type: "attachment",
-              accept: ["drawing"],
-              showIf: { not: any("integrated", "architectural") },
-              required: true,
-            },
-          ],
-        },
-        {
-          key: "mep",
-          title: "متطلبات الكهرباء والصحيات والميكانيك",
-          showIf: any("integrated", "electrical", "plumbing_mech"),
-          fields: [
-            {
-              key: "mep_items",
-              label: "العناصر المطلوبة",
-              type: "multiselect",
-              width: "full",
-              options: o([
-                ["lighting", "الإنارة"],
-                ["sockets", "المقابس"],
-                ["panels", "اللوحات"],
-                ["ac", "التكييف"],
-                ["ventilation", "التهوية"],
-                ["backup_power", "الطاقة الاحتياطية (مولدة)"],
-                ["solar", "الطاقة الشمسية"],
-                ["water_points", "نقاط المياه"],
-                ["drainage", "الصرف"],
-                ["tanks", "الخزانات"],
-                ["pumps", "المضخات"],
-                ["communications", "الاتصالات"],
-                ["protection", "أنظمة الحماية"],
-              ]),
-            },
-            {
-              key: "ac_type",
-              label: "نوع التكييف",
-              type: "select",
-              placeholder: "اختر",
-              options: o([
-                ["split", "سبلت"],
-                ["central", "مركزي"],
-                ["vrf", "VRF"],
-                ["undecided", "غير محدد"],
-              ]),
-            },
-            { key: "mep_notes", label: "ملاحظات", type: "textarea", rows: 2, width: "full" },
-          ],
-        },
-        {
-          key: "modification_files",
-          title: "التصميم السابق",
-          showIf: { field: "design_types", includes: "modification" },
-          fields: [{ key: "f_previous_design", label: "مخططات التصميم السابق", type: "attachment", accept: ["drawing"], required: true }],
-        },
-      ],
-    },
-    {
-      key: "delivery",
-      title: "الميزانية والتسليم",
-      sections: [
-        {
-          key: "delivery",
-          fields: [
-            { key: "design_budget", label: "ميزانية التصميم", type: "number", unit: "د.ع", min: 0, max: 100_000_000_000 },
-            { key: "construction_budget", label: "ميزانية التنفيذ التقريبية", type: "number", unit: "د.ع", min: 0, max: 1_000_000_000_000 },
-            {
-              key: "detail_level",
-              label: "مستوى التفاصيل",
-              type: "radio",
-              required: true,
-              width: "full",
-              options: o([
-                ["concept", "تصميم مبدئي (فكرة)"],
-                ["permit", "مخططات الإجازة"],
-                ["construction", "مخططات تنفيذية كاملة"],
-              ]),
-            },
-            { key: "start_date", label: "تاريخ البدء المرغوب", type: "date", future: true },
-            { key: "delivery_date", label: "موعد التسليم المرغوب", type: "date", future: true },
-            { key: "review_rounds", label: "عدد جولات المراجعة", type: "number", integer: true, min: 1, max: 10 },
-            {
-              key: "extra_services",
-              label: "خدمات إضافية",
-              type: "multiselect",
-              width: "full",
-              options: o([
-                ["3d", "نماذج ثلاثية الأبعاد"],
-                ["cad", "ملفات CAD"],
-                ["schedules", "جداول الأبواب والشبابيك"],
-                ["material_specs", "مواصفات المواد"],
-                ["details", "تفاصيل تنفيذية"],
-              ]),
-            },
-            {
-              key: "output_formats",
-              label: "صيغ المخرجات",
-              type: "multiselect",
-              required: true,
-              options: o([
-                ["pdf", "PDF"],
-                ["cad", "CAD (DWG)"],
-              ]),
-            },
-          ],
-        },
-      ],
-    },
-    { key: "review", title: "المراجعة والإرسال", sections: [finalConsents()] },
+    { key: "review", title: "الإرسال", sections: [finalConsents()] },
   ],
 };

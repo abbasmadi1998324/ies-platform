@@ -150,3 +150,20 @@ export async function putObject(key: string, body: Uint8Array, mime: string): Pr
   await ensureLocalDir(key);
   await writeFile(localPath(key), body);
 }
+
+/** قراءة ملف مخزّن كاملاً (للمعالجة على الخادم، مثل قراءة المخطط آلياً) */
+export async function getObjectBytes(key: string): Promise<Uint8Array | null> {
+  const cfg = s3Config();
+  if (cfg) {
+    const res = await cfg.client.fetch(objectUrl(cfg, key));
+    if (!res.ok) return null;
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  if (storageDriver() !== "local") return null;
+  try {
+    const { readFile } = await import("node:fs/promises");
+    return new Uint8Array(await readFile(localPath(key)));
+  } catch {
+    return null;
+  }
+}

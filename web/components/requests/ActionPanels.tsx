@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertCircle, Check, Loader2, X } from "lucide-react";
 import { useAction } from "./useAction";
 import { cancelRequest } from "@/lib/actions/wizard";
-import { assignEngineer, decideDelivery, decideQuote, qaDecision, releaseDeliverable, requestInfo, sendQuote } from "@/lib/actions/workflow";
+import { assignEngineer, decideDelivery, decideQuote, qaDecision, releaseDeliverable, requestInfo, sendQuote, startReview } from "@/lib/actions/workflow";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
 
 export function ErrorLine({ error }: { error: string | null }) {
@@ -268,6 +268,23 @@ export function ReleaseButton({ requestId }: { requestId: string }) {
     <div>
       <button className={btn.primary} disabled={a.pending} onClick={() => a.run(() => releaseDeliverable(requestId))}>
         <Spin on={a.pending} /> تسليم المخرجات للعميل
+      </button>
+      <ErrorLine error={a.error} />
+    </div>
+  );
+}
+
+/* ───────────── طلبات التصميم ───────────── */
+
+/** نقل طلب التصميم من «طلب جديد» إلى «قيد المراجعة» */
+export function StartReviewButton({ requestId }: { requestId: string }) {
+  const a = useAction();
+  return (
+    <div>
+      <p className="mb-4 text-sm leading-7 text-muted">عند البدء تتغير مرحلة الطلب إلى «قيد المراجعة» ويصل إشعار للزبون. بعدها أرسل عرض السعر أو اطلب معلومات إضافية.</p>
+      <button className={btn.dark} disabled={a.pending} onClick={() => a.run(() => startReview(requestId))}>
+        <Spin on={a.pending} />
+        <Check aria-hidden className="size-4" /> بدء مراجعة الطلب
       </button>
       <ErrorLine error={a.error} />
     </div>

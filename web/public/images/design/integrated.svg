@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="تصميم معماري متكامل مع الكهرباء والصحيات والتكييف والكاميرات">
+  <rect width="320" height="200" fill="#F6F2EA"/>
+  <g fill="none" stroke="#222" stroke-linecap="square">
+    <rect x="40" y="30" width="240" height="140" stroke-width="5"/>
+    <path d="M140 30V92M140 112V170M40 100H100M200 30V80M200 100V170" stroke-width="3"/>
+  </g>
+  <g fill="none" stroke="#C6A45C" stroke-width="2">
+    <path d="M60 58H120M60 58V80" stroke-dasharray="4 3"/>
+    <circle cx="70" cy="48" r="7"/><path d="M65 43L75 53M75 43L65 53"/>
+    <circle cx="112" cy="48" r="7"/><path d="M107 43L117 53M117 43L107 53"/>
+  </g>
+  <g fill="none" stroke="#222" stroke-width="2.2">
+    <path d="M220 150H262V112" /><circle cx="262" cy="106" r="5"/><circle cx="220" cy="150" r="5"/>
+  </g>
+  <g transform="translate(160 128)" fill="none" stroke="#858585" stroke-width="2">
+    <path d="M0 -14V14M-12 -7L12 7M-12 7L12 -7"/>
+  </g>
+  <g transform="translate(250 46)">
+    <rect x="-12" y="-6" width="20" height="12" rx="2" fill="#222"/><path d="M8 -3L16 -8V8L8 3Z" fill="#222"/><path d="M-4 6V12" stroke="#222" stroke-width="2"/>
+  </g>
+  <g transform="translate(82 138)"><path d="M0 -14L-8 2H2L-4 16L10 -4H0L6 -14Z" fill="#C6A45C"/></g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="واجهة كلاسيكية: أعمدة وجملون وأقواس">
+  <rect width="320" height="200" fill="#F6F2EA"/>
+  <path d="M0 184H320" stroke="#B5A38B" stroke-width="3"/>
+  <rect x="50" y="62" width="220" height="122" fill="#EFE6D3" stroke="#222" stroke-width="2"/>
+  <path d="M40 62L160 18L280 62Z" fill="#E4D6B8" stroke="#222" stroke-width="2"/>
+  <path d="M80 56L160 28L240 56" fill="none" stroke="#C6A45C" stroke-width="1.5"/>
+  <circle cx="160" cy="46" r="7" fill="none" stroke="#C6A45C" stroke-width="1.5"/>
+  <rect x="40" y="60" width="240" height="8" fill="#FFFFFF" stroke="#222" stroke-width="1.5"/>
+  <rect x="46" y="118" width="228" height="6" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+  <g fill="#FFFFFF" stroke="#222" stroke-width="1.5">
+    <rect x="108" y="68" width="12" height="116"/><rect x="200" y="68" width="12" height="116"/>
+    <rect x="104" y="68" width="20" height="5"/><rect x="196" y="68" width="20" height="5"/>
+    <rect x="104" y="178" width="20" height="6"/><rect x="196" y="178" width="20" height="6"/>
+  </g>
+  <g stroke="#B5A38B" stroke-width=".8"><path d="M112 74V178M116 74V178M204 74V178M208 74V178"/></g>
+  <path d="M142 184V146A18 18 0 0 1 178 146V184Z" fill="#C6A45C" stroke="#222" stroke-width="1.5"/>
+  <path d="M160 128V184" stroke="#222" stroke-width="1"/>
+  <g fill="#E9E3D6" stroke="#222" stroke-width="1.5">
+    <path d="M64 112V88A12 12 0 0 1 88 88V112Z"/><path d="M232 112V88A12 12 0 0 1 256 88V112Z"/>
+    <path d="M64 170V146A12 12 0 0 1 88 146V170Z"/><path d="M232 170V146A12 12 0 0 1 256 146V170Z"/>
+    <path d="M146 112V90A14 14 0 0 1 174 90V112Z"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#222" stroke-width="1"><rect x="60" y="112" width="32" height="4"/><rect x="228" y="112" width="32" height="4"/><rect x="60" y="170" width="32" height="4"/><rect x="228" y="170" width="32" height="4"/></g>
+</svg>

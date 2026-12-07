@@ -4,7 +4,8 @@ import { and, desc, eq, isNull, or } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { getDb, schema } from "@/lib/db";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth/session";
-import { ActionError, adminIds, loadRequest, logEvent, notify, transition } from "@/lib/requests/core";
+import { ActionError, adminIds, loadRequest, logEvent, notify, requestLabel, transition } from "@/lib/requests/core";
+import { REVIEW_STARTED } from "@/lib/requests/design-stages";
 import { normalizeDigits } from "@/lib/forms/validate";
 import { audit } from "@/lib/audit";
 import { fmtDate, fmtIqd } from "@/lib/format";
@@ -28,6 +29,27 @@ export async function requestInfo(requestId: string, message: string) {
     const req = await loadRequest(user, requestId);
     if (message.trim().length < 10) throw new ActionError("وضّح للعميل ما المطلوب استكماله (10 أحرف على الأقل).");
     await transition(user, req, "info_required", { message: message.trim() });
+    refresh();
+    return {};
+  });
+}
+
+/** بدء مراجعة الطلب (طلبات التصميم): يسجّل مرحلة «قيد المراجعة» للزبون دون تغيير الحالة الداخلية */
+export async function startReview(requestId: string) {
+  return run(async () => {
+    const user = await actor(["admin"]);
+    const req = await loadRequest(user, requestId);
+    if (req.status !== "pending_screening") throw new ActionError("يمكن بدء المراجعة للطلبات الجديدة فقط.");
+    const db = await getDb();
+    const [already] = await db
+      .select({ id: schema.requestEvents.id })
+      .from(schema.requestEvents)
+      .where(and(eq(schema.requestEvents.requestId, req.id), eq(schema.requestEvents.type, REVIEW_STARTED)))
+      .limit(1);
+    if (already) return {};
+    await logEvent(user, req.id, REVIEW_STARTED, "بدأ فريق المنصة مراجعة الطلب");
+    await notify([req.clientId], { type: "request.review_started", title: `${requestLabel(req)}: قيد المراجعة`, body: "بدأ فريق المنصة مراجعة طلبك، وسنتواصل معك قريباً.", requestId: req.id });
+    await audit(user.id, "request.review_started", "service_request", req.id);
     refresh();
     return {};
   });

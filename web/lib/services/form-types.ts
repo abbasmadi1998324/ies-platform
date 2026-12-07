@@ -1,6 +1,6 @@
 /** تعريفات محرك النماذج الديناميكية — مشتركة بين المتصفح والخادم */
 
-export type Option = { value: string; label: string };
+export type Option = { value: string; label: string; description?: string; points?: string[]; icon?: string; image?: string };
 
 /** شروط الظهور/الإلزام */
 export type Cond =
@@ -29,6 +29,8 @@ export type ChoiceField = Base & {
   type: "select" | "radio";
   options: Option[];
   placeholder?: string;
+  /** عرض الخيارات كبطاقات كبيرة مع أيقونة ووصف (للراديو فقط) */
+  display?: "cards";
   /** خيارات أُلغيت: لا تظهر للاختيار، لكن تُعرض تسميتها في الطلبات القديمة */
   legacyOptions?: Option[];
 };
@@ -54,10 +56,22 @@ export type TenderItemsField = Base & { type: "tender-items"; minItems?: number;
 
 /** مواصفات العمل بنظام فقرات العقد (lib/contracts/library.ts) — نوع العقد، الأعمال المشمولة، وإجابات صاحب العمل */
 export type ContractSpecField = Base & { type: "contract-spec" };
-export type Field = ScalarField | RepeatField | AttachmentField | ConsentField | TenderItemsField | ContractSpecField;
+/** عرض فقط (بدون قيمة): أثر المخططات المرفوعة على حصر الكميات */
+export type TakeoffCoverageField = Base & { type: "takeoff-coverage"; groupsField: string };
+export type Field = ScalarField | RepeatField | AttachmentField | ConsentField | TenderItemsField | ContractSpecField | TakeoffCoverageField;
 
 export type Section = { key: string; title?: string; description?: string; showIf?: Cond; fields: Field[] };
-export type Step = { key: string; title: string; description?: string; showIf?: Cond; sections: Section[] };
+export type Step = {
+  key: string;
+  title: string;
+  description?: string;
+  showIf?: Cond;
+  sections: Section[];
+  /** تُعرض بيانات التواصل (الاسم والرقم) في أعلى هذه المرحلة بدل مرحلة «review» */
+  contact?: boolean;
+  /** بيانات نموذج سابق مؤرشف: لا تظهر في نموذج الطلب ولا للزبون، بل لفريق المنصة في صفحة الطلب فقط */
+  legacy?: boolean;
+};
 
 export type FormDefinition = {
   version: number;

@@ -1,4 +1,4 @@
-import type { Field, Option, Section } from "../form-types";
+import type { Field, FormDefinition, Option, Section } from "../form-types";
 
 export const o = (pairs: [string, string][]): Option[] => pairs.map(([value, label]) => ({ value, label }));
 
@@ -61,3 +61,22 @@ export const notesField: Field = {
   rows: 3,
   width: "full",
 };
+
+/**
+ * أقسام نموذج سابق مؤرشف: تُعرض للقراءة في الطلبات القديمة فقط، بدون إلزام،
+ * وتُستبعد منها الحقول التي أُعيد استخدام مفاتيحها في النموذج الجديد.
+ */
+export function legacySectionsOf(old: FormDefinition, newKeys: Set<string>): Section[] {
+  return old.steps
+    .filter((s) => s.key !== "review")
+    .flatMap((s) => s.sections)
+    .map((sec) => ({
+      ...sec,
+      key: `v1_${sec.key}`,
+      fields: sec.fields.filter((f) => !newKeys.has(f.key)).map((f) => ({ ...f, required: false, requiredIf: undefined }) as Field),
+    }))
+    .filter((sec) => sec.fields.length > 0);
+}
+
+/** مفاتيح كل حقول النموذج (لاستبعادها من أقسام النموذج السابق) */
+export const keysOf = (steps: { sections: Section[] }[]) => new Set(steps.flatMap((s) => s.sections.flatMap((sec) => sec.fields.map((f) => f.key))));

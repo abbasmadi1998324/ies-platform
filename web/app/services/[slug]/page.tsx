@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, ChevronLeft, MessageCircle, ShieldCheck, Users } from "lucide-react";
 import { getService, serviceHref, services } from "@/lib/data/services";
+import { reviewTypes } from "@/lib/services/review-types";
+import { designTypes } from "@/lib/services/design-types";
+import PathCards from "@/components/takeoff/PathCards";
+import { reviewIcons } from "@/components/services/review-icons";
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
@@ -58,7 +63,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
               <h1 className="mt-3 text-3xl font-bold leading-snug text-charcoal md:text-5xl">{service.title}</h1>
               <p className="mt-6 text-base leading-9 text-muted md:text-lg">{service.intro}</p>
               <Link
-                href={`/requests/new/${service.slug}`}
+                href={service.slug === "design-review" ? "#review-types" : service.slug === "design-request" ? "#design-types" : service.slug === "quantities" ? "#takeoff-paths" : `/requests/new/${service.slug}`}
                 className="group mt-8 inline-flex items-center gap-3 rounded-sm bg-gold px-7 py-3.5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white"
               >
                 اطلب الخدمة الآن
@@ -76,6 +81,107 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           </div>
         </div>
       </section>
+
+      {/* مسارا حصر الكميات */}
+      {service.slug === "quantities" && (
+        <section id="takeoff-paths" aria-labelledby="takeoff-paths-title" className="scroll-mt-24 border-b border-charcoal/10 bg-sand/50">
+          <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
+            <h2 id="takeoff-paths-title" className="text-2xl font-bold text-charcoal">
+              اختر مسار الحصر
+            </h2>
+            <p className="mt-2 text-sm leading-7 text-muted">اختر حسب المخططات المتوفرة لديك. المخطط المعماري شرط أساسي في المسارين.</p>
+            <div className="mt-8">
+              <PathCards headingId="takeoff-paths-title" />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* أنواع مراجعة التصاميم */}
+      {service.slug === "design-review" && (
+        <section id="review-types" aria-labelledby="review-types-title" className="scroll-mt-24 border-b border-charcoal/10 bg-sand/50">
+          <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
+            <h2 id="review-types-title" className="text-2xl font-bold text-charcoal">
+              اختر نوع المراجعة
+            </h2>
+            <p className="mt-2 text-sm leading-7 text-muted">اختر البطاقة المناسبة، ثم اكتب بياناتك وأرفق التصميم — ونتواصل معك بعدها.</p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {reviewTypes.map((t) => {
+                const TIcon = reviewIcons[t.icon];
+                return (
+                  <li key={t.value}>
+                    <Link
+                      href={`/requests/new/design-review?type=${t.value}`}
+                      className="group relative flex h-full flex-col border border-charcoal/10 bg-white p-6 transition-colors hover:border-gold"
+                    >
+                      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold opacity-0 transition-opacity group-hover:opacity-100" />
+                      <span className="flex size-12 items-center justify-center bg-sand text-charcoal transition-colors group-hover:bg-gold">
+                        <TIcon aria-hidden className="size-6" strokeWidth={1.5} />
+                      </span>
+                      <span className="mt-5 text-base font-bold text-charcoal">{t.label}</span>
+                      <span className="mt-1.5 text-sm leading-7 text-muted">{t.description}</span>
+                      <ul className="mt-4 space-y-1.5 text-xs leading-6 text-charcoal">
+                        {t.points.map((pt) => (
+                          <li key={pt} className="flex items-center gap-2">
+                            <span aria-hidden className="size-1.5 shrink-0 bg-beige" />
+                            {pt}
+                          </li>
+                        ))}
+                      </ul>
+                      <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-charcoal group-hover:text-gold">
+                        اطلب هذه المراجعة
+                        <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* أنواع تصاميم الخدمة */}
+      {service.slug === "design-request" && (
+        <section id="design-types" aria-labelledby="design-types-title" className="scroll-mt-24 border-b border-charcoal/10 bg-sand/50">
+          <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
+            <h2 id="design-types-title" className="text-2xl font-bold text-charcoal">
+              اختر نوع التصميم
+            </h2>
+            <p className="mt-2 text-sm leading-7 text-muted">اختر الخدمة، واكتب متطلباتك بكلماتك — فريق المنصة يتواصل معك وينفّذ التصميم.</p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {designTypes.map((t) => (
+                <li key={t.value}>
+                  <Link
+                    href={`/requests/new/design-request?type=${t.value}`}
+                    className="group relative flex h-full flex-col overflow-hidden border border-charcoal/10 bg-white transition-colors hover:border-gold"
+                  >
+                    <span className="relative block aspect-[16/10] overflow-hidden border-b border-charcoal/10 bg-sand">
+                      <Image src={t.image} alt="" fill unoptimized sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                    </span>
+                    <span className="flex flex-1 flex-col p-6">
+                      <span className="text-base font-bold text-charcoal">{t.label}</span>
+                      <span className="mt-1.5 text-sm leading-7 text-muted">{t.description}</span>
+                      <ul className="mt-4 space-y-1.5 text-xs leading-6 text-charcoal">
+                        {t.points.map((pt) => (
+                          <li key={pt} className="flex items-center gap-2">
+                            <span aria-hidden className="size-1.5 shrink-0 bg-beige" />
+                            {pt}
+                          </li>
+                        ))}
+                      </ul>
+                      <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-charcoal group-hover:text-gold">
+                        اطلب هذا التصميم
+                        <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <div className="mx-auto grid max-w-7xl gap-14 px-6 py-16 md:py-20 lg:grid-cols-12 lg:gap-12">
         {/* معلومات الخدمة */}
@@ -137,13 +243,27 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
             <h2 id="request-title" className="text-2xl font-bold text-charcoal">
               اطلب الخدمة
             </h2>
-            <p className="mt-2 text-sm leading-7 text-muted">نموذج مرحلي يناسب هذه الخدمة، تُحفظ إجاباتك تلقائياً ويمكنك إكماله لاحقاً.</p>
+            <p className="mt-2 text-sm leading-7 text-muted">
+              {service.slug === "design-review" || service.slug === "design-request" ? "نموذج قصير في صفحة واحدة، تُحفظ إجاباتك تلقائياً." : "نموذج مرحلي يناسب هذه الخدمة، تُحفظ إجاباتك تلقائياً ويمكنك إكماله لاحقاً."}
+            </p>
             <ol className="mt-8 space-y-5">
-              {[
+              {(service.slug === "design-request"
+                ? [
+                    { icon: Check, title: "اختر نوع التصميم واكتب متطلباتك", text: "بكلماتك، بدون قوائم طويلة. المرفقات اختيارية إلا ما تحتاجه الخدمة." },
+                    { icon: MessageCircle, title: "اكتب اسمك ورقمك وعنوان المشروع", text: "رقمك هو حسابك لمتابعة الطلب ومراحله." },
+                    { icon: ShieldCheck, title: "فريق المنصة يتواصل معك وينفّذ", text: "نراجع الطلب ونتفق معك على السعر والمدة قبل البدء، والتصميم يُنفَّذ من فريق المنصة." },
+                  ]
+                : service.slug === "design-review"
+                ? [
+                    { icon: Check, title: "اختر نوع المراجعة وأرفق التصميم", text: "PDF أو DWG أو صور JPG وPNG — ويمكنك إرفاق أكثر من ملف." },
+                    { icon: MessageCircle, title: "اكتب اسمك ورقمك ومعلومات بسيطة", text: "المحافظة، مساحة الأرض، عدد الطوابق وغرف النوم فقط. رقمك هو حسابك لمتابعة الطلب." },
+                    { icon: ShieldCheck, title: "نتواصل معك قبل أي التزام", text: "نحدد معك التفاصيل الفنية ونتفق على السعر ومدة الإنجاز قبل البدء." },
+                  ]
+                : [
                 { icon: Check, title: "أجب عن أسئلة الخدمة وارفع المخططات", text: "ابدأ مباشرة بدون تسجيل. PDF أو DWG أو صور أو Excel حسب الخدمة." },
                 { icon: MessageCircle, title: "اكتب اسمك ورقمك في النهاية", text: "رقمك هو حسابك لمتابعة الطلب — بدون كلمة مرور." },
                 { icon: ShieldCheck, title: "استلم عرض السعر قبل أي التزام", text: "لا يبدأ العمل إلا بعد موافقتك على السعر ومدة الإنجاز." },
-              ].map((s) => (
+              ]).map((s) => (
                 <li key={s.title} className="flex gap-4">
                   <span className="flex size-10 shrink-0 items-center justify-center bg-sand text-charcoal">
                     <s.icon aria-hidden className="size-5" strokeWidth={1.5} />
@@ -159,9 +279,17 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
               href={`/requests/new/${service.slug}`}
               className="mt-10 inline-flex w-full items-center justify-center gap-3 rounded-sm bg-gold px-7 py-4 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white sm:w-auto"
             >
-              ابدأ طلب {service.title}
+              {service.slug === "quantities" ? "حصر كميات بمخططات كاملة" : `ابدأ طلب ${service.title}`}
               <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
             </Link>
+            {service.slug === "quantities" && (
+              <Link
+                href="/quantities/estimate"
+                className="mt-3 inline-flex w-full items-center justify-center gap-3 rounded-sm border border-charcoal/20 bg-white px-7 py-4 text-sm font-semibold text-charcoal transition-colors hover:border-charcoal sm:ms-3 sm:mt-10 sm:w-auto"
+              >
+                أو حصر كميات بمخططات محدودة
+              </Link>
+            )}
           </div>
         </section>
       </div>

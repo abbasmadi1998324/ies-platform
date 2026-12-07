@@ -1,4 +1,5 @@
 import "server-only";
+import { REVIEW_STARTED } from "./design-stages";
 import { and, asc, desc, eq, ilike, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import type { RequestStatus } from "@/lib/db/schema";
 import { getDb, schema } from "@/lib/db";
@@ -113,6 +114,8 @@ export async function listRequests(f: RequestFilter) {
       submittedAt: schema.serviceRequests.submittedAt,
       updatedAt: schema.serviceRequests.updatedAt,
       clientName: schema.users.fullName,
+      /** لمراحل طلب التصميم: هل بدأ فريق المنصة مراجعة الطلب */
+      reviewStarted: sql<boolean>`exists (select 1 from request_events e where e.request_id = ${schema.serviceRequests.id} and e.type = ${REVIEW_STARTED})`,
     })
     .from(schema.serviceRequests)
     .innerJoin(schema.users, eq(schema.users.id, schema.serviceRequests.clientId))

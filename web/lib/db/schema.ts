@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -389,6 +390,81 @@ export const contractVersions = pgTable(
 );
 
 export type Contract = typeof contracts.$inferSelect;
+
+/* ───────────── حصر الكميات التقديري ───────────── */
+
+/** تقرير حصر تقديري صادر — لقطة كاملة (المدخلات + النتائج + المعدلات المستخدمة) لا تتغير بتعديل المكتبة لاحقاً */
+export const takeoffEstimates = pgTable(
+  "takeoff_estimates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: text("number").notNull().unique(), // QE-YYYY-NNNNN
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id),
+    title: text("title").notNull(),
+    input: jsonb("input").$type<Record<string, unknown>>().notNull(),
+    result: jsonb("result").$type<Record<string, unknown>>().notNull(),
+    rates: jsonb("rates").$type<Record<string, unknown>[]>().notNull(),
+    ratesFingerprint: text("rates_fingerprint").notNull(),
+    engineVersion: text("engine_version").notNull(),
+    ...timestamps,
+  },
+  (t) => [index("takeoff_estimates_owner_idx").on(t.ownerId, t.createdAt)],
+);
+
+/** تعديلات الإدارة على مكتبة المعدلات (فوق القيم الابتدائية في lib/takeoff/rates.ts) */
+export const takeoffRates = pgTable("takeoff_rates", {
+  key: text("key").primaryKey(),
+  params: jsonb("params").$type<Record<string, number>>().notNull(),
+  wastePct: doublePrecision("waste_pct").notNull(),
+  source: text("source").notNull(),
+  approved: boolean("approved").notNull().default(false),
+  version: integer("version").notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** سجل تعديلات المعدلات — إضافة فقط */
+export const takeoffRateHistory = pgTable(
+  "takeoff_rate_history",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    key: text("key").notNull(),
+    version: integer("version").notNull(),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+    note: text("note"),
+    changedBy: uuid("changed_by").references(() => users.id),
+    ...timestamps,
+  },
+  (t) => [index("takeoff_rate_history_key_idx").on(t.key, t.version)],
+);
+
+/**
+ * المخطط المعماري المرفوع لمسار «حصر كميات بمخططات محدودة» (شرط لإصدار الحصر)
+ * مع نتيجة آخر استخراج آلي للفضاءات. الملف نفسه في التخزين الخاص.
+ */
+export const takeoffPlans = pgTable(
+  "takeoff_plans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id),
+    fileName: text("file_name").notNull(),
+    mime: text("mime").notNull(),
+    size: integer("size").notNull(),
+    storageKey: text("storage_key").notNull(),
+    /** عدد محاولات الاستخراج الآلي (لكل محاولة كلفة) */
+    extractCount: integer("extract_count").notNull().default(0),
+    extraction: jsonb("extraction").$type<Record<string, unknown>>(),
+    extractedAt: timestamp("extracted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index("takeoff_plans_owner_idx").on(t.ownerId, t.createdAt)],
+);
+
+export type TakeoffEstimate = typeof takeoffEstimates.$inferSelect;
 
 /** سجل العمليات — إضافة فقط */
 export const auditLogs = pgTable(

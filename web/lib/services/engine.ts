@@ -78,7 +78,7 @@ export function sanitize(def: FormDefinition, input: FormData): FormData {
             continue;
           }
           const raw = input[field.key];
-          if (field.type === "attachment") continue;
+          if (field.type === "attachment" || field.type === "takeoff-coverage") continue;
           if (field.type === "consent") {
             out[field.key] = raw === true;
           } else if (field.type === "repeat") {
@@ -177,6 +177,7 @@ export function validateFields(fields: Field[], data: FormData, attachments: Att
   for (const field of fields) {
     const required = isRequired(field, data);
     const value = data[field.key];
+    if (field.type === "takeoff-coverage") continue;
     if (field.type === "attachment") {
       const n = attachments[field.key] ?? 0;
       if (required && n === 0) errors[field.key] = "يرجى إرفاق ملف واحد على الأقل";
@@ -232,14 +233,14 @@ export function validateFields(fields: Field[], data: FormData, attachments: Att
 
 export function validateStep(def: FormDefinition, stepKey: string, data: FormData, attachments: AttachmentCounts) {
   const step = def.steps.find((s) => s.key === stepKey);
-  if (!step || !evalCond(step.showIf, data)) return {};
+  if (!step || step.legacy || !evalCond(step.showIf, data)) return {};
   return validateFields(visibleFields(step, data), data, attachments);
 }
 
 export function validateAll(def: FormDefinition, data: FormData, attachments: AttachmentCounts) {
   const errors: FormErrors = {};
   let firstStep: string | null = null;
-  for (const step of visibleSteps(def, data)) {
+  for (const step of visibleSteps(def, data).filter((s) => !s.legacy)) {
     const e = validateFields(visibleFields(step, data), data, attachments);
     if (Object.keys(e).length && !firstStep) firstStep = step.key;
     Object.assign(errors, e);

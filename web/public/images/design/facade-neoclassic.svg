@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="واجهة نيو كلاسيك: خطوط كلاسيكية مبسطة">
+  <rect width="320" height="200" fill="#F6F2EA"/>
+  <path d="M0 184H320" stroke="#B5A38B" stroke-width="3"/>
+  <rect x="44" y="40" width="232" height="144" fill="#F3EDE1" stroke="#222" stroke-width="2"/>
+  <rect x="38" y="30" width="244" height="12" fill="#FFFFFF" stroke="#222" stroke-width="1.5"/>
+  <rect x="44" y="22" width="232" height="8" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+  <g stroke="#222" stroke-width="1.2" fill="none"><path d="M60 22V30M76 22V30M92 22V30M108 22V30M124 22V30M140 22V30M156 22V30M172 22V30M188 22V30M204 22V30M220 22V30M236 22V30M252 22V30M268 22V30"/></g>
+  <rect x="40" y="108" width="240" height="7" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+  <rect x="120" y="42" width="80" height="142" fill="#E4D6B8" stroke="#222" stroke-width="1.5"/>
+  <g fill="#FFFFFF" stroke="#222" stroke-width="1.2"><rect x="122" y="42" width="8" height="142"/><rect x="190" y="42" width="8" height="142"/></g>
+  <g fill="#E9E3D6" stroke="#222" stroke-width="1.5">
+    <rect x="62" y="56" width="40" height="40"/><rect x="218" y="56" width="40" height="40"/>
+    <rect x="62" y="128" width="40" height="42"/><rect x="218" y="128" width="40" height="42"/>
+    <rect x="140" y="56" width="40" height="40"/>
+  </g>
+  <g fill="none" stroke="#C6A45C" stroke-width="1.4">
+    <rect x="57" y="51" width="50" height="50"/><rect x="213" y="51" width="50" height="50"/><rect x="135" y="51" width="50" height="50"/>
+    <rect x="57" y="123" width="50" height="52"/><rect x="213" y="123" width="50" height="52"/>
+  </g>
+  <rect x="138" y="128" width="44" height="56" fill="#222"/>
+  <path d="M160 128V184" stroke="#C6A45C" stroke-width="1"/>
+  <g stroke="#222" stroke-width="1.2" fill="none"><path d="M136 100H184M140 96V100M148 96V100M156 96V100M164 96V100M172 96V100M180 96V100"/></g>
+</svg>

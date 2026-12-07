@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="نمط آخر: واجهة تراثية بالشناشيل أو نمط تحدده بنفسك">
+  <rect width="320" height="200" fill="#F6F2EA"/>
+  <path d="M0 184H320" stroke="#B5A38B" stroke-width="3"/>
+  <rect x="60" y="44" width="200" height="140" fill="#D9C49C" stroke="#222" stroke-width="2"/>
+  <g stroke="#B89B63" stroke-width=".8"><path d="M60 60H260M60 76H260M60 92H260M60 140H260M60 156H260M60 172H260"/></g>
+  <path d="M90 64H230V122H90Z" fill="#8C6A44" stroke="#222" stroke-width="2"/>
+  <path d="M84 122H236L226 132H94Z" fill="#6E5236" stroke="#222" stroke-width="1.5"/>
+  <rect x="84" y="58" width="152" height="8" fill="#6E5236" stroke="#222" stroke-width="1.5"/>
+  <g fill="#E9E3D6" stroke="#222" stroke-width="1"><rect x="98" y="72" width="22" height="40"/><rect x="128" y="72" width="22" height="40"/><rect x="170" y="72" width="22" height="40"/><rect x="200" y="72" width="22" height="40"/></g>
+  <g stroke="#6E5236" stroke-width="1.2" fill="none"><path d="M98 84H120M98 96H120M128 84H150M128 96H150M170 84H192M170 96H192M200 84H222M200 96H222M109 72V112M139 72V112M181 72V112M211 72V112"/></g>
+  <rect x="155" y="72" width="10" height="40" fill="#6E5236"/>
+  <path d="M142 184V156A18 18 0 0 1 178 156V184Z" fill="#6E5236" stroke="#222" stroke-width="1.5"/>
+  <g transform="translate(262 22)"><circle r="16" fill="#C6A45C"/><text y="7" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#222">?</text></g>
+</svg>

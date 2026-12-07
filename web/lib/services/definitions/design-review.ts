@@ -1,173 +1,135 @@
 import type { FormDefinition } from "../form-types";
-import { codeReferences, finalConsents, locationFields, notesField, o, projectTypes, structuralSystems } from "./common";
+import { finalConsents, legacySectionsOf, o } from "./common";
+import { reviewTypes, reviewTypeOf } from "../review-types";
+import { designReviewFormV1 } from "./v1/design-review-v1";
 
-const dt = (v: string) => ({ field: "drawing_types", includes: v });
+/**
+ * مراجعة التصاميم (الإصدار 2) — نموذج قصير لاستلام الطلب الأولي:
+ * نوع المراجعة ← الاسم والرقم والموقع والمساحة ← الطوابق والغرف والملفات والملاحظات.
+ * التفاصيل الفنية تُجمع لاحقاً بالتواصل المباشر مع العميل.
+ */
 
 export const designReviewForm: FormDefinition = {
-  version: 1,
-  title: (d) => (typeof d.project_name === "string" ? d.project_name : undefined),
+  version: 2,
+  singlePage: true,
+  title: (d) => {
+    const t = reviewTypeOf(d.review_type)?.label;
+    const city = typeof d.city === "string" && d.city.trim() ? d.city.trim() : undefined;
+    return t ? (city ? `${t} — ${city}` : t) : undefined;
+  },
   steps: [
     {
-      key: "scope",
-      title: "نطاق المراجعة",
+      key: "type",
+      title: "نوع المراجعة",
+      description: "اختر ما تريد مراجعته. إذا تحتاج أكثر من نوع، اذكر ذلك في الملاحظات.",
       sections: [
         {
-          key: "scope",
+          key: "type",
           fields: [
             {
-              key: "drawing_types",
-              label: "المخططات المطلوب مراجعتها",
-              type: "multiselect",
-              required: true,
-              width: "full",
-              selectAllValue: "__all",
-              options: o([
-                ["architectural", "معماري"],
-                ["structural", "إنشائي"],
-                ["electrical", "كهربائي"],
-                ["plumbing_mech", "صحي وميكانيكي"],
-                ["facades", "واجهات"],
-                ["interior", "داخلي"],
-              ]),
-            },
-            {
-              key: "review_types",
+              key: "review_type",
               label: "نوع المراجعة",
-              type: "multiselect",
-              required: true,
-              width: "full",
-              options: o([
-                ["comprehensive", "مراجعة شاملة"],
-                ["structural", "مراجعة إنشائية"],
-                ["architectural", "مراجعة معمارية"],
-                ["dimensions", "الأبعاد والمساحات"],
-                ["clashes", "التعارضات بين التخصصات"],
-                ["details", "تفاصيل التنفيذ"],
-                ["spec_compliance", "المطابقة للمواصفات"],
-                ["quantities", "مراجعة الكميات"],
-                ["previous_revisions", "مراجعة تعديلات سابقة"],
-              ]),
-            },
-            {
-              key: "deliverable_level",
-              label: "مستوى المخرج",
               type: "radio",
+              display: "cards",
               required: true,
               width: "full",
-              options: o([
-                ["markup", "ملاحظات على المخطط فقط"],
-                ["detailed_report", "تقرير تفصيلي مع مقترحات معالجة"],
-              ]),
+              options: reviewTypes.map((t) => ({ value: t.value, label: t.label, description: t.description, points: t.points, icon: t.icon })),
             },
           ],
         },
       ],
     },
     {
-      key: "project",
-      title: "معلومات المشروع",
+      key: "info",
+      title: "بياناتك",
+      contact: true,
       sections: [
         {
-          key: "basics",
+          key: "location",
           fields: [
-            { key: "project_name", label: "اسم المشروع", type: "text", required: true },
-            { key: "building_type", label: "نوع المبنى", type: "select", options: projectTypes, required: true, placeholder: "اختر" },
-            ...locationFields,
-            { key: "land_area", label: "مساحة الأرض", type: "number", unit: "م²", min: 1, max: 10_000_000 },
-            { key: "built_area", label: "مساحة البناء", type: "number", unit: "م²", min: 1, max: 10_000_000, required: true },
-            { key: "floors", label: "عدد الطوابق", type: "number", integer: true, min: 1, max: 200, required: true },
+            { key: "governorate", label: "المحافظة", type: "governorate", required: true },
+            { key: "city", label: "المدينة أو العنوان", type: "text", required: true, placeholder: "مثال: الكرادة، بغداد" },
+            { key: "land_area", label: "مساحة الأرض", type: "number", unit: "م²", min: 1, max: 10_000_000, required: true, placeholder: "مثال: 200" },
+          ],
+        },
+      ],
+    },
+    {
+      key: "design",
+      title: "التصميم",
+      sections: [
+        {
+          key: "design",
+          fields: [
+            { key: "floors", label: "عدد الطوابق", type: "number", integer: true, min: 1, max: 200, required: true, placeholder: "مثال: 2" },
             {
-              key: "design_stage",
-              label: "مرحلة التصميم",
-              type: "select",
+              key: "bedrooms",
+              label: "عدد غرف النوم",
+              type: "number",
+              integer: true,
+              min: 0,
+              max: 500,
               required: true,
-              placeholder: "اختر",
-              options: o([
-                ["concept", "تصميم مبدئي"],
-                ["detailed", "تصميم تفصيلي"],
-                ["for_construction", "جاهز للتنفيذ"],
-                ["under_construction", "قيد التنفيذ"],
-              ]),
+              placeholder: "مثال: 4",
+              hint: "اكتب 0 إذا كان المبنى غير سكني.",
             },
-            { key: "structural_system", label: "النظام الإنشائي", type: "select", options: structuralSystems, placeholder: "اختر" },
-            { key: "code_reference", label: "الكود أو الاشتراطات المرجعية", type: "select", options: codeReferences, required: true, placeholder: "اختر" },
-            { key: "code_other", label: "حدد الكود", type: "text", showIf: { field: "code_reference", equals: "other" }, required: true },
-            { key: "designer", label: "الجهة التي أعدّت التصميم", type: "text" },
-            { key: "materials_specs", label: "المواد والمواصفات المعتمدة", type: "textarea", rows: 2, width: "full" },
             {
-              key: "concerns",
-              label: "المشاكل أو المخاوف التي تريد فحصها",
+              key: "f_design",
+              label: "التصميم المراد مراجعته",
+              type: "attachment",
+              accept: ["drawing", "image"],
+              maxFiles: 20,
+              required: true,
+              hint: "يمكنك إرفاق أكثر من ملف: مخططات PDF أو DWG أو صور JPG وPNG.",
+            },
+            {
+              key: "additional_notes",
+              label: "ملاحظات أو تفاصيل إضافية",
               type: "textarea",
               rows: 4,
               width: "full",
-              required: true,
-              minLength: 20,
-              placeholder: "مثال: أشك في كفاية أبعاد الجسور في الطابق الأول، وأريد التأكد من عدم تعارض مسارات التكييف مع الجسور.",
+              maxLength: 4000,
+              placeholder: "اكتب أي شيء تريد توضيحه عن التصميم أو المشكلة التي تريد مراجعتها.",
             },
-            notesField,
+          ],
+        },
+        {
+          key: "optional",
+          title: "معلومات اختيارية",
+          description: "إن وجدت — يمكنك تركها.",
+          fields: [
+            {
+              key: "design_status",
+              label: "هل التصميم جديد أم منفّذ سابقاً؟",
+              type: "radio",
+              options: o([
+                ["new", "تصميم جديد لم يُنفّذ"],
+                ["executed", "منفّذ أو قيد التنفيذ"],
+              ]),
+            },
+            {
+              key: "focus_issue",
+              label: "هل توجد مشكلة معينة تريد التركيز عليها؟",
+              type: "text",
+              width: "full",
+              maxLength: 300,
+              placeholder: "مثال: الصالة صغيرة، أو الدرج غير مريح",
+            },
           ],
         },
       ],
     },
     {
-      key: "files",
-      title: "المرفقات",
-      sections: [
-        {
-          key: "arch",
-          title: "المعماري والواجهات",
-          showIf: { field: "drawing_types", includesAny: ["architectural", "facades", "interior"] },
-          fields: [
-            {
-              key: "f_plans",
-              label: "المساقط المعمارية",
-              type: "attachment",
-              accept: ["drawing"],
-              requiredIf: { field: "drawing_types", includes: "architectural" },
-            },
-            { key: "f_elevations", label: "الواجهات", type: "attachment", accept: ["drawing", "image"], requiredIf: dt("facades") },
-            { key: "f_sections", label: "المقاطع", type: "attachment", accept: ["drawing"] },
-            { key: "f_interior", label: "مخططات التصميم الداخلي", type: "attachment", accept: ["drawing", "image"], showIf: dt("interior"), required: true },
-          ],
-        },
-        {
-          key: "struct",
-          title: "الإنشائي",
-          showIf: dt("structural"),
-          fields: [
-            { key: "f_foundations", label: "مخططات الأسس", type: "attachment", accept: ["drawing"], required: true },
-            { key: "f_frame", label: "الأعمدة والجسور والسقوف", type: "attachment", accept: ["drawing"], required: true },
-            { key: "f_rebar", label: "تفاصيل التسليح", type: "attachment", accept: ["drawing"] },
-            { key: "f_calcs", label: "الحسابات الإنشائية", type: "attachment", accept: ["doc", "sheet"] },
-            { key: "f_soil", label: "تقرير التربة", type: "attachment", accept: ["doc"] },
-          ],
-        },
-        {
-          key: "mep",
-          title: "الخدمات",
-          showIf: { field: "drawing_types", includesAny: ["electrical", "plumbing_mech"] },
-          fields: [
-            { key: "f_electrical", label: "مخططات الكهرباء", type: "attachment", accept: ["drawing"], showIf: dt("electrical"), required: true },
-            { key: "f_plumbing_mech", label: "مخططات الصحيات والميكانيك", type: "attachment", accept: ["drawing"], showIf: dt("plumbing_mech"), required: true },
-          ],
-        },
-        {
-          key: "other",
-          title: "مستندات أخرى",
-          fields: [
-            { key: "f_specs", label: "المواصفات", type: "attachment", accept: ["doc"] },
-            {
-              key: "f_previous_review",
-              label: "تقرير المراجعة السابقة",
-              type: "attachment",
-              accept: ["doc"],
-              showIf: { field: "review_types", includes: "previous_revisions" },
-              required: true,
-            },
-          ],
-        },
-      ],
+      key: "legacy",
+      legacy: true,
+      title: "بيانات النموذج السابق",
+      description: "للاطلاع فقط (يظهر لفريق المنصة): بيانات أُدخلت بالنموذج السابق قبل التحديث.",
+      showIf: { field: "drawing_types", exists: true },
+      sections: legacySectionsOf(
+        designReviewFormV1,
+        new Set(["review_type", "governorate", "city", "land_area", "floors", "bedrooms", "f_design", "additional_notes", "design_status", "focus_issue", "consent_terms"]),
+      ),
     },
-    { key: "review", title: "المراجعة والإرسال", sections: [finalConsents()] },
+    { key: "review", title: "الإرسال", sections: [finalConsents()] },
   ],
 };

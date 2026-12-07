@@ -6,6 +6,8 @@ import { fmtDate } from "@/lib/format";
 import type { RequestRow } from "@/lib/requests/queries";
 import type { UserRole } from "@/lib/db/schema";
 import { awaitingRole } from "@/lib/requests/status";
+import { designStageOf } from "@/lib/requests/design-stages";
+import { DesignStageBadge } from "./DesignStages";
 
 /** جدول طلبات موحّد (بطاقات على الجوال) */
 export default function RequestsTable({ rows, viewer, empty }: { rows: RequestRow[]; viewer: UserRole; empty: React.ReactNode }) {
@@ -34,7 +36,11 @@ export default function RequestsTable({ rows, viewer, empty }: { rows: RequestRo
                 </p>
               </div>
               <div>
-                <StatusBadge status={r.status} />
+                {r.serviceCode === "design-request" && designStageOf(r.status, !!r.reviewStarted) ? (
+                  <DesignStageBadge stage={designStageOf(r.status, !!r.reviewStarted)!} />
+                ) : (
+                  <StatusBadge status={r.status} />
+                )}
               </div>
               <div className="flex items-center gap-2 text-xs text-muted">
                 <span>{fmtDate(r.updatedAt)}</span>

@@ -16,19 +16,22 @@ export default function FormSummary({
   files,
   onEditStep,
   downloadable,
+  showLegacy,
 }: {
   form: FormDefinition;
   data: FormData;
   files: Record<string, SummaryFile[]>;
   onEditStep?: (stepKey: string) => void;
   downloadable?: boolean;
+  /** إظهار بيانات النموذج السابق (لفريق المنصة فقط) */
+  showLegacy?: boolean;
 }) {
-  const steps = visibleSteps(form, data).filter((s) => s.key !== "review");
+  const steps = visibleSteps(form, data).filter((s) => s.key !== "review" && (showLegacy || !s.legacy));
 
   return (
     <div className="space-y-6">
       {steps.map((step) => {
-        const fields = visibleFields(step, data).filter((f) => f.type !== "consent");
+        const fields = visibleFields(step, data).filter((f) => f.type !== "consent" && f.type !== "takeoff-coverage");
         if (!fields.length) return null;
         return (
           <section key={step.key} className="border border-charcoal/10">

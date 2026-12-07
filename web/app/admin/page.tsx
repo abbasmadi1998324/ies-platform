@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Search, Users } from "lucide-react";
+import { Calculator, Search, Users } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
 import RequestsTable from "@/components/requests/RequestsTable";
@@ -28,9 +28,14 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
         title="لوحة الإدارة"
         description="فرز الطلبات وإرسال عروض الأسعار وتعيين المهندسين ومراجعة الجودة والتسليم."
         actions={
-          <Link href="/admin/users" className={btn.outline}>
-            <Users aria-hidden className="size-4" /> المستخدمون والصلاحيات
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/takeoff-rates" className={btn.outline}>
+              <Calculator aria-hidden className="size-4" /> مكتبة حصر الكميات والبيانات الهندسية
+            </Link>
+            <Link href="/admin/users" className={btn.outline}>
+              <Users aria-hidden className="size-4" /> المستخدمون والصلاحيات
+            </Link>
+          </div>
         }
       />
       <div className="mx-auto max-w-7xl px-6 py-10">

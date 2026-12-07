@@ -30,6 +30,7 @@ type Props = {
   error?: string;
   disabled?: boolean;
   maxFiles?: number;
+  hint?: string;
 };
 
 export const formatSize = (bytes: number) =>
@@ -48,7 +49,7 @@ function putWithProgress(url: string, file: File, headers: Record<string, string
 }
 
 export default function AttachmentControl(props: Props) {
-  const { id, label, required, accept, slotKey, files, onChange, ensureRequestId, deliverableId, error, disabled, maxFiles } = props;
+  const { id, label, required, accept, slotKey, files, onChange, ensureRequestId, deliverableId, error, disabled, maxFiles, hint } = props;
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const visible = files.filter((f) => f.status !== "error" || f.error);
@@ -169,6 +170,7 @@ export default function AttachmentControl(props: Props) {
         </ul>
       )}
 
+      {hint && !error && <p className="mt-1.5 text-xs text-muted">{hint}</p>}
       {error && (
         <p id={`${id}-msg`} className="mt-1.5 text-xs font-medium text-danger">
           {error}

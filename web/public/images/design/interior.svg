@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="تصميم داخلي لصالة جلوس">
+  <rect width="320" height="200" fill="#F6F2EA"/>
+  <path d="M0 150H320V200H0Z" fill="#E4DCCB"/>
+  <path d="M0 150H320" stroke="#B5A38B" stroke-width="2"/>
+  <rect x="196" y="34" width="84" height="60" fill="#FFFFFF" stroke="#222" stroke-width="2"/>
+  <path d="M238 34V94M196 64H280" stroke="#222" stroke-width="1.2"/>
+  <rect x="44" y="44" width="56" height="40" fill="#B5A38B" stroke="#222" stroke-width="2"/>
+  <path d="M52 78L66 60L76 70L84 62L94 78Z" fill="#F6F2EA"/>
+  <g>
+    <rect x="40" y="112" width="140" height="22" rx="4" fill="#222"/>
+    <rect x="34" y="100" width="18" height="42" rx="4" fill="#222"/><rect x="168" y="100" width="18" height="42" rx="4" fill="#222"/>
+    <rect x="52" y="98" width="56" height="18" rx="4" fill="#858585"/><rect x="112" y="98" width="56" height="18" rx="4" fill="#858585"/>
+    <rect x="62" y="92" width="16" height="14" rx="3" fill="#C6A45C"/>
+    <path d="M44 142V150M176 142V150" stroke="#222" stroke-width="3"/>
+  </g>
+  <ellipse cx="236" cy="160" rx="34" ry="6" fill="#C6A45C" opacity=".5"/>
+  <rect x="216" y="128" width="40" height="6" fill="#222"/><path d="M222 134V152M250 134V152" stroke="#222" stroke-width="3"/>
+  <path d="M290 150V60" stroke="#222" stroke-width="2"/><path d="M276 60H304L298 44H282Z" fill="#C6A45C"/>
+  <path d="M270 128c4-14 14-18 14-18s2 12-6 20" fill="#858585"/><rect x="266" y="128" width="16" height="22" fill="#B5A38B"/>
+</svg>

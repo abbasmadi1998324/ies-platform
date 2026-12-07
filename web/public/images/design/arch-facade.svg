@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="مخطط معماري مع واجهة">
+  <rect width="320" height="200" fill="#F6F2EA"/>
+  <g fill="none" stroke="#222" stroke-linecap="square">
+    <rect x="22" y="58" width="110" height="96" stroke-width="4"/>
+    <path d="M78 58V100M78 116V154M22 110H60" stroke-width="2.5"/>
+  </g>
+  <path d="M60 110A16 16 0 0 1 76 94" fill="none" stroke="#C6A45C" stroke-width="1.5"/>
+  <path d="M142 106H160M154 100L160 106L154 112" fill="none" stroke="#C6A45C" stroke-width="2"/>
+  <path d="M168 170H306" stroke="#858585" stroke-width="2"/>
+  <rect x="180" y="62" width="114" height="108" fill="#FFFFFF" stroke="#222" stroke-width="2.5"/>
+  <rect x="180" y="62" width="44" height="108" fill="#B5A38B"/>
+  <rect x="172" y="54" width="130" height="10" fill="#222"/>
+  <rect x="172" y="112" width="74" height="6" fill="#222"/>
+  <g fill="#E9E3D6" stroke="#222" stroke-width="1.5"><rect x="234" y="74" width="48" height="30"/><rect x="234" y="128" width="48" height="26"/><rect x="190" y="74" width="24" height="30"/></g>
+  <rect x="192" y="134" width="22" height="36" fill="#C6A45C" stroke="#222" stroke-width="1.5"/>
+  <g stroke="#222" stroke-width="1"><path d="M258 74V104M258 128V154"/></g>
+</svg>

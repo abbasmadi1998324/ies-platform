@@ -12,6 +12,8 @@ import FieldControl from "./FieldControl";
 import RepeatControl from "./RepeatControl";
 import TenderItemsControl from "./TenderItemsControl";
 import ContractSpecControl from "./ContractSpecControl";
+import CardChoice from "./CardChoice";
+import DrawingCoverage from "@/components/takeoff/DrawingCoverage";
 import AttachmentControl, { type UploadedFile } from "./AttachmentControl";
 import FormSummary from "@/components/requests/FormSummary";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
@@ -52,7 +54,8 @@ export default function Wizard(props: Props) {
   const dirty = useRef(false);
   const topRef = useRef<HTMLDivElement>(null);
 
-  const steps = useMemo(() => visibleSteps(form, data), [form, data]);
+  // أقسام النموذج السابق لا تظهر أبداً في نموذج الطلب — التعديل والإرسال على النموذج الجديد فقط
+  const steps = useMemo(() => visibleSteps(form, data).filter((s) => !s.legacy), [form, data]);
   const stepIndex = Math.max(0, steps.findIndex((s) => s.key === stepKey));
   const step = steps[stepIndex] ?? steps[0];
   /** كل المراحل في صفحة واحدة (مثل خدمة التندرات) */
@@ -171,7 +174,7 @@ export default function Wizard(props: Props) {
     const clean = sanitize(form, data);
     const { errors: errs, firstStep } = validateAll(form, clean, counts);
     // بيانات التواصل في المرحلة الأخيرة
-    if (contactName.trim().length < 3) errs["contact.name"] = "أدخل الاسم الكامل (3 أحرف على الأقل)";
+    if (contactName.trim().length < 3) errs["contact.name"] = "أدخل الاسم الثلاثي";
     if (!props.contact.phone && !/^(\+?964|0)?7\d{9}$/.test(normalizeDigits(contactPhone).replace(/[\s-]/g, ""))) {
       errs["contact.phone"] = "أدخل رقم موبايل عراقي صحيح، مثل 07801234567";
     }
@@ -221,7 +224,7 @@ export default function Wizard(props: Props) {
     if (!evalCond(field.showIf, data)) return null;
     const required = isRequired(field, data);
     const id = `f-${field.key}`;
-    const full = field.width === "full" || ["textarea", "multiselect", "repeat", "tender-items", "contract-spec", "attachment", "consent", "radio"].includes(field.type);
+    const full = field.width === "full" || ["textarea", "multiselect", "repeat", "tender-items", "contract-spec", "attachment", "consent", "radio", "takeoff-coverage"].includes(field.type);
     let control: React.ReactNode;
 
     switch (field.type) {
@@ -252,12 +255,16 @@ export default function Wizard(props: Props) {
             accept={field.accept}
             slotKey={field.key}
             maxFiles={field.maxFiles}
+            hint={field.hint}
             files={files[field.key] ?? []}
             onChange={setSlotFiles(field.key)}
             ensureRequestId={ensureRequestId}
             error={errors[field.key]}
           />
         );
+        break;
+      case "takeoff-coverage":
+        control = <DrawingCoverage counts={counts} groups={data[field.groupsField]} />;
         break;
       case "consent":
         control = (
@@ -279,6 +286,13 @@ export default function Wizard(props: Props) {
           </label>
         );
         break;
+      case "radio":
+        if (field.display === "cards") {
+          control = <CardChoice id={id} field={field} value={data[field.key]} onChange={(v) => update(field.key, v)} error={errors[field.key]} required={required} />;
+          break;
+        }
+        control = <FieldControl id={id} field={field} value={data[field.key]} onChange={(v) => update(field.key, v)} error={errors[field.key]} required={required} />;
+        break;
       default:
         control = <FieldControl id={id} field={field} value={data[field.key]} onChange={(v) => update(field.key, v)} error={errors[field.key]} required={required} />;
     }
@@ -289,23 +303,10 @@ export default function Wizard(props: Props) {
     );
   };
 
-  const renderStep = (st: (typeof steps)[number], n: number) => (
-        <div key={st.key} id={`step-${st.key}`} className="relative scroll-mt-24 border border-charcoal/10 bg-white p-5 md:p-8">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
-          <h2 className="text-xl font-bold text-charcoal">{single && <span className="me-2 text-beige tabular-nums">{String(n + 1).padStart(2, "0")}</span>}{st.title}</h2>
-          {st.description && <p className="mt-2 text-sm leading-7 text-muted">{st.description}</p>}
-  
-          {st.key === "review" && (
-            <div className="mt-6 space-y-6">
-              {!single && <FormSummary
-                form={form}
-                data={sanitize(form, data)}
-                files={Object.fromEntries(Object.entries(files).map(([k, l]) => [k, l.filter((f) => f.status === "ready")]))}
-                onEditStep={(key) => {
-                  setStepKey(key);
-                  scrollTop();
-                }}
-              />}
+  /** بيانات التواصل: في المرحلة المعلَّمة بـ contact، وإلا في مرحلة الإرسال */
+  const contactStep = steps.find((x) => x.contact)?.key ?? "review";
+  const contactHere = (st: { key: string }) => st.key === contactStep;
+  const contactBlock = (
               <section aria-labelledby="contact-title" className="border border-gold/50 bg-sand/60 p-5">
                 <h3 id="contact-title" className="text-base font-bold text-charcoal">
                   بيانات التواصل
@@ -318,7 +319,7 @@ export default function Wizard(props: Props) {
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact-name" className={labelClass}>
-                      الاسم الكامل <span className="text-danger">*</span>
+                      الاسم الثلاثي <span className="text-danger">*</span>
                     </label>
                     <input
                       id="contact-name"
@@ -372,6 +373,27 @@ export default function Wizard(props: Props) {
                   </div>
                 </div>
               </section>
+  );
+
+  const renderStep = (st: (typeof steps)[number], n: number) => (
+        <div key={st.key} id={`step-${st.key}`} className="relative scroll-mt-24 border border-charcoal/10 bg-white p-5 md:p-8">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
+          <h2 className="text-xl font-bold text-charcoal">{single && <span className="me-2 text-beige tabular-nums">{String(n + 1).padStart(2, "0")}</span>}{st.title}</h2>
+          {st.description && <p className="mt-2 text-sm leading-7 text-muted">{st.description}</p>}
+          {st.key !== "review" && contactHere(st) && <div className="mt-6">{contactBlock}</div>}
+  
+          {st.key === "review" && (
+            <div className="mt-6 space-y-6">
+              {!single && <FormSummary
+                form={form}
+                data={sanitize(form, data)}
+                files={Object.fromEntries(Object.entries(files).map(([k, l]) => [k, l.filter((f) => f.status === "ready")]))}
+                onEditStep={(key) => {
+                  setStepKey(key);
+                  scrollTop();
+                }}
+              />}
+              {contactHere(st) && contactBlock}
             </div>
           )}
   
@@ -385,6 +407,7 @@ export default function Wizard(props: Props) {
                     {sec.title}
                   </h3>
                 )}
+                {sec.description && <p className="-mt-3 mb-5 text-xs leading-6 text-muted">{sec.description}</p>}
                 <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">{sec.fields.map(renderField)}</div>
               </section>
             ))}

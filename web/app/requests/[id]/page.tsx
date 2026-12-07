@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
 import StatusBadge from "@/components/ui/StatusBadge";
 import FormSummary, { type SummaryFile } from "@/components/requests/FormSummary";
+import DrawingCoverage from "@/components/takeoff/DrawingCoverage";
 import MessagesPanel, { type MessageView } from "@/components/requests/MessagesPanel";
 import DeliverableWorkspace from "@/components/requests/DeliverableWorkspace";
 import BoqEditor from "@/components/requests/BoqEditor";
@@ -20,6 +21,7 @@ import {
   QuoteForm,
   ReleaseButton,
   RequestInfoForm,
+  StartReviewButton,
 } from "@/components/requests/ActionPanels";
 import { requireUser } from "@/lib/auth/session";
 import { ActionError, loadRequest, usersByIds } from "@/lib/requests/core";
@@ -34,6 +36,9 @@ import {
   reviewCommentsOf,
 } from "@/lib/requests/queries";
 import { canTransition, statusLabels } from "@/lib/requests/status";
+import { designStageLabel, designStageOf, REVIEW_STARTED, type DesignStage } from "@/lib/requests/design-stages";
+import { DesignStageBadge, DesignStageTracker } from "@/components/requests/DesignStages";
+import { designTypeOf } from "@/lib/services/design-types";
 import { deliverableStatusLabel } from "@/lib/requests/review-labels";
 import { serviceForms, isServiceSlug } from "@/lib/services/registry";
 import { getService } from "@/lib/data/services";
@@ -112,6 +117,16 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
   const approved = deliverables.find((d) => d.status === "draft" && d.qaAt);
   const openDeliverable = deliverables.find((d) => d.status === "returned" || (d.status === "draft" && !d.qaAt));
 
+  /* مراحل طلب التصميم */
+  const isDesign = req.serviceCode === "design-request";
+  const reviewStarted = timeline.some((t) => t.e.type === REVIEW_STARTED);
+  const stage = isDesign ? designStageOf(req.status, reviewStarted) : null;
+  const visited = new Set<DesignStage>([
+    ...(timeline.some((t) => t.e.toStatus === "info_required") ? (["info"] as const) : []),
+    ...(timeline.some((t) => t.e.toStatus === "revision_requested") ? (["revision"] as const) : []),
+  ]);
+  const designType = isDesign ? designTypeOf(req.formData.design_type) : undefined;
+
   const msgViews: MessageView[] = messages.map((m) => ({
     id: m.m.id,
     body: m.m.body,
@@ -182,7 +197,10 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
   }
 
   if (user.role === "admin") {
-    if (["pending_screening", "pending_quote"].includes(req.status)) {
+    if (isDesign && req.status === "pending_screening" && !reviewStarted) {
+      actions.push({ title: "طلب جديد — ابدأ المراجعة", body: <StartReviewButton requestId={req.id} /> });
+    }
+    if (["pending_screening", "pending_quote"].includes(req.status) && !(isDesign && req.status === "pending_screening" && !reviewStarted)) {
       actions.push({ title: "إرسال عرض السعر", body: <QuoteForm requestId={req.id} /> });
       actions.push({ title: "طلب استكمال من العميل", body: <RequestInfoForm requestId={req.id} /> });
     }
@@ -258,7 +276,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
         title={
           <span className="flex flex-wrap items-center gap-3">
             <span>{req.number ?? "مسودة طلب"}</span>
-            <StatusBadge status={req.status} />
+            {stage ? <DesignStageBadge stage={stage} /> : <StatusBadge status={req.status} />}
           </span>
         }
         description={
@@ -283,6 +301,12 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
                 <p className="text-muted">سيراجع الفريق الطلب والمرفقات ويرسل لك عرض السعر أو أي استفسار. ستصلك الإشعارات هنا في المنصة.</p>
               </div>
             </div>
+          )}
+
+          {stage && (
+            <Panel title={`مرحلة الطلب: ${designStageLabel(stage)}`}>
+              <DesignStageTracker stage={stage} visited={visited} />
+            </Panel>
           )}
 
           {actions.map((a, i) => (
@@ -382,7 +406,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
             </Panel>
           )}
 
-          <Panel title="المراسلات">
+          <Panel title={isDesign && staff ? "المراسلات وملاحظات فريق المنصة" : "المراسلات"}>
             <MessagesPanel
               requestId={req.id}
               messages={msgViews}
@@ -391,16 +415,31 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
             />
           </Panel>
 
+          {req.serviceCode === "quantities" && Array.isArray(req.formData.floor_list) && (
+            <Panel title="المخططات وأثرها على الحصر">
+              <p className="mb-4 text-sm text-muted">
+                إجمالي مساحة البناء (محسوب من الطوابق):{" "}
+                <strong className="text-charcoal tabular-nums">
+                  {(req.formData.floor_list as { area?: unknown }[]).reduce((s, f) => s + (Number(f?.area) || 0), 0).toLocaleString("en-US")}
+                </strong>{" "}
+                م²
+              </p>
+              <DrawingCoverage counts={Object.fromEntries(Object.entries(inputFiles).map(([k, v]) => [k, v.length]))} groups={req.formData.groups} />
+            </Panel>
+          )}
+
           <Panel title="بيانات الطلب">
-            <FormSummary form={form} data={req.formData} files={inputFiles} downloadable />
+            <FormSummary form={form} data={req.formData} files={inputFiles} downloadable showLegacy={staff} />
           </Panel>
         </div>
 
         <aside className="space-y-6">
           <Panel title="ملخص">
             <dl className="space-y-3 text-sm">
-              <Row label="الحالة" value={statusLabels[req.status]} />
+              {stage ? <Row label="المرحلة" value={designStageLabel(stage)} /> : <Row label="الحالة" value={statusLabels[req.status]} />}
+              {staff && stage && <Row label="الحالة الداخلية" value={statusLabels[req.status]} />}
               <Row label="الخدمة" value={service.title} />
+              {designType && <Row label="نوع التصميم" value={req.formData.facade_scope === "facade_only" ? "تصميم واجهة فقط" : designType.label} />}
               {req.governorate && <Row label="المحافظة" value={req.governorate} />}
               {staff && client && <Row label="العميل" value={`${client.fullName ?? "—"} · ${formatLocal(client.phone)}`} />}
               {engineer && <Row label="المهندس" value={staff ? (engineer.fullName ?? formatLocal(engineer.phone)) : "تم التعيين"} />}
@@ -433,7 +472,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
             </Panel>
           )}
 
-          <Panel title="سجل الطلب">
+          <Panel title={isDesign ? "سجل التواصل والتحديثات" : "سجل الطلب"}>
             {timeline.length === 0 ? (
               <p className="text-sm text-muted">لا أحداث بعد.</p>
             ) : (
@@ -442,7 +481,15 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
                   <li key={t.e.id} className="relative">
                     <span aria-hidden className={`absolute -start-[25px] top-1.5 size-2 ${t.e.visibleToClient ? "bg-gold" : "bg-charcoal/30"}`} />
                     <p className="text-sm font-semibold text-charcoal">
-                      {t.e.toStatus ? statusLabels[t.e.toStatus] : t.e.type === "reassigned" ? "تحديث التعيين" : "حدث"}
+                      {t.e.toStatus
+                        ? isDesign && t.e.toStatus !== "submitted" && designStageOf(t.e.toStatus, false)
+                          ? designStageLabel(designStageOf(t.e.toStatus, false)!)
+                          : statusLabels[t.e.toStatus]
+                        : t.e.type === REVIEW_STARTED
+                          ? "قيد المراجعة"
+                          : t.e.type === "reassigned"
+                            ? "تحديث التعيين"
+                            : "حدث"}
                       {staff && !t.e.visibleToClient && <span className="ms-2 text-xs font-normal text-muted">(داخلي)</span>}
                     </p>
                     {t.e.message && <p className="mt-1 whitespace-pre-line text-xs leading-6 text-muted">{t.e.message}</p>}

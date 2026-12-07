@@ -6,6 +6,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
 import { getService, services } from "@/lib/data/services";
 import { isServiceSlug } from "@/lib/services/registry";
+import { reviewTypeOf } from "@/lib/services/review-types";
+import { designTypeOf } from "@/lib/services/design-types";
 import { getCurrentUser, requireUser } from "@/lib/auth/session";
 import { otpRequired } from "@/lib/auth/mode";
 import { ActionError, loadRequest } from "@/lib/requests/core";
@@ -41,12 +43,19 @@ async function NewRequest({ params, searchParams }: PageProps<"/requests/new/[se
   const { service } = await params;
   const info = getService(service);
   if (!info || !isServiceSlug(service)) notFound();
+  const simple = service === "design-review" || service === "design-request";
 
   return (
     <>
       <PageHeader
         title={`طلب خدمة: ${info.title}`}
-        description="املأ المراحل التالية. تُحفظ المسودة تلقائياً ويمكنك إكمالها لاحقاً من صفحة طلباتي."
+        description={
+          simple
+            ? service === "design-request"
+              ? "اختر نوع التصميم واكتب متطلباتك بكلماتك. فريق المنصة يراجع الطلب ويتواصل معك للاتفاق على الخدمة ثم ينفّذ التصميم."
+              : "اختر نوع المراجعة، اكتب بياناتك، وأرفق التصميم. بعد استلام الطلب نتواصل معك لتحديد التفاصيل الفنية والاتفاق على الخدمة."
+            : "املأ المراحل التالية. تُحفظ المسودة تلقائياً ويمكنك إكمالها لاحقاً من صفحة طلباتي."
+        }
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الخدمات", href: "/services" }, { label: info.title, href: `/services/${service}` }, { label: "طلب جديد" }]}
       />
       <div className="mx-auto max-w-5xl px-6 py-10 md:py-14">
@@ -73,6 +82,9 @@ async function WizardLoader({ service, searchParams }: { service: string; search
   if (!isServiceSlug(service)) notFound();
 
   let data: Record<string, unknown> = { governorate: user?.governorate ?? undefined };
+  // اختيار نوع مراجعة التصاميم مسبقاً من بطاقات صفحة الخدمة
+  if (!id && service === "design-review" && reviewTypeOf(sp.type)) data.review_type = sp.type;
+  if (!id && service === "design-request" && designTypeOf(sp.type)) data.design_type = sp.type;
   let step = 0;
   let mode: "draft" | "info_required" = "draft";
   const files: Record<string, UploadedFile[]> = {};
