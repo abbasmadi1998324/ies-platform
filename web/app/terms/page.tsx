@@ -1,12 +1,13 @@
+import { brand } from "@/lib/brand";
 import type { Metadata } from "next";
 import LegalPage from "@/components/layout/LegalPage";
 
-export const metadata: Metadata = { title: "شروط الاستخدام | الحلول الهندسية" };
+export const metadata: Metadata = { title: "شروط الاستخدام" };
 
 export default function TermsPage() {
   return (
     <LegalPage title="شروط الاستخدام" updated="6 كانون الأول 2026">
-      <p>تنظّم هذه الشروط استخدامك لمنصة الحلول الهندسية وخدمات البناء («المنصة»). إنشاء طلب أو استخدام المنصة يعني موافقتك عليها.</p>
+      <p>تنظّم هذه الشروط استخدامك ل{brand.fullName} («المنصة»). إنشاء طلب أو استخدام المنصة يعني موافقتك عليها.</p>
 
       <h2>1. الحساب</h2>
       <ul>

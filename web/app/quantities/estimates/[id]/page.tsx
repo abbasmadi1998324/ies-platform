@@ -14,7 +14,7 @@ import { labelOf, options, spaceArea, totalArea } from "@/lib/takeoff/input";
 import { groupTitles } from "@/lib/takeoff/types";
 import { fmtDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "تقرير حصر الكميات | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "تقرير حصر الكميات", robots: { index: false } };
 
 export default function EstimateReportPage({ params }: PageProps<"/quantities/estimates/[id]">) {
   return (

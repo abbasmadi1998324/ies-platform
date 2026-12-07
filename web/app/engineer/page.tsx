@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth/session";
 import { listRequests } from "@/lib/requests/queries";
 import { finalStatuses } from "@/lib/requests/status";
 
-export const metadata: Metadata = { title: "مهامي | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "مهامي", robots: { index: false } };
 
 export default function EngineerPage() {
   return (

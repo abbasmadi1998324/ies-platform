@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { specTypeInfo, type SpecType } from "@/lib/contracts/library";
 import { emptySpec } from "@/lib/contracts/spec";
 
-export const metadata: Metadata = { title: "عقد جديد | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "عقد جديد", robots: { index: false } };
 
 export default function NewContractPage({ searchParams }: PageProps<"/contracts/new">) {
   return (

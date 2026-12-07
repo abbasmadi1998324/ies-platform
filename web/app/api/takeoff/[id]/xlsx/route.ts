@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import ExcelJS from "exceljs";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getEstimate } from "@/lib/takeoff/server";
@@ -21,7 +22,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/takeoff/[id
   const { input: d, result: r } = e;
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "منصة الحلول الهندسية";
+  wb.creator = brand.fullName;
   wb.created = new Date();
 
   const v2 = d.spaces.length > 0;

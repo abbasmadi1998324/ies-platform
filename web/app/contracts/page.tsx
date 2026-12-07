@@ -12,7 +12,7 @@ import { typeInfo } from "@/lib/contracts/v1/types";
 import { fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "منشئ العقود | الحلول الهندسية",
+  title: "منشئ العقود",
   description: "إعداد عقد مقاولة (تسليم مفتاح، هيكل، تشطيبات، مقاولة ثانوية، أعمال تخصصية) من فقرات عمل يتفق عليها الطرفان فقرةً فقرة، ويصدر كملف PDF واحد.",
 };
 

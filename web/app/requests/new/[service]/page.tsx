@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/requests/new/[service]">): Promise<Metadata> {
   const { service } = await params;
   const s = getService(service);
-  return { title: s ? `طلب ${s.title} | الحلول الهندسية` : "طلب خدمة" };
+  return { title: s ? `طلب ${s.title}` : "طلب خدمة" };
 }
 
 export default function NewRequestPage({ params, searchParams }: PageProps<"/requests/new/[service]">) {

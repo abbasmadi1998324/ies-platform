@@ -11,7 +11,7 @@ import type { RequestStatus } from "@/lib/db/schema";
 import { services } from "@/lib/data/services";
 import { btn, inputClass } from "@/components/ui/controls";
 
-export const metadata: Metadata = { title: "لوحة الإدارة | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "لوحة الإدارة", robots: { index: false } };
 
 const groups: { key: string; label: string; statuses: RequestStatus[] }[] = [
   { key: "action", label: "بانتظار الإدارة", statuses: ["submitted", "pending_screening", "pending_quote", "assigning", "pending_qa", "ready_for_delivery"] },

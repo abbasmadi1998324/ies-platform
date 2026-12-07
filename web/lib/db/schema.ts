@@ -56,6 +56,13 @@ const timestamps = {
 
 /* ───────────── المستخدمون والجلسات ───────────── */
 
+/**
+ * نوع الحساب في سوق الخدمات (منفصل عن role):
+ * role يبقى لصلاحيات المنصة الداخلية (admin) وللنموذج السابق (engineer = مهندس فريق المنصة).
+ * null = حساب قديم أو لم يختر نوعه بعد.
+ */
+export const accountType = pgEnum("account_type", ["customer", "engineer", "company"]);
+
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   phone: text("phone").unique(), // E.164: +9647XXXXXXXXX — فارغ لحساب الضيف قبل إدخال رقمه
@@ -65,6 +72,11 @@ export const users = pgTable("users", {
   role: userRole("role").notNull().default("client"),
   isActive: boolean("is_active").notNull().default(true),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  /** سوق الخدمات: كلمة مرور فردية مشفرة (scrypt) — null للحسابات القديمة */
+  passwordHash: text("password_hash"),
+  accountType: accountType("account_type"),
+  /** المدينة (الملف العام للعميل لا يُعرض) */
+  city: text("city"),
   ...timestamps,
 });
 
@@ -488,3 +500,6 @@ export type User = typeof users.$inferSelect;
 export type ServiceRequest = typeof serviceRequests.$inferSelect;
 export type RequestStatus = (typeof requestStatus.enumValues)[number];
 export type UserRole = (typeof userRole.enumValues)[number];
+
+/* ───────────── سوق الخدمات الهندسية ───────────── */
+export * from "./market-schema";

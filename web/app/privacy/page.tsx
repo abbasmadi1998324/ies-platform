@@ -1,13 +1,14 @@
+import { brand } from "@/lib/brand";
 import type { Metadata } from "next";
 import LegalPage from "@/components/layout/LegalPage";
 
-export const metadata: Metadata = { title: "سياسة الخصوصية | الحلول الهندسية" };
+export const metadata: Metadata = { title: "سياسة الخصوصية" };
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="سياسة الخصوصية" updated="6 كانون الأول 2026">
       <p>
-        توضح هذه السياسة البيانات التي تجمعها منصة الحلول الهندسية وخدمات البناء («المنصة») عند استخدامك لها، وكيف نستخدمها ونحميها. باستخدامك المنصة فإنك توافق
+        توضح هذه السياسة البيانات التي تجمعها {brand.fullName} («المنصة») عند استخدامك لها، وكيف نستخدمها ونحميها. باستخدامك المنصة فإنك توافق
         على ما ورد فيها.
       </p>
 

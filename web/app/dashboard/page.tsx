@@ -12,7 +12,7 @@ import { awaitingRole, finalStatuses } from "@/lib/requests/status";
 import { services } from "@/lib/data/services";
 import { btn } from "@/components/ui/controls";
 
-export const metadata: Metadata = { title: "طلباتي | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "طلباتي", robots: { index: false } };
 
 export default function DashboardPage() {
   return (

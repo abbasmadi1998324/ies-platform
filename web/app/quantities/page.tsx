@@ -9,7 +9,7 @@ import { listEstimates } from "@/lib/takeoff/server";
 import { fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "حصر الكميات | الحلول الهندسية",
+  title: "حصر الكميات",
   description: "حصر كميات بمخططات كاملة ينفذه مهندس المنصة، أو حصر كميات بمخططات محدودة من المخطط المعماري وفضاءاته مع تقرير PDF وExcel.",
 };
 

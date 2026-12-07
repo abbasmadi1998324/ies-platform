@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -13,7 +14,7 @@ import { getService } from "@/lib/data/services";
 import { fmtDate } from "@/lib/format";
 import type { ServiceRequest } from "@/lib/db/schema";
 
-export const metadata: Metadata = { title: "تقرير الطلب | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "تقرير الطلب", robots: { index: false } };
 
 const CLIENT_VISIBLE = ["delivered", "completed", "revision_requested"];
 
@@ -68,7 +69,7 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
       <article className="bg-white text-charcoal">
         <header className="flex items-start justify-between gap-6 border-b-2 border-gold pb-6">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-gold">منصة الحلول الهندسية وخدمات البناء</p>
+            <p className="text-xs font-semibold tracking-wide text-gold">{brand.fullName}</p>
             <h1 className="mt-2 text-2xl font-bold">{isBoq ? "جدول الكميات" : "تقرير مراجعة التصاميم"}</h1>
             <p className="mt-1 text-sm text-muted">
               {service.title}

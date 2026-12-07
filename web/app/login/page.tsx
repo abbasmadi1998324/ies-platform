@@ -8,7 +8,7 @@ import Loading from "@/components/ui/Loading";
 import { getCurrentUser, homeFor } from "@/lib/auth/session";
 import { otpRequired } from "@/lib/auth/mode";
 
-export const metadata: Metadata = { title: "الدخول | الحلول الهندسية" };
+export const metadata: Metadata = { title: "الدخول" };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (

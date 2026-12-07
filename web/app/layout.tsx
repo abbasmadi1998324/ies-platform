@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/layout/Footer";
 import AccountNav from "@/components/layout/AccountNav";
+import { brand } from "@/lib/brand";
 import "./globals.css";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -14,8 +15,9 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "منصة الحلول الهندسية وخدمات البناء",
-  description: "منصة عراقية متكاملة لخدمات التصميم والهندسة والبناء",
+  title: { default: `${brand.fullName} — ${brand.tagline}`, template: `%s | ${brand.name}` },
+  description: brand.description,
+  openGraph: { siteName: brand.fullName, locale: "ar_IQ", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

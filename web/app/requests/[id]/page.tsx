@@ -47,7 +47,7 @@ import { fmtDate, fmtDateTime, fmtIqd, roleLabels } from "@/lib/format";
 import { btn, card } from "@/components/ui/controls";
 import type { ServiceRequest } from "@/lib/db/schema";
 
-export const metadata: Metadata = { title: "تفاصيل الطلب | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "تفاصيل الطلب", robots: { index: false } };
 
 const CLIENT_OUTPUT_STATUSES = ["delivered", "completed", "revision_requested"];
 const WORK_STATUSES = ["in_progress", "revision_requested"];

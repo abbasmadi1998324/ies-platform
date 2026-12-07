@@ -121,7 +121,8 @@ export function getService(slug: string): Service | undefined {
 }
 
 export function serviceHref(slug: ServiceSlug) {
-  return `/services/${slug}`;
+  // الصفحات القديمة محفوظة تحت /legacy (أُرشفت عند التحول إلى سوق الخدمات)
+  return `/legacy/services/${slug}`;
 }
 
 export const steps = [

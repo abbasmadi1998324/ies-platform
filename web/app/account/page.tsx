@@ -10,7 +10,7 @@ import { formatLocal } from "@/lib/auth/phone";
 import { roleLabels } from "@/lib/format";
 import { btn, card } from "@/components/ui/controls";
 
-export const metadata: Metadata = { title: "حسابي | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "حسابي", robots: { index: false } };
 
 export default function AccountPage() {
   return (

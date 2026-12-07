@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { asc, eq } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import { getDb, schema } from "@/lib/db";
@@ -29,7 +30,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/requests/[id
   const withWaste = items.some((i) => i.wastePct !== null);
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = "منصة الحلول الهندسية";
+  wb.creator = brand.fullName;
   wb.created = new Date();
   const ws = wb.addWorksheet("جدول الكميات", { views: [{ rightToLeft: true, state: "frozen", ySplit: 4 }] });
 

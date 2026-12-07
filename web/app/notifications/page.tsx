@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
 import { fmtDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "الإشعارات | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "الإشعارات", robots: { index: false } };
 
 export default function NotificationsPage() {
   return (

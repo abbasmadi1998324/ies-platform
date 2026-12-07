@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { basisLabels, basisShort, groupTitles, type Basis } from "./types";
 import { labelOf, options, spaceArea, totalArea } from "./input";
 import { rateCategoryTitles } from "./rates";
@@ -67,7 +68,7 @@ tr{break-inside:avoid}
 ul{margin:1mm 0;padding-inline-start:5mm}
 .legend span{margin-inline-end:4mm}
 </style></head><body>
-<div class="head"><div><p class="muted" style="margin:0">منصة الحلول الهندسية وخدمات البناء</p><h1>${v2 ? "تقرير حصر كميات بمخططات محدودة" : "تقرير حصر كميات تقديري"}</h1><p style="margin:0">${esc(e.title)}</p></div>
+<div class="head"><div><p class="muted" style="margin:0">${esc(brand.fullName)}</p><h1>${v2 ? "تقرير حصر كميات بمخططات محدودة" : "تقرير حصر كميات تقديري"}</h1><p style="margin:0">${esc(e.title)}</p></div>
 <div style="text-align:left"><p style="margin:0" dir="ltr">${esc(e.number)}</p><p class="muted" style="margin:0">${esc(date)}</p></div></div>
 
 <div class="note">النتائج المعتمدة على معدلات هندسية تقديرية وليست نهائية أو مطابقة للتنفيذ. كل فقرة موسومة بمصدرها.${

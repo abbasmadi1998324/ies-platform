@@ -9,7 +9,7 @@ import { governorates } from "@/lib/data/request-fields";
 import { aiConfigured } from "@/lib/takeoff/ai";
 
 export const metadata: Metadata = {
-  title: "حصر كميات بمخططات محدودة | الحلول الهندسية",
+  title: "حصر كميات بمخططات محدودة",
   description: "لديك المخطط المعماري فقط أو بعض المخططات؟ ارفع المخطط المعماري، وتُستخرج فضاءاته وتُستنتج منها كميات البناء والتشطيبات والكهرباء والصحيات للبيوت السكنية.",
 };
 

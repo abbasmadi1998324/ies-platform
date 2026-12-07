@@ -16,7 +16,7 @@ import { includedWorks } from "@/lib/contracts/v1/validate";
 import { normalizeContract, typeInfo } from "@/lib/contracts/v1/types";
 import { fmtDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "العقد | الحلول الهندسية", robots: { index: false } };
+export const metadata: Metadata = { title: "العقد", robots: { index: false } };
 
 export default function ContractPage({ params, searchParams }: PageProps<"/contracts/[id]">) {
   return (

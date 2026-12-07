@@ -4,7 +4,7 @@ import ProfileForm from "@/components/auth/ProfileForm";
 import Loading from "@/components/ui/Loading";
 import { requireUser } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "أكمل بياناتك | الحلول الهندسية" };
+export const metadata: Metadata = { title: "أكمل بياناتك" };
 
 export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
   return (
