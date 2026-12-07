@@ -49,11 +49,13 @@ export default async function AccountNav() {
         <UserRound aria-hidden className="size-4" />
       </Link>
       <Link
-        href={homeFor(user.role)}
+        href={homeFor(user.role, user.accountType)}
         className="inline-flex items-center gap-2 rounded-sm bg-charcoal px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gold hover:text-charcoal"
       >
         <LayoutDashboard aria-hidden className="size-4" />
-        <span className="max-w-32 truncate">{user.role === "admin" ? "لوحة الإدارة" : user.role === "engineer" ? "مهامي" : "طلباتي"}</span>
+        <span className="max-w-32 truncate">
+          {user.role === "admin" ? "لوحة الإدارة" : user.role === "engineer" ? "مهامي" : user.accountType === "engineer" || user.accountType === "company" ? "لوحتي" : "طلباتي"}
+        </span>
       </Link>
     </div>
   );

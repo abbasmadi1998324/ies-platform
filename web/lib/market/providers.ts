@@ -26,7 +26,7 @@ export async function searchEngineers(f: EngineerFilters = {}) {
   if (f.specialty) where.push(eq(schema.specialties.slug, f.specialty));
   if (f.service)
     where.push(
-      sql`exists (select 1 from ${schema.engineerServices} es join ${schema.services} s on s.id = es.service_id where es.engineer_id = ${E.userId} and s.slug = ${f.service})`,
+      sql`exists (select 1 from ${schema.engineerServices} es join ${schema.services} s on s.id = es.service_id where es.engineer_id = ${E.userId} and s.slug = ${f.service} and (not s.requires_verification or ${E.status} = 'verified'))`,
     );
   const rows = await db
     .select({
@@ -62,7 +62,7 @@ export async function getEngineer(slug: string) {
     .from(schema.engineerServices)
     .innerJoin(schema.services, eq(schema.services.id, schema.engineerServices.serviceId))
     .innerJoin(schema.serviceCategories, eq(schema.serviceCategories.id, schema.services.categoryId))
-    .where(and(eq(schema.engineerServices.engineerId, p.profile.userId), eq(schema.services.isActive, true)))
+    .where(and(eq(schema.engineerServices.engineerId, p.profile.userId), eq(schema.services.isActive, true), p.profile.status === "verified" ? undefined : eq(schema.services.requiresVerification, false)))
     .orderBy(asc(schema.serviceCategories.sort), asc(schema.services.sort));
   // حقول عامة فقط
   const { userId: _u, statusNote: _n, avatarKey: _a, ...pub } = p.profile;
@@ -83,7 +83,7 @@ export async function searchCompanies(f: CompanyFilters = {}) {
   if (f.verified) where.push(eq(C.status, "verified"));
   if (f.specialty) where.push(sql`exists (select 1 from ${schema.specialties} sp where sp.slug = ${f.specialty} and sp.id = any(${C.specialtyIds}))`);
   if (f.service)
-    where.push(sql`exists (select 1 from ${schema.companyServices} cs join ${schema.services} s on s.id = cs.service_id where cs.company_id = ${C.id} and s.slug = ${f.service})`);
+    where.push(sql`exists (select 1 from ${schema.companyServices} cs join ${schema.services} s on s.id = cs.service_id where cs.company_id = ${C.id} and s.slug = ${f.service} and (not s.requires_verification or ${C.status} = 'verified'))`);
   return db
     .select({ slug: C.slug, name: C.name, kind: C.kind, governorate: C.governorate, city: C.city, status: C.status, completed: C.completedCount, description: C.description })
     .from(C)
@@ -101,7 +101,7 @@ export async function getCompany(slug: string) {
     .from(schema.companyServices)
     .innerJoin(schema.services, eq(schema.services.id, schema.companyServices.serviceId))
     .innerJoin(schema.serviceCategories, eq(schema.serviceCategories.id, schema.services.categoryId))
-    .where(and(eq(schema.companyServices.companyId, c.id), eq(schema.services.isActive, true)))
+    .where(and(eq(schema.companyServices.companyId, c.id), eq(schema.services.isActive, true), c.status === "verified" ? undefined : eq(schema.services.requiresVerification, false)))
     .orderBy(asc(schema.serviceCategories.sort), asc(schema.services.sort));
   const team = await db
     .select({ name: schema.users.fullName, title: schema.companyMembers.publicTitle })

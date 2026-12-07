@@ -205,3 +205,53 @@ export const platformSettings = pgTable("platform_settings", {
   updatedBy: uuid("updated_by").references(() => users.id),
 });
 
+
+/* ───────────── التحقق من مقدمي الخدمة ───────────── */
+
+export const verificationDocStatus = pgEnum("verification_doc_status", ["pending", "accepted", "rejected"]);
+
+/**
+ * وثائق التحقق (هوية النقابة، الشهادة، تسجيل الشركة...). خاصة: لا تظهر للجمهور أبداً،
+ * يراها صاحبها والإدارة فقط عبر روابط موقّعة مؤقتة.
+ */
+export const verificationDocuments = pgTable(
+  "verification_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** engineer: معرف المستخدم · company: معرف الشركة */
+    ownerType: text("owner_type").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    kind: text("kind").notNull(),
+    fileName: text("file_name").notNull(),
+    storageKey: text("storage_key").notNull(),
+    mime: text("mime").notNull(),
+    size: integer("size").notNull(),
+    status: verificationDocStatus("status").notNull().default("pending"),
+    note: text("note"),
+    uploadedBy: uuid("uploaded_by")
+      .notNull()
+      .references(() => users.id),
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    /** إخفاء بدل الحذف */
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt,
+  },
+  (t) => [index("verification_docs_owner_idx").on(t.ownerType, t.ownerId)],
+);
+
+/** سجل تغيّر حالة مقدم الخدمة (من، متى، لماذا) */
+export const providerStatusLog = pgTable(
+  "provider_status_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerType: text("owner_type").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    note: text("note"),
+    actorId: uuid("actor_id").references(() => users.id),
+    createdAt,
+  },
+  (t) => [index("provider_status_log_owner_idx").on(t.ownerType, t.ownerId)],
+);

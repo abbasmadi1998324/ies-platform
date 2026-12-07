@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowRight, Check, ChevronLeft, MessageCircle, ShieldCheck, Users } from "lucide-react";
 import { getService, serviceHref, services } from "@/lib/data/services";
 import { reviewTypes } from "@/lib/services/review-types";
@@ -23,7 +24,15 @@ export async function generateMetadata({ params }: PageProps<"/legacy/services/[
   };
 }
 
-export default async function ServicePage({ params }: PageProps<"/legacy/services/[slug]">) {
+export default function ServicePage({ params }: PageProps<"/legacy/services/[slug]">) {
+  return (
+    <Suspense fallback={<div className="h-[60vh] animate-pulse bg-sand" />}>
+      <LegacyService params={params} />
+    </Suspense>
+  );
+}
+
+async function LegacyService({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const service = getService(slug);
   if (!service) notFound();

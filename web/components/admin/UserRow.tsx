@@ -5,6 +5,7 @@ import { updateUser } from "@/lib/actions/workflow";
 import { useAction } from "@/components/requests/useAction";
 import { ErrorLine } from "@/components/requests/ActionPanels";
 import { inputClass } from "@/components/ui/controls";
+import PasswordReset from "./PasswordReset";
 
 type Role = "client" | "engineer" | "admin";
 
@@ -12,9 +13,10 @@ export default function UserRow({
   user,
   self,
 }: {
-  user: { id: string; name: string; phone: string; governorate: string | null; role: Role; isActive: boolean; joined: string; lastLogin: string };
+  user: { id: string; name: string; phone: string; governorate: string | null; role: Role; isActive: boolean; joined: string; lastLogin: string; accountType?: string | null; hasPassword?: boolean };
   self: boolean;
 }) {
+  const typeLabel = user.accountType === "engineer" ? "مهندس مستقل" : user.accountType === "company" ? "شركة" : user.accountType === "customer" ? "عميل" : null;
   const a = useAction();
   return (
     <li className={`grid gap-3 px-5 py-4 md:grid-cols-[1fr_160px_140px] md:items-center ${user.isActive ? "" : "bg-sand/60"}`}>
@@ -26,7 +28,12 @@ export default function UserRow({
         <p className="mt-0.5 text-xs text-muted">
           <span dir="ltr">{user.phone}</span>
           {user.governorate ? ` · ${user.governorate}` : ""} · انضم {user.joined} · آخر دخول {user.lastLogin}
+          {typeLabel ? ` · حساب السوق: ${typeLabel}` : ""}
+          {user.hasPassword === false ? " · بلا كلمة مرور (النسخة السابقة)" : ""}
         </p>
+        <div className="mt-1">
+          <PasswordReset userId={user.id} disabled={self} />
+        </div>
         <ErrorLine error={a.error} />
       </div>
       <div className="flex items-center gap-2">
@@ -40,8 +47,8 @@ export default function UserRow({
           onChange={(e) => a.run(() => updateUser(user.id, { role: e.target.value as Role }))}
           className={inputClass()}
         >
-          <option value="client">عميل</option>
-          <option value="engineer">مهندس</option>
+          <option value="client">مستخدم (عميل/مقدم خدمة)</option>
+          <option value="engineer">مهندس فريق المنصة</option>
           <option value="admin">مدير</option>
         </select>
         {a.pending && <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-muted" />}

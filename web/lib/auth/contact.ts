@@ -41,6 +41,8 @@ export async function applyContact(
     if (existing) {
       if (existing.role !== "client") return { errors: { "contact.phone": "هذا الرقم مخصص لفريق المنصة. استخدم رقماً آخر." } };
       if (!existing.isActive) return { errors: { "contact.phone": "الحساب المرتبط بهذا الرقم موقوف. تواصل مع إدارة المنصة." } };
+      // حساب محمي بكلمة مرور: لا يُفتح بالرقم وحده — يسجّل الدخول وتنتقل مسودته تلقائياً
+      if (existing.passwordHash) return { errors: { "contact.phone": "هذا الرقم مسجّل بحساب محمي بكلمة مرور. سجّل الدخول أولاً وستبقى مسودتك محفوظة." } };
       await mergeGuestInto(user.id, existing.id);
       await createSession(existing.id);
       target = { id: existing.id, phone: existing.phone, fullName: existing.fullName, email: existing.email, governorate: existing.governorate, role: existing.role };

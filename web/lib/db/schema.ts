@@ -77,6 +77,10 @@ export const users = pgTable("users", {
   accountType: accountType("account_type"),
   /** المدينة (الملف العام للعميل لا يُعرض) */
   city: text("city"),
+  /** يُلزم المستخدم بتغيير كلمة المرور عند الدخول التالي (بعد إعادة تعيينها من الإدارة) */
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
+  passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
+  termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   ...timestamps,
 });
 

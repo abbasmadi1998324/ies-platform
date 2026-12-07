@@ -59,8 +59,8 @@ export async function listSpecialties() {
   return db.select().from(schema.specialties).where(eq(schema.specialties.isActive, true)).orderBy(asc(schema.specialties.sort));
 }
 
-/** حالات مقدم الخدمة التي تظهر للجمهور */
-export const PUBLIC_PROVIDER_STATUSES = ["active", "verified", "pending_verification"] as const;
+/** حالات مقدم الخدمة التي تظهر للجمهور: بعد موافقة الإدارة فقط */
+export const PUBLIC_PROVIDER_STATUSES = ["active", "verified"] as const;
 
 /** عدد مقدمي الخدمة الفعليين لكل خدمة (مهندسون + شركات ظاهرون للجمهور) */
 export async function providerCountsFor(serviceIds: string[]) {
@@ -70,17 +70,21 @@ export async function providerCountsFor(serviceIds: string[]) {
   const P = schema.engineerProfiles;
   const CS = schema.companyServices;
   const CP = schema.companyProfiles;
+  const S = schema.services;
+  // الخدمات التي تتطلب أهلية تُحسب فقط لمقدمي الخدمة الموثّقين
   const eng = await db
     .select({ id: E.serviceId, n: count() })
     .from(E)
     .innerJoin(P, eq(P.userId, E.engineerId))
-    .where(and(inArray(E.serviceId, serviceIds), inArray(P.status, [...PUBLIC_PROVIDER_STATUSES])))
+    .innerJoin(S, eq(S.id, E.serviceId))
+    .where(and(inArray(E.serviceId, serviceIds), inArray(P.status, [...PUBLIC_PROVIDER_STATUSES]), or(eq(S.requiresVerification, false), eq(P.status, "verified"))))
     .groupBy(E.serviceId);
   const com = await db
     .select({ id: CS.serviceId, n: count() })
     .from(CS)
     .innerJoin(CP, eq(CP.id, CS.companyId))
-    .where(and(inArray(CS.serviceId, serviceIds), inArray(CP.status, [...PUBLIC_PROVIDER_STATUSES])))
+    .innerJoin(S, eq(S.id, CS.serviceId))
+    .where(and(inArray(CS.serviceId, serviceIds), inArray(CP.status, [...PUBLIC_PROVIDER_STATUSES]), or(eq(S.requiresVerification, false), eq(CP.status, "verified"))))
     .groupBy(CS.serviceId);
   const m = new Map<string, number>();
   for (const r of [...eng, ...com]) m.set(r.id, (m.get(r.id) ?? 0) + Number(r.n));

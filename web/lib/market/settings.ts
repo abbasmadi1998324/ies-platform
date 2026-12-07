@@ -19,4 +19,4 @@ export async function getCommissionRateBp() {
   return Number.isFinite(v) && v >= 0 && v <= 10_000 ? v : DEFAULT_COMMISSION_BP;
 }
 
-export const bpToPercent = (bp: number) => `${(bp / 100).toLocaleString("ar-IQ", { maximumFractionDigits: 2 })}%`;
+export const bpToPercent = (bp: number) => `${(bp / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;

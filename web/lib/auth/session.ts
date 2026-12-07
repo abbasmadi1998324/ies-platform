@@ -49,12 +49,15 @@ export async function destroySession() {
   store.delete(COOKIE);
 }
 
-export type CurrentUser = Pick<User, "id" | "phone" | "fullName" | "email" | "governorate" | "role">;
+export type CurrentUser = Pick<User, "id" | "phone" | "fullName" | "email" | "governorate" | "role"> & {
+  /** سوق الخدمات — اختيارية لتوافق الكود السابق */
+  accountType?: User["accountType"];
+  hasPassword?: boolean;
+  mustChangePassword?: boolean;
+};
 
-/** المستخدم الحالي أو null — مرة واحدة لكل طلب */
-export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
+/** البحث عن جلسة صالحة برمزها (ملف تعريف الارتباط للويب أو Bearer لتطبيق الجوال) */
+async function userForToken(token: string): Promise<CurrentUser | null> {
   // مقارنة انتهاء الجلسة بالوقت الحالي يجب أن تتم وقت الطلب لا أثناء التصيير المسبق
   await io();
   const db = await getDb();
@@ -67,16 +70,57 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       governorate: schema.users.governorate,
       role: schema.users.role,
       isActive: schema.users.isActive,
+      accountType: schema.users.accountType,
+      passwordHash: schema.users.passwordHash,
+      mustChangePassword: schema.users.mustChangePassword,
     })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
     .where(and(eq(schema.sessions.tokenHash, hashToken(token)), gt(schema.sessions.expiresAt, new Date())))
     .limit(1);
   if (!row || !row.isActive) return null;
-  const { isActive: _ignored, ...user } = row;
+  const { isActive: _ignored, passwordHash, ...user } = row;
   void _ignored;
-  return user;
+  return { ...user, hasPassword: !!passwordHash };
+}
+
+/** المستخدم الحالي أو null — مرة واحدة لكل طلب */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  return userForToken(token);
 });
+
+/** واجهة API: المستخدم من ترويسة Authorization: Bearer */
+export async function userFromBearer(req: Request): Promise<CurrentUser | null> {
+  const m = /^Bearer\s+([A-Za-z0-9_-]{20,})$/.exec(req.headers.get("authorization") ?? "");
+  return m ? userForToken(m[1]) : null;
+}
+
+/** واجهة API: إصدار رمز جلسة بدون ملف تعريف ارتباط (يُعاد للتطبيق مرة واحدة) */
+export async function issueApiToken(userId: string, userAgent: string | null) {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const db = await getDb();
+  await db.insert(schema.sessions).values({ tokenHash: hashToken(token), userId, expiresAt, userAgent: userAgent?.slice(0, 300) ?? null, ip: null });
+  return { token, expiresAt };
+}
+
+export async function revokeApiToken(req: Request) {
+  const m = /^Bearer\s+([A-Za-z0-9_-]{20,})$/.exec(req.headers.get("authorization") ?? "");
+  if (!m) return;
+  const db = await getDb();
+  await db.delete(schema.sessions).where(eq(schema.sessions.tokenHash, hashToken(m[1])));
+}
+
+/** إنهاء كل جلسات المستخدم عدا الحالية (بعد تغيير كلمة المرور) */
+export async function revokeOtherSessions(userId: string) {
+  const token = (await cookies()).get(COOKIE)?.value;
+  const db = await getDb();
+  const all = await db.select({ id: schema.sessions.id, tokenHash: schema.sessions.tokenHash }).from(schema.sessions).where(eq(schema.sessions.userId, userId));
+  const keep = token ? hashToken(token) : null;
+  for (const s of all) if (s.tokenHash !== keep) await db.delete(schema.sessions).where(eq(schema.sessions.id, s.id));
+}
 
 /** يتطلب تسجيل الدخول، ويتحقق من الدور إن طُلب */
 export async function requireUser(roles?: UserRole[], next?: string): Promise<CurrentUser & { phone: string }> {
@@ -87,6 +131,10 @@ export async function requireUser(roles?: UserRole[], next?: string): Promise<Cu
   return user as CurrentUser & { phone: string };
 }
 
-export function homeFor(role: UserRole) {
-  return role === "admin" ? "/admin" : role === "engineer" ? "/engineer" : "/dashboard";
+/** الصفحة الرئيسية للمستخدم بعد الدخول. مقدمو الخدمة في السوق (مهندس/شركة) إلى لوحة مقدم الخدمة */
+export function homeFor(role: UserRole, accountType?: User["accountType"] | null) {
+  if (role === "admin") return "/admin";
+  if (role === "engineer") return "/engineer";
+  if (accountType === "engineer" || accountType === "company") return "/provider";
+  return "/dashboard";
 }

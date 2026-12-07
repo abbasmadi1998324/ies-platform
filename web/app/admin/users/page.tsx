@@ -18,7 +18,7 @@ export default function UsersPage({ searchParams }: PageProps<"/admin/users">) {
     <>
       <PageHeader
         title="المستخدمون والصلاحيات"
-        description="يسجّل الجميع برقم الهاتف. حدّد هنا من هو مهندس أو مدير، أو أوقف حساباً. لا يمكنك تعديل حسابك بنفسك."
+        description="الأدوار هنا لفريق المنصة (مهندس الفريق، مدير). مقدمو الخدمة في السوق يُراجَعون من «مقدمو الخدمة». كلمة المرور المؤقتة تُسلَّم للمستخدم بعد التحقق من هويته. لا يمكنك تعديل حسابك بنفسك."
         crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "المستخدمون" }]}
       />
       <div className="mx-auto max-w-7xl px-6 py-10">
@@ -67,6 +67,8 @@ async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/use
               isActive: u.isActive,
               joined: fmtDate(u.createdAt),
               lastLogin: u.lastLoginAt ? fmtDate(u.lastLoginAt) : "—",
+              accountType: u.accountType,
+              hasPassword: !!u.passwordHash,
             }}
             self={u.id === me.id}
           />

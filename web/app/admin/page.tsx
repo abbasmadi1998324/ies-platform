@@ -35,6 +35,12 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
             <Link href="/admin/users" className={btn.outline}>
               <Users aria-hidden className="size-4" /> المستخدمون والصلاحيات
             </Link>
+            <Link href="/admin/providers" className={btn.outline}>
+              <Users aria-hidden className="size-4" /> مقدمو الخدمة
+            </Link>
+            <Link href="/admin/settings" className={btn.outline}>
+              <Calculator aria-hidden className="size-4" /> إعدادات السوق
+            </Link>
           </div>
         }
       />

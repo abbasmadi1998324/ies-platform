@@ -18,7 +18,7 @@ export default function JoinPage() {
       <div className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         <p className="flex gap-2 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info">
           <Info aria-hidden className="mt-1 size-4 shrink-0" />
-          تسجيل مقدمي الخدمة يُفتح قريباً على هذه الصفحة. الشروط والخطوات أدناه هي ما سيُطبق عند الفتح.
+          التسجيل مفتوح الآن. يظهر ملفك للعموم بعد مراجعة الإدارة له. استقبال الطلبات وتقديم العروض يُفعَّل في المرحلة القادمة من إطلاق السوق.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <section id="engineer" className="scroll-mt-24 border border-charcoal/10 bg-white p-6">
@@ -30,6 +30,9 @@ export default function JoinPage() {
               <li>اختيار خدمتين على الأقل من أقسام المنصة — لا يُفعَّل الملف قبل ذلك.</li>
               <li>رفع وثائق التحقق (هوية النقابة أو الشهادة). الخدمات الإنشائية وما يتطلب أهلية قانونية لا تظهر إلا بعد التحقق.</li>
             </ol>
+            <Link href="/register?type=engineer" className="mt-5 inline-flex bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
+              سجّل كمهندس
+            </Link>
           </section>
           <section id="company" className="scroll-mt-24 border border-charcoal/10 bg-white p-6">
             <Building2 aria-hidden className="size-7 text-gold" />
@@ -39,6 +42,9 @@ export default function JoinPage() {
               <li>إضافة أعضاء الفريق بأدوار: مدير مشاريع، مهندس، مسؤول طلبات، محاسب.</li>
               <li>رفع وثائق التسجيل للتحقق.</li>
             </ol>
+            <Link href="/register?type=company" className="mt-5 inline-flex bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
+              سجّل شركتك
+            </Link>
           </section>
         </div>
         <section className="border border-charcoal/10 bg-white p-6 text-sm leading-7 text-charcoal">

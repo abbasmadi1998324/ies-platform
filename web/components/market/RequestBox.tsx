@@ -13,7 +13,7 @@ export default function RequestBox({ categorySlug }: { categorySlug: string }) {
       <p className="text-base font-bold text-charcoal">طلب الخدمة</p>
       <p className="mt-3 flex gap-2 border border-info/25 bg-info-soft p-3 text-sm leading-7 text-info">
         <Info aria-hidden className="mt-1 size-4 shrink-0" />
-        استقبال الطلبات وعروض الأسعار من المهندسين والشركات عبر المنصة قيد الإطلاق، ويُفتح عند اكتمال تسجيل مقدمي الخدمة.
+        استقبال الطلبات وعروض الأسعار من المهندسين والشركات عبر المنصة يُفعَّل في المرحلة القادمة من إطلاق السوق.
       </p>
       {legacy ? (
         <div className="mt-4">
