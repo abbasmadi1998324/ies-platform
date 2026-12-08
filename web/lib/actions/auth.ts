@@ -124,6 +124,15 @@ export async function verifyStaff(prev: LoginState, formData: FormData): Promise
   if (prev.step !== "staff") return { step: "phone" };
   // الحالة السابقة تأتي من المتصفح ويمكن تزويرها: نتحقق من أن الرقم لحساب فريق فعلاً
   if (!(await isStaffPhone(prev.phone))) return { step: "phone", error: "هذا المسار لحسابات فريق المنصة فقط." };
+  // كلمة المرور المشتركة لا تتجاوز كلمة مرور فردية: من عيّن كلمة مروره يدخل بها من صفحة الدخول فقط
+  {
+    const db = await getDb();
+    const [u] = await db.select({ passwordHash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.phone, prev.phone)).limit(1);
+    if (u?.passwordHash) {
+      await recordAttempt(prev.phone, "staff_shared_blocked");
+      return { step: "phone", error: "لهذا الحساب كلمة مرور خاصة. ادخل بها من صفحة الدخول." };
+    }
+  }
   const next = safeNext(String(formData.get("next") ?? ""));
   if ((await countAttempts("phone", prev.phone, "staff_fail", 10)) >= STAFF_FAIL_LIMIT) {
     return { ...prev, error: "محاولات خاطئة كثيرة. حاول بعد 10 دقائق." };

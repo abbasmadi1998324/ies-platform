@@ -143,6 +143,20 @@ const g = await requestOtp({ phone: "+9647720000001", purpose: "register", ip: "
 check("السقف العام بالساعة يوقف الإرسال", !g.ok && g.error.includes("مشغولة"));
 setEnv({ OTP_GLOBAL_HOURLY_MAX: "300" });
 
+/* 13ب) التزامن في الإرسال: لا تجاوز لفترة الانتظار ولا للسقف */
+const PC = "+9647700000030";
+const sentBefore = inbox.length;
+const burst = await Promise.all(Array.from({ length: 8 }, (_, i) => requestOtp({ phone: PC, purpose: "register", ip: `5.5.5.${i}` })));
+const okCount = burst.filter((r) => r.ok).length;
+check("8 طلبات متزامنة للرقم نفسه: رسالة واحدة بالضبط (الأسبق يفوز)", okCount === 1 && inbox.length - sentBefore === okCount, { okCount, sms: inbox.length - sentBefore });
+check("الطلبات المرفوضة لا تترك رموزاً صالحة", (await rows(PC)).length === okCount);
+const total2 = (await db.select().from(O)).length;
+setEnv({ OTP_GLOBAL_HOURLY_MAX: String(total2 + 3) });
+const g2 = await Promise.all(Array.from({ length: 10 }, (_, i) => requestOtp({ phone: `+96477300000${String(i).padStart(2, "0")}`, purpose: "register", ip: `6.6.6.${i}` })));
+const gOk = g2.filter((r) => r.ok).length;
+check("10 طلبات متزامنة والسقف العام يسمح بـ 3: ثلاثة بالضبط", gOk === 3, gOk);
+setEnv({ OTP_GLOBAL_HOURLY_MAX: "300" });
+
 /* 14) تعطل البوابة */
 gatewayStatus = 500;
 const before = inbox.length;

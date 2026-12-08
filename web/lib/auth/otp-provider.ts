@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
-import { and, count, desc, eq, gt, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNull, lt, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { appSecret } from "@/lib/env";
 import { brand } from "@/lib/brand";
@@ -68,7 +68,11 @@ async function countSends(where: SQL | undefined) {
   return Number(r?.n ?? 0);
 }
 
-/** طلب رمز جديد مع كل حدود الحماية */
+/**
+ * طلب رمز جديد مع كل حدود الحماية.
+ * التنفيذ «احجز ثم احسب»: يُدرج سجل الرمز أولاً ثم تُحسب السجلات بما فيها سجله؛ إن تجاوز أي حد يُحذف سجله ويُرفض.
+ * بذلك لا تتجاوز الطلبات المتزامنة فترة الانتظار ولا الحدود (عند التزاحم يُرفض الطلب ولا يُتجاوز الحد).
+ */
 export async function requestOtp(input: { phone: string; purpose: OtpPurpose; ip: string | null; channel?: OtpChannel }): Promise<SendResult> {
   const provider = otpProviderName();
   if (provider === "none") return { ok: false, error: "خدمة رسائل التحقق غير مفعّلة حالياً، لذلك لا يمكن إتمام هذه العملية الآن." };
@@ -76,43 +80,56 @@ export async function requestOtp(input: { phone: string; purpose: OtpPurpose; ip
   const db = await getDb();
   const O = schema.otpCodes;
   const now = Date.now();
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
 
-  const [last] = await db.select({ createdAt: O.createdAt }).from(O).where(and(eq(O.phone, phone), eq(O.purpose, purpose))).orderBy(desc(O.createdAt)).limit(1);
-  if (last) {
-    const wait = COOLDOWN_S - Math.floor((now - last.createdAt.getTime()) / 1000);
-    if (wait > 0) return { ok: false, error: `انتظر ${wait} ثانية قبل طلب رمز جديد.`, retryAfter: wait };
+  // 1) الحجز
+  const [mine] = await db
+    .insert(O)
+    .values({ phone, purpose, codeHash: provider === "twilio" ? "twilio-verify" : hashCode(phone, purpose, code), provider, ip, expiresAt: new Date(now + CODE_TTL_MS) })
+    .returning({ id: O.id, createdAt: O.createdAt });
+  const release = async (r: SendResult) => {
+    await db.delete(O).where(eq(O.id, mine.id));
+    return r;
+  };
+
+  // 2) الحدود: تُحسب السجلات التي سبقت هذا الحجز (وهو منها) — أسبق الطلبات المتزامنة يفوز ولا يُتجاوز الحد
+  const upToMine = or(lt(O.createdAt, mine.createdAt), and(eq(O.createdAt, mine.createdAt), lte(O.id, mine.id)));
+  const beforeMine = or(lt(O.createdAt, mine.createdAt), and(eq(O.createdAt, mine.createdAt), lt(O.id, mine.id)));
+  const [prev] = await db
+    .select({ createdAt: O.createdAt })
+    .from(O)
+    .where(and(eq(O.phone, phone), eq(O.purpose, purpose), beforeMine, gt(O.createdAt, new Date(now - COOLDOWN_S * 1000))))
+    .orderBy(desc(O.createdAt))
+    .limit(1);
+  if (prev) {
+    const wait = Math.max(1, COOLDOWN_S - Math.floor((now - prev.createdAt.getTime()) / 1000));
+    return release({ ok: false, error: `انتظر ${wait} ثانية قبل طلب رمز جديد.`, retryAfter: wait });
   }
-  if ((await countSends(and(eq(O.phone, phone), gt(O.createdAt, new Date(now - 3600_000))))) >= PER_PHONE_HOUR) return { ok: false, error: "طلبت رموزاً كثيرة لهذا الرقم. حاول بعد ساعة." };
-  if ((await countSends(and(eq(O.phone, phone), gt(O.createdAt, new Date(now - 86_400_000))))) >= PER_PHONE_DAY) return { ok: false, error: "تجاوزت الحد اليومي لرموز هذا الرقم. حاول غداً أو تواصل مع الإدارة." };
+  if ((await countSends(and(eq(O.phone, phone), upToMine, gt(O.createdAt, new Date(now - 3600_000))))) > PER_PHONE_HOUR) return release({ ok: false, error: "طلبت رموزاً كثيرة لهذا الرقم. حاول بعد ساعة." });
+  if ((await countSends(and(eq(O.phone, phone), upToMine, gt(O.createdAt, new Date(now - 86_400_000))))) > PER_PHONE_DAY) return release({ ok: false, error: "تجاوزت الحد اليومي لرموز هذا الرقم. حاول غداً أو تواصل مع الإدارة." });
   if (!devRelaxed()) {
-    if (ip && (await countSends(and(eq(O.ip, ip), gt(O.createdAt, new Date(now - 3600_000))))) >= PER_IP_HOUR) return { ok: false, error: "طلبات كثيرة من هذا الجهاز. حاول لاحقاً." };
+    if (ip && (await countSends(and(eq(O.ip, ip), upToMine, gt(O.createdAt, new Date(now - 3600_000))))) > PER_IP_HOUR) return release({ ok: false, error: "طلبات كثيرة من هذا الجهاز. حاول لاحقاً." });
     const globalMax = Number(process.env.OTP_GLOBAL_HOURLY_MAX ?? 300);
-    if ((await countSends(gt(O.createdAt, new Date(now - 3600_000)))) >= globalMax) {
+    if ((await countSends(and(upToMine, gt(O.createdAt, new Date(now - 3600_000))))) > globalMax) {
       console.error("[otp] global hourly cap reached");
-      return { ok: false, error: "خدمة التحقق مشغولة حالياً. حاول بعد قليل." };
+      return release({ ok: false, error: "خدمة التحقق مشغولة حالياً. حاول بعد قليل." });
     }
   }
 
-  // الرمز الجديد يُبطل أي رمز سابق غير مستخدم لنفس الرقم والغرض
-  await db.update(O).set({ expiresAt: new Date(now) }).where(and(eq(O.phone, phone), eq(O.purpose, purpose), isNull(O.consumedAt), gt(O.expiresAt, new Date(now))));
+  // 3) الرمز الجديد يُبطل أي رمز سابق غير مستخدم لنفس الرقم والغرض
+  await db.update(O).set({ expiresAt: new Date(now) }).where(and(eq(O.phone, phone), eq(O.purpose, purpose), ne(O.id, mine.id), isNull(O.consumedAt), gt(O.expiresAt, new Date(now))));
 
+  // 4) الإرسال — عند الفشل يُحذف الحجز
   if (provider === "twilio") {
     const res = await twilio("Verifications", { To: phone, Channel: input.channel ?? "sms", Locale: "ar" });
     if (!res.ok) {
       console.error("[otp] Twilio send failed", res.status, await safeText(res));
-      return { ok: false, error: "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل." };
+      return release({ ok: false, error: "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل." });
     }
-    await db.insert(O).values({ phone, purpose, codeHash: "twilio-verify", provider, ip, expiresAt: new Date(now + CODE_TTL_MS) });
     return { ok: true };
   }
-
-  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const message = `رمز التحقق في ${brand.name}: ${code}\nصالح 10 دقائق. لا تشاركه مع أي أحد.`;
-  if (provider === "sms_http") {
-    const sent = await smsHttpSend(phone, message);
-    if (!sent) return { ok: false, error: "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل." };
-  }
-  await db.insert(O).values({ phone, purpose, codeHash: hashCode(phone, purpose, code), provider, ip, expiresAt: new Date(now + CODE_TTL_MS) });
+  if (provider === "sms_http" && !(await smsHttpSend(phone, message))) return release({ ok: false, error: "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل." });
   if (provider === "console") {
     console.info(`[otp:console] ${phone} (${purpose}) → ${code}`);
     return { ok: true, devCode: code };
