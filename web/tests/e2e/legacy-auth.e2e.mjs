@@ -1,11 +1,12 @@
 // مسار الدخول القديم (lib/actions/auth.ts) باستدعاء الإجراءات مباشرة على خادم إنتاج محلي.
 // التشغيل: next build ثم next start -p 3100 بقاعدة مؤقتة جديدة ومع:
 //   OTP_PROVIDER=sms_http SMS_HTTP_URL=http://127.0.0.1:3299/send SMS_HTTP_TOKEN=prod-test-token
-//   STAFF_PASSWORD=team-test-pass-2026 ADMIN_PHONES=07700000123,07700000124 ALLOW_LOCAL_DB=true ALLOW_LOCAL_STORAGE=true
-// ثم: ACTION_PATH=account node tests/e2e/legacy-auth.e2e.mjs .next/server/server-reference-manifest.json
+//   STAFF_PASSWORD=<قيمة اختبار من 12 حرفاً فأكثر> ADMIN_PHONES=07700000123,07700000124 ALLOW_LOCAL_DB=true ALLOW_LOCAL_STORAGE=true
+// ثم: E2E_STAFF_PASSWORD=<القيمة نفسها> ACTION_PATH=account node tests/e2e/legacy-auth.e2e.mjs .next/server/server-reference-manifest.json
 // ملاحظة: الإجراءات القديمة مسجّلة على صفحة /account فقط؛ الاستدعاء عبر /login يُحوَّل داخلياً ولا تُرسل فيه ترويسة الجلسة.
 // اختبار المسار القديم (lib/actions/auth.ts) باستدعاء الإجراءات مباشرة على خادم إنتاج
 import http from "node:http";
+const STAFF_PW = process.env.E2E_STAFF_PASSWORD ?? (() => { throw new Error("اضبط E2E_STAFF_PASSWORD (القيمة نفسها الممررة للخادم في STAFF_PASSWORD)"); })();
 import fs from "node:fs";
 const BASE = "http://localhost:3100";
 const man = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -50,7 +51,7 @@ check("لم تُرسل أي رسالة من المسار القديم", inbox.le
 
 // 2) تزوير حالة «الفريق» لرقم عميل مع كلمة مرور الفريق الصحيحة
 for (const [name, extra] of [["loginAction", { intent: "staff" }], ["verifyStaff", {}]]) {
-  const r = await act(name, { step: "staff", phone: e164 }, { ...extra, password: "team-test-pass-2026" });
+  const r = await act(name, { step: "staff", phone: e164 }, { ...extra, password: STAFF_PW });
   check(`${name}: حالة فريق مزورة لرقم عميل → مرفوض بلا جلسة`, !r.session && r.text.includes("لحسابات فريق المنصة فقط"), { status: r.status });
 }
 // 3) تزوير حالة «الرمز» برمز مخمّن
@@ -66,7 +67,7 @@ check("رمز التسجيل المستعمل لا يفتح جلسة عبر ال
 const admin = "+9647700000123";
 const bad = await act("loginAction", { step: "staff", phone: admin }, { intent: "staff", password: "wrong-password-x" });
 check("مدير أولي بكلمة فريق خاطئة → مرفوض", !bad.session && bad.text.includes("كلمة المرور غير صحيحة"));
-const good = await act("loginAction", { step: "staff", phone: admin }, { intent: "staff", password: "team-test-pass-2026" });
+const good = await act("loginAction", { step: "staff", phone: admin }, { intent: "staff", password: STAFF_PW });
 console.log("set-cookie:", [...(good.headers ?? [])]); check("مدير أولي بكلمة الفريق الصحيحة → جلسة (مسار الاسترداد الموثّق)", good.session && !!good.redirect, { redirect: good.redirect });
 
 // 5ب) بعد أن يعيّن المدير كلمة مرور خاصة، لا تقبل كلمة الفريق المشتركة لحسابه
@@ -76,19 +77,19 @@ console.log("set-cookie:", [...(good.headers ?? [])]); check("مدير أولي 
   const r = await fetch(BASE + "/account/password", { method: "POST", redirect: "manual", headers: { "Next-Action": cid, Accept: "text/x-component", Origin: BASE, Cookie: good.cookie ?? "" }, body: ch });
   const t = await r.text();
   check("المدير عيّن كلمة مرور خاصة", t.includes("\"saved\":true"), t.slice(-120));
-  const again = await act("verifyStaff", { step: "staff", phone: admin }, { password: "team-test-pass-2026" });
+  const again = await act("verifyStaff", { step: "staff", phone: admin }, { password: STAFF_PW });
   check("بعدها: كلمة الفريق المشتركة لا تفتح حسابه عبر المسار القديم", !again.session && again.text.includes("لهذا الحساب كلمة مرور خاصة"));
 }
 // 6) حدّ المحاولات الخاطئة لكلمة الفريق
 let last;
 const admin2 = "+9647700000124";
 for (let i = 0; i < 6; i++) last = await act("verifyStaff", { step: "staff", phone: admin2 }, { password: "wrong-" + i });
-const locked = await act("verifyStaff", { step: "staff", phone: admin2 }, { password: "team-test-pass-2026" });
+const locked = await act("verifyStaff", { step: "staff", phone: admin2 }, { password: STAFF_PW });
 check("المحاولات الخاطئة رُفضت", last && !last.session && last.text.includes("كلمة المرور غير صحيحة") || last.text.includes("محاولات خاطئة"));
 check("بعد 5 محاولات خاطئة يُقفل حتى مع الكلمة الصحيحة", !locked.session && locked.text.includes("محاولات خاطئة كثيرة"));
 
 // 7) طلب بلا Origin مطابق (CSRF) يُرفض
-const fd = new FormData(); fd.append("_1_password", "team-test-pass-2026"); fd.append("0", JSON.stringify([{ step: "staff", phone: admin }, "$K1"]));
+const fd = new FormData(); fd.append("_1_password", STAFF_PW); fd.append("0", JSON.stringify([{ step: "staff", phone: admin }, "$K1"]));
 const cs = await fetch(BASE + "/login", { method: "POST", redirect: "manual", headers: { "Next-Action": ids.verifyStaff, Accept: "text/x-component", Origin: "https://evil.example" }, body: fd });
 check("أصل مختلف (CSRF) → رفض", cs.status >= 400 && !(cs.headers.getSetCookie?.() ?? []).some((c) => c.startsWith("eng_session=")), cs.status);
 

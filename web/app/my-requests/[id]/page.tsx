@@ -85,7 +85,10 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           {r.status === "cancelled" && <Note tone="danger">أُلغي الطلب{r.cancelReason ? `: ${r.cancelReason}` : "."}</Note>}
           {accepted && (
             <Note tone="ok">
-              اخترت عرض <strong>{accepted.provider.name}</strong> بمبلغ {fmtIqd(accepted.price)}. الخطوة التالية إعداد الاتفاق وموافقة الطرفين عليه ثم الدفع والتنفيذ — هذه الخطوات تُفعَّل في المرحلة القادمة من إطلاق المنصة، وسيصلك إشعار عند تفعيلها.
+              اخترت عرض <strong>{accepted.provider.name}</strong> بمبلغ {fmtIqd(accepted.price)}. الخطوة التالية مراجعة الاتفاق والموافقة عليه من الطرفين.{" "}
+              <Link href={`/my-requests/${r.id}/agreement`} className="font-semibold underline">
+                فتح الاتفاق
+              </Link>
             </Note>
           )}
 

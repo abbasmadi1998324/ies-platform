@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -82,7 +83,14 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               {proposal.status === "revision_requested" && proposal.clientNote && <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn">طلب العميل تعديل العرض: {proposal.clientNote}</p>}
               {proposal.status === "rejected" && <p className="border border-danger/30 bg-danger/5 p-4 text-sm text-danger">رفض العميل العرض{proposal.clientNote ? `: ${proposal.clientNote}` : "."}</p>}
               {proposal.status === "not_selected" && <p className="border border-charcoal/15 bg-sand p-4 text-sm text-muted">{r.status === "cancelled" ? "أُلغي الطلب." : "اختار العميل عرضاً آخر."}</p>}
-              {proposal.status === "accepted" && <p className="border border-ok/30 bg-ok-soft p-4 text-sm leading-7 text-ok">قبل العميل عرضك. الخطوة التالية إعداد الاتفاق وموافقة الطرفين عليه — تُفعَّل في المرحلة القادمة من إطلاق المنصة.</p>}
+              {proposal.status === "accepted" && (
+                <p className="border border-ok/30 bg-ok-soft p-4 text-sm leading-7 text-ok">
+                  قبل العميل عرضك. الخطوة التالية مراجعة الاتفاق والموافقة عليه من الطرفين.{" "}
+                  <Link href={`/provider/requests/${r.id}/agreement`} className="font-semibold underline">
+                    فتح الاتفاق
+                  </Link>
+                </p>
+              )}
               <TermsView t={proposal} />
               {provider.canPropose && editable && <WithdrawProposal proposalId={proposal.id} />}
             </div>

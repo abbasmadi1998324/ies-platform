@@ -31,6 +31,7 @@ import {
   type RequestStatus,
 } from "@/lib/market/requests";
 import type { ProposalTerms } from "@/lib/db/market-request-schema";
+import { ensureAgreement } from "@/lib/market/agreements";
 
 export type RequestFormState = { errors?: Record<string, string> };
 
@@ -277,6 +278,8 @@ export async function decideProposal(input: { proposalId: string; action: "accep
       await notifyMarket(providerUsers, { type: "proposal.accepted", title: `قبل العميل عرضك على الطلب ${requestNumber(r.number)}`, body: "الخطوة التالية: إعداد الاتفاق والموافقة عليه من الطرفين.", link: providerLink(r.id) });
       for (const o of others) await notifyMarket(await providerUserIds(o.type, o.id), { type: "proposal.not_selected", title: `اختار العميل عرضاً آخر للطلب ${requestNumber(r.number)}`, body: r.title, link: providerLink(r.id) });
       await audit(user.id, "proposal.accepted", "proposal", p.id, { requestId: r.id, price: p.price });
+      // المرحلة 4: يُنشأ الاتفاق (النسخة 1 من العرض المختار) لمراجعته وموافقة الطرفين
+      await ensureAgreement(r.id);
     } else if (input.action === "reject") {
       if (!["submitted", "revision_requested"].includes(p.status)) throw new ActionError("لا يمكن رفض هذا العرض في حالته الحالية.");
       if (!SELECTABLE_STATUSES.includes(r.status)) throw new ActionError("الطلب مغلق.");

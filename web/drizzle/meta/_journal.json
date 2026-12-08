@@ -78,6 +78,13 @@
       "when": 1796742989073,
       "tag": "0010_phone_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796763830198,
+      "tag": "0011_agreements",
+      "breakpoints": true
     }
   ]
 }

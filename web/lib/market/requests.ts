@@ -25,7 +25,7 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   awaiting_selection: "بانتظار اختيار مقدم الخدمة",
   awaiting_agreement: "بانتظار الاتفاق",
   awaiting_client_approval: "بانتظار موافقة العميل",
-  awaiting_provider_approval: "بانتظار موافقة المهندس",
+  awaiting_provider_approval: "بانتظار موافقة مقدم الخدمة",
   awaiting_payment: "بانتظار الدفع",
   paid: "مدفوع",
   in_progress: "قيد التنفيذ",
