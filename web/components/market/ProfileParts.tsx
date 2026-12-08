@@ -42,16 +42,16 @@ export function ServiceList({ services }: { services: { slug: string; name: stri
   );
 }
 
-/** لا يمكن طلب الخدمة مباشرة حتى يُفعَّل مسار الطلبات عبر السوق — نص صادق بدل زر وهمي */
+/** الطلب لا يُوجَّه لمقدم خدمة بعينه: يُنشر لكل المطابقين (ومنهم صاحب الملف) ويختار العميل من العروض */
 export function ContactBox({ accepting }: { accepting: boolean }) {
   return (
     <aside className="border border-charcoal/10 bg-white p-6">
       <p className="font-bold text-charcoal">طلب خدمة من هذا الملف</p>
       <p className="mt-3 text-sm leading-7 text-muted">
-        {accepting ? "إرسال الطلبات وعروض الأسعار عبر المنصة قيد الإطلاق. التواصل والاتفاق والدفع يتم داخل المنصة لحماية الطرفين." : "صاحب الملف أوقف استقبال الطلبات مؤقتاً."}
+        {accepting ? "اختر الخدمة وصف طلبك؛ يصل الطلب إلى كل مقدمي الخدمة المطابقين للخدمة والموقع ومنهم صاحب هذا الملف، فتقارن العروض وتختار. التواصل يتم داخل المنصة لحماية الطرفين." : "صاحب الملف أوقف استقبال الطلبات مؤقتاً."}
       </p>
       <Link href="/services" className="mt-4 flex justify-center border border-charcoal px-4 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
-        تصفح الخدمات
+        اختر الخدمة وابدأ الطلب
       </Link>
     </aside>
   );

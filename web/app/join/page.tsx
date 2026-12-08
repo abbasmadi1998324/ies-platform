@@ -18,7 +18,7 @@ export default function JoinPage() {
       <div className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         <p className="flex gap-2 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info">
           <Info aria-hidden className="mt-1 size-4 shrink-0" />
-          التسجيل مفتوح الآن. يظهر ملفك للعموم بعد مراجعة الإدارة له. استقبال الطلبات وتقديم العروض يُفعَّل في المرحلة القادمة من إطلاق السوق.
+          التسجيل مفتوح الآن. يظهر ملفك للعموم بعد مراجعة الإدارة له. بعد التفعيل تصلك الطلبات المطابقة وتقدّم عروضك عليها. الاتفاق والدفع عبر المنصة بعد قبول العرض قيد الإطلاق.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <section id="engineer" className="scroll-mt-24 border border-charcoal/10 bg-white p-6">

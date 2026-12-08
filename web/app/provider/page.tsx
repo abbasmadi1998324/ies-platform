@@ -99,7 +99,10 @@ async function Content() {
 
         <section className="border border-charcoal/10 bg-white p-6">
           <h2 className="font-bold text-charcoal">الطلبات والعروض</h2>
-          <p className="mt-2 text-sm leading-7 text-muted">استقبال طلبات العملاء وتقديم العروض يُفعَّل في المرحلة القادمة من إطلاق السوق. ستظهر هنا الطلبات المطابقة لخدماتك ومحافظتك.</p>
+          <p className="mt-2 text-sm leading-7 text-muted">بعد تفعيل ملفك تصلك الطلبات المنشورة المطابقة لخدماتك (والطلبات الميدانية في محافظتك) فتقدّم عروضك عليها. الاتفاق والدفع عبر المنصة بعد قبول العرض قيد الإطلاق.</p>
+          <Link href="/provider/requests" className="mt-4 inline-block text-sm font-semibold text-charcoal underline hover:text-gold">
+            الطلبات والعروض
+          </Link>
         </section>
 
         <section className="border border-charcoal/10 bg-white p-6 text-sm leading-7 text-muted">

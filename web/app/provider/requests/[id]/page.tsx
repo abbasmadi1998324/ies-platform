@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import ProviderShell from "@/components/provider/ProviderShell";
+import Loading from "@/components/ui/Loading";
+import { MODE_LABELS } from "@/components/market/bits";
+import ProposalForm from "@/components/market/requests/ProposalForm";
+import { ProposalMessageForm, WithdrawProposal } from "@/components/market/requests/RequestControls";
+import { budgetText, DefList, FileList, ProposalStatusPill, RequestStatusPill, Section, TermsView, Thread } from "@/components/market/requests/RequestViews";
+import { loadMyProvider } from "@/lib/market/provider-page";
+import { answerRows, firstName, getRequestForm, providerRequestAccess, proposalThread, requestFiles, requestNumber } from "@/lib/market/requests";
+import { bpToPercent, getCommissionRateBp } from "@/lib/market/settings";
+import { getDb, schema } from "@/lib/db";
+import { eq } from "drizzle-orm";
+import { fmtDate } from "@/lib/format";
+
+export const metadata: Metadata = { title: "تفاصيل الطلب", robots: { index: false } };
+
+export default function ProviderRequestPage({ params }: PageProps<"/provider/requests/[id]">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Content params={params} />
+    </Suspense>
+  );
+}
+
+async function Content({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const me = await loadMyProvider(`/provider/requests/${id}`);
+  const access = await providerRequestAccess(me.user, id);
+  if (!access) notFound();
+  const { provider, row, proposal, open, matches } = access;
+  const r = row.request;
+  const db = await getDb();
+  const [form, files, thread, [client], commissionBp] = await Promise.all([
+    getRequestForm(row.formKey),
+    requestFiles(r.id),
+    proposal ? proposalThread(proposal.id) : Promise.resolve([]),
+    db.select({ fullName: schema.users.fullName, governorate: schema.users.governorate }).from(schema.users).where(eq(schema.users.id, r.clientId)),
+    getCommissionRateBp(),
+  ]);
+  const editable = !proposal || ["submitted", "revision_requested"].includes(proposal.status);
+  const canSubmit = provider.canPropose && provider.live && open && matches && editable;
+  const chatOpen = proposal && !["cancelled", "completed"].includes(r.status) && !["rejected", "not_selected", "withdrawn"].includes(proposal.status);
+
+  return (
+    <ProviderShell
+      title={r.title}
+      current="/provider/requests"
+      company={me.kind === "company"}
+      description={
+        <span className="flex flex-wrap items-center gap-3">
+          <RequestStatusPill status={r.status} />
+          <span>{row.serviceName}</span>
+          <span dir="ltr">{requestNumber(r.number)}</span>
+        </span>
+      }
+    >
+      <div className="space-y-6">
+        <Section title="تفاصيل الطلب" id="details-h">
+          <DefList
+            rows={[
+              { label: "العميل", value: `${firstName(client?.fullName)}${client?.governorate ? ` · ${client.governorate}` : ""}` },
+              { label: "نُشر", value: fmtDate(r.publishedAt) },
+              { label: "الوصف", value: r.description },
+              ...answerRows(form.fields, r.answers),
+              { label: "طريقة التنفيذ", value: MODE_LABELS[r.deliveryMode] ?? r.deliveryMode },
+              { label: "الموقع", value: [r.governorate, r.city].filter(Boolean).join("، ") || "—" },
+              { label: "ميزانية العميل", value: budgetText(r.budgetMin, r.budgetMax) },
+              { label: "الموعد المتوقع", value: r.desiredDate ? fmtDate(r.desiredDate) : "مرن" },
+              { label: "عدد العروض المقدمة", value: String(r.proposalCount) },
+            ]}
+          />
+        </Section>
+        <Section title={`ملفات الطلب (${files.length})`} id="files-h">
+          <FileList files={files} />
+        </Section>
+
+        {proposal && (
+          <Section title={`عرضك${proposal.version > 1 ? ` — النسخة ${proposal.version}` : ""}`} id="mine-h" actions={<ProposalStatusPill status={proposal.status} />}>
+            <div className="space-y-4">
+              {proposal.status === "revision_requested" && proposal.clientNote && <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn">طلب العميل تعديل العرض: {proposal.clientNote}</p>}
+              {proposal.status === "rejected" && <p className="border border-danger/30 bg-danger/5 p-4 text-sm text-danger">رفض العميل العرض{proposal.clientNote ? `: ${proposal.clientNote}` : "."}</p>}
+              {proposal.status === "not_selected" && <p className="border border-charcoal/15 bg-sand p-4 text-sm text-muted">{r.status === "cancelled" ? "أُلغي الطلب." : "اختار العميل عرضاً آخر."}</p>}
+              {proposal.status === "accepted" && <p className="border border-ok/30 bg-ok-soft p-4 text-sm leading-7 text-ok">قبل العميل عرضك. الخطوة التالية إعداد الاتفاق وموافقة الطرفين عليه — تُفعَّل في المرحلة القادمة من إطلاق المنصة.</p>}
+              <TermsView t={proposal} />
+              {provider.canPropose && editable && <WithdrawProposal proposalId={proposal.id} />}
+            </div>
+          </Section>
+        )}
+
+        {canSubmit ? (
+          <Section title={proposal ? "تعديل العرض" : "تقديم عرض"} id="form-h">
+            <ProposalForm requestId={r.id} editing={!!proposal} commission={bpToPercent(proposal?.commissionBp ?? commissionBp)} initial={proposal ?? {}} />
+          </Section>
+        ) : !proposal ? (
+          <p className="border border-warn/30 bg-warn-soft p-4 text-sm text-warn">
+            {!provider.canPropose ? "صلاحيتك في الشركة لا تسمح بتقديم العروض." : !provider.live ? "حسابك لا يستقبل طلبات حالياً." : "الطلب لا يستقبل عروضاً حالياً."}
+          </p>
+        ) : null}
+
+        {proposal && (
+          <Section title="الأسئلة والاستفسارات مع العميل" id="thread-h">
+            <div className="space-y-4">
+              <Thread messages={thread} me="provider" />
+              {chatOpen ? <ProposalMessageForm proposalId={proposal.id} /> : <p className="text-xs text-muted">المراسلة مغلقة على هذا العرض.</p>}
+            </div>
+          </Section>
+        )}
+      </div>
+    </ProviderShell>
+  );
+}

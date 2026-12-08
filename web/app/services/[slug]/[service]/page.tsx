@@ -133,7 +133,7 @@ async function ServiceDetail({ params }: { params: Promise<{ slug: string; servi
           </section>
         </div>
         <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <RequestBox categorySlug={c.slug} />
+          <RequestBox categorySlug={c.slug} serviceSlug={s.slug} />
           <Link href={`/services/${c.slug}`} className="block text-center text-sm text-muted hover:text-charcoal">
             خدمات أخرى في {c.name}
           </Link>

@@ -25,6 +25,9 @@ export default function DashboardPage() {
             <Link href="/services" className={btn.primary}>
               <Plus aria-hidden className="size-4" /> طلب خدمة جديدة
             </Link>
+            <Link href="/my-requests" className={btn.outline}>
+              طلباتي في السوق (العروض)
+            </Link>
             <Link href="/contracts" className={btn.outline}>
               عقودي
             </Link>

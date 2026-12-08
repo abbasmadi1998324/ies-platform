@@ -4,6 +4,7 @@ import PageHeader from "@/components/ui/PageHeader";
 
 const NAV = [
   { href: "/provider", label: "لوحتي" },
+  { href: "/provider/requests", label: "الطلبات والعروض" },
   { href: "/provider/profile", label: "الملف المهني" },
   { href: "/provider/services", label: "الخدمات" },
   { href: "/provider/verification", label: "وثائق التحقق" },
