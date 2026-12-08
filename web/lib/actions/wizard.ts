@@ -14,6 +14,7 @@ import { sanitize, validateAll } from "@/lib/services/engine";
 import type { FormData as WizardData, FormErrors } from "@/lib/services/form-types";
 import { audit } from "@/lib/audit";
 import { run } from "./result";
+import { assertDraftQuota } from "@/lib/market/limits";
 
 async function requireClient() {
   const user = await getCurrentUser();
@@ -35,6 +36,7 @@ export async function saveDraft(input: { requestId?: string; service: string; da
     const db = await getDb();
 
     if (!input.requestId) {
+      await assertDraftQuota(user.id);
       const [created] = await db
         .insert(schema.serviceRequests)
         .values({

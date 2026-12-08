@@ -48,6 +48,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
     facts = [
       ["الاسم في الحساب", u?.fullName],
       ["الهاتف (خاص)", formatLocal(u?.phone ?? null)],
+      ["توثيق الرقم", u?.phoneVerifiedAt ? `موثّق برمز تحقق (${fmtDateTime(u.phoneVerifiedAt)})` : "غير موثّق — لا يمكن التفعيل قبل توثيقه"],
       ["المسمى", p.title],
       ["التخصص", sp?.name],
       ["المحافظة", [p.governorate, p.city].filter(Boolean).join("، ")],
@@ -70,6 +71,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
     members = c.members.map((m) => ({ name: m.name, phone: m.phone, role: COMPANY_ROLE_LABELS[m.role], active: m.active }));
     facts = [
       ["المالك", `${owner?.fullName ?? "—"} · ${formatLocal(owner?.phone ?? null)}`],
+      ["توثيق رقم المالك", owner?.phoneVerifiedAt ? `موثّق برمز تحقق (${fmtDateTime(owner.phoneVerifiedAt)})` : "غير موثّق — لا يمكن التفعيل قبل توثيقه"],
       ["النوع", COMPANY_KINDS[co.kind]],
       ["المحافظة", [co.governorate, co.city].filter(Boolean).join("، ")],
       ["العنوان (خاص)", co.address],

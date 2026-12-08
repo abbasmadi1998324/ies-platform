@@ -9,7 +9,9 @@ import { startTransition, type FormEvent } from "react";
 export function keepOnSubmit(dispatch: (fd: FormData) => void) {
   return (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    // يشمل الزر الذي أرسل النموذج (name/value) مثل «إعادة إرسال الرمز»
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    const fd = new FormData(e.currentTarget, submitter && "form" in submitter ? submitter : null);
     startTransition(() => dispatch(fd));
   };
 }

@@ -218,6 +218,7 @@ export async function submitForReview() {
   return run(async () => {
     const user = await requireUser(undefined, "/provider");
     const ctx = await editableContext(user);
+    if (!user.phoneVerified) throw new ActionError("وثّق رقم هاتفك برمز تحقق أولاً (صفحة حسابي ← توثيق الرقم)، ثم أرسل الملف للمراجعة.");
     if (ctx.kind === "engineer") {
       await ensureEngineerProfile(user);
       const e = await loadEngineer(user.id);

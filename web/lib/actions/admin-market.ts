@@ -80,3 +80,26 @@ export async function adminSetCommission(input: { percent: number }) {
     return {};
   });
 }
+
+/**
+ * توثيق ملكية الرقم يدوياً (مسار الاسترداد الإداري للحسابات القديمة):
+ * بعد تحقق المدير من الهوية خارج المنصة (اتصال بالرقم نفسه + مطابقة الاسم/الوثيقة). السبب إلزامي ويُسجَّل.
+ */
+export async function adminConfirmPhone(input: { userId: string; note: string }) {
+  return run(async () => {
+    const admin = await requireUser(["admin"]);
+    if (admin.id === input.userId) throw new ActionError("وثّق رقمك من صفحة حسابك.");
+    const note = input.note?.trim().slice(0, 500);
+    if (!note || note.length < 10) throw new ActionError("اكتب كيف تحققت من ملكية الرقم والهوية (10 أحرف على الأقل).");
+    const db = await getDb();
+    const [u] = await db
+      .update(schema.users)
+      .set({ phoneVerifiedAt: new Date() })
+      .where(eq(schema.users.id, input.userId))
+      .returning({ id: schema.users.id });
+    if (!u) throw new ActionError("المستخدم غير موجود.");
+    await audit(admin.id, "user.phone_verified_by_admin", "user", input.userId, { note });
+    refresh();
+    return {};
+  });
+}

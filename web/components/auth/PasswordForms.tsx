@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { CheckCircle2, Loader2, MessageCircle, Smartphone } from "lucide-react";
-import { changePasswordAction, forgotPassword, type ChangePasswordState, type ForgotState } from "@/lib/actions/account";
+import { changePasswordAction, forgotPassword, verifyMyPhone, type ChangePasswordState, type ForgotState, type VerifyPhoneState } from "@/lib/actions/account";
 import { btn, inputClass } from "@/components/ui/controls";
-import { ErrorText, Field, PasswordInput, PhoneInput } from "./FormBits";
+import { CodeInput, DevCodeNote, ErrorText, Field, PasswordInput, PhoneInput } from "./FormBits";
 
 export function ChangePasswordForm({ askCurrent, currentLabel, next }: { askCurrent: boolean; currentLabel: string; next?: string }) {
   const [state, action, pending] = useActionState(changePasswordAction, {} as ChangePasswordState);
@@ -100,6 +100,44 @@ export function ForgotPasswordForm({ otpAvailable }: { otpAvailable: boolean }) 
           برسالة SMS
         </button>
       </div>
+    </form>
+  );
+}
+
+export function VerifyPhoneForm({ phone, next, otpReady }: { phone: string; next?: string; otpReady: boolean }) {
+  const [state, action, pending] = useActionState(verifyMyPhone, { step: "send" } as VerifyPhoneState);
+  if (state.done) return <p role="status" className="border border-ok/30 bg-ok-soft p-4 text-sm text-ok">تم توثيق رقم هاتفك.</p>;
+  if (!otpReady) return <ErrorText>خدمة رسائل التحقق غير مفعّلة حالياً. توثيق الرقم متاح بعد تفعيلها.</ErrorText>;
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="next" value={next ?? ""} />
+      <p className="text-sm leading-7 text-muted">
+        سنرسل رمز تحقق إلى <bdi dir="ltr" className="font-semibold text-charcoal">{phone.replace(/^\+964/, "0")}</bdi>. توثيق الرقم شرط لإرسال ملف مقدم الخدمة للمراجعة ولنشر الطلبات.
+      </p>
+      {state.info && <p className="text-sm text-charcoal">{state.info}</p>}
+      <DevCodeNote code={state.devCode} />
+      {state.step === "code" && (
+        <Field id="code" label="رمز التحقق">
+          <CodeInput autoFocus />
+        </Field>
+      )}
+      {state.error && <ErrorText>{state.error}</ErrorText>}
+      {state.step === "code" ? (
+        <>
+          <button type="submit" name="intent" value="verify" disabled={pending} className={`${btn.primary} w-full py-3`}>
+            {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
+            تأكيد الرمز
+          </button>
+          <button type="submit" name="intent" value="send" disabled={pending} className={`${btn.ghost} w-full`}>
+            إعادة إرسال الرمز
+          </button>
+        </>
+      ) : (
+        <button type="submit" name="intent" value="send" disabled={pending} className={`${btn.primary} w-full py-3`}>
+          {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
+          إرسال رمز التحقق
+        </button>
+      )}
     </form>
   );
 }

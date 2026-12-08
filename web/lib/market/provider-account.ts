@@ -151,8 +151,23 @@ export function companyChecklist(c: NonNullable<Awaited<ReturnType<typeof loadCo
 }
 
 /** تغيير الحالة مع التسجيل في سجل الحالات وسجل العمليات */
+/** رقم هاتف صاحب الملف (المهندس، أو مالك الشركة) مُثبت برمز OTP؟ */
+export async function providerPhoneVerified(ownerType: "engineer" | "company", ownerId: string) {
+  const db = await getDb();
+  let userId = ownerId;
+  if (ownerType === "company") {
+    const [c] = await db.select({ ownerId: schema.companyProfiles.ownerId }).from(schema.companyProfiles).where(eq(schema.companyProfiles.id, ownerId)).limit(1);
+    if (!c) return false;
+    userId = c.ownerId;
+  }
+  const [u] = await db.select({ v: schema.users.phoneVerifiedAt }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+  return !!u?.v;
+}
+
 export async function setProviderStatus(ownerType: "engineer" | "company", ownerId: string, to: ProviderStatus, actorId: string, note?: string | null) {
   const db = await getDb();
+  // لا تفعيل ولا توثيق لمقدم خدمة لم يثبت ملكية رقمه
+  if ((to === "active" || to === "verified") && !(await providerPhoneVerified(ownerType, ownerId))) throw new ActionError("لا يمكن التفعيل: رقم هاتف صاحب الملف غير موثّق برمز تحقق. يوثّقه من صفحة حسابه أولاً.");
   const table = ownerType === "engineer" ? schema.engineerProfiles : schema.companyProfiles;
   const idCol = ownerType === "engineer" ? schema.engineerProfiles.userId : schema.companyProfiles.id;
   const [cur] = await db.select({ status: table.status }).from(table).where(eq(idCol, ownerId)).limit(1);

@@ -6,7 +6,8 @@ import { Building2, ChevronDown, HardHat, Loader2, UserRound } from "lucide-reac
 import { register, type RegisterState } from "@/lib/actions/account";
 import { governorates } from "@/lib/data/request-fields";
 import { btn, inputClass } from "@/components/ui/controls";
-import { ErrorText, Field, PasswordInput, PhoneInput } from "./FormBits";
+import { CodeInput, DevCodeNote, ErrorText, Field, PasswordInput, PhoneInput } from "./FormBits";
+import { keepOnSubmit } from "@/components/provider/useKeepForm";
 
 const TYPES = [
   { value: "customer", label: "عميل", desc: "أطلب خدمات هندسية لمشروعي", Icon: UserRound },
@@ -14,14 +15,20 @@ const TYPES = [
   { value: "company", label: "مكتب أو شركة", desc: "مكتب هندسي، شركة تصميم أو مقاولات", Icon: Building2 },
 ] as const;
 
-export default function RegisterForm({ next, initialType }: { next?: string; initialType?: string }) {
-  const [state, action, pending] = useActionState(register, {} as RegisterState);
+/**
+ * إنشاء حساب: الخطوة 1 البيانات ثم إرسال رمز تحقق للرقم، الخطوة 2 إدخال الرمز. القيم المدخلة تبقى بين الخطوتين.
+ * otpReady=false: خدمة الرسائل غير مفعّلة — التسجيل متوقف (لا حسابات بأرقام غير موثّقة).
+ */
+export default function RegisterForm({ next, initialType, otpReady }: { next?: string; initialType?: string; otpReady: boolean }) {
+  const [state, action, pending] = useActionState(register, { step: "details" } as RegisterState);
+  const codeStep = state.step === "code";
   const e = state.errors ?? {};
   const v = state.values ?? {};
   const type = v.accountType ?? initialType ?? "customer";
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form onSubmit={keepOnSubmit(action)} className="space-y-5" noValidate>
+      {!otpReady && <ErrorText>إنشاء الحسابات متوقف مؤقتاً لحين تفعيل خدمة رسائل التحقق من رقم الهاتف. يمكنك تصفح الخدمات والمهندسين الآن.</ErrorText>}
       <input type="hidden" name="next" value={next ?? ""} />
       <fieldset>
         <legend className="mb-2 text-sm font-medium text-charcoal">نوع الحساب</legend>
@@ -42,7 +49,7 @@ export default function RegisterForm({ next, initialType }: { next?: string; ini
       <Field id="fullName" label="الاسم الكامل" error={e.fullName}>
         <input id="fullName" name="fullName" autoComplete="name" defaultValue={v.fullName} required className={inputClass(!!e.fullName)} aria-invalid={!!e.fullName} />
       </Field>
-      <Field id="phone" label="رقم الموبايل" error={e.phone} hint="يُستخدم للدخول والتواصل بخصوص طلباتك. لا يظهر للعموم.">
+      <Field id="phone" label="رقم الموبايل" error={e.phone} hint="يصلك عليه رمز تحقق لإثبات أنه رقمك. يُستخدم للدخول ولا يظهر للعموم.">
         <PhoneInput error={e.phone} defaultValue={v.phone} />
       </Field>
       <Field id="governorate" label="المحافظة" error={e.governorate}>
@@ -85,11 +92,25 @@ export default function RegisterForm({ next, initialType }: { next?: string; ini
         </label>
         {e.acceptTerms && <p className="mt-1.5 text-xs text-danger">{e.acceptTerms}</p>}
       </div>
+      {codeStep && (
+        <div className="space-y-3 border border-gold/40 bg-gold/5 p-4">
+          {state.info && <p className="text-sm text-charcoal">{state.info}</p>}
+          <DevCodeNote code={state.devCode} />
+          <Field id="code" label="رمز التحقق" error={e.code} hint="صالح 10 دقائق. إن غيّرت الرقم يُرسل رمز جديد.">
+            <CodeInput error={e.code} autoFocus />
+          </Field>
+        </div>
+      )}
       {e.form && <ErrorText>{e.form}</ErrorText>}
-      <button type="submit" disabled={pending} className={`${btn.primary} w-full py-3`}>
+      <button type="submit" name="intent" value={codeStep ? "verify" : "send"} disabled={pending || !otpReady} className={`${btn.primary} w-full py-3`}>
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
-        إنشاء الحساب
+        {codeStep ? "تأكيد الرمز وإنشاء الحساب" : "متابعة: إرسال رمز التحقق"}
       </button>
+      {codeStep && (
+        <button type="submit" name="intent" value="resend" disabled={pending} className={`${btn.ghost} w-full`}>
+          إعادة إرسال الرمز
+        </button>
+      )}
       <p className="border-t border-charcoal/10 pt-5 text-center text-sm text-muted">
         لديك حساب؟{" "}
         <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-charcoal hover:text-gold">

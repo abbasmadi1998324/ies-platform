@@ -15,11 +15,12 @@ import {
   findUserByPhone,
   recordAttempt,
   registerUser,
+  registrationProblems,
   resetPasswordByOtp,
   setupLegacyPassword,
   type AccountType,
 } from "@/lib/auth/accounts";
-import { checkOtp, otpProviderName, sendOtp } from "@/lib/auth/otp-provider";
+import { otpAvailable, requestOtp, verifyOtp } from "@/lib/auth/otp-provider";
 import { governorates } from "@/lib/data/request-fields";
 import { audit } from "@/lib/audit";
 
@@ -39,18 +40,33 @@ async function enter(user: User, next: string | null): Promise<never> {
 
 /* ───────────── الدخول ───────────── */
 
-export type PasswordLoginState = { step: "login" | "setup"; phone?: string; phoneInput?: string; error?: string };
+/**
+ * setup: حساب عميل من النسخة السابقة بلا كلمة مرور — يُرسل رمز تحقق للرقم، ولا تُعيَّن كلمة المرور إلا بالرمز.
+ * manual: لا توجد خدمة رسائل — الاستعادة عبر الإدارة بعد التأكد من الهوية.
+ */
+export type PasswordLoginState = { step: "login" | "setup" | "manual"; phone?: string; phoneInput?: string; error?: string; info?: string; devCode?: string };
 
 export async function passwordLogin(prev: PasswordLoginState, fd: FormData): Promise<PasswordLoginState> {
   const next = safeNext(fd.get("next"));
   const ip = await clientIp();
 
+  if (str(fd, "intent") === "resend") {
+    if (prev.step !== "setup" || !prev.phone) return { step: "login" };
+    const sent = await requestOtp({ phone: prev.phone, purpose: "legacy_claim", ip });
+    return sent.ok ? { ...prev, error: undefined, info: "أُرسل رمز جديد.", devCode: sent.devCode } : { ...prev, error: sent.error, devCode: undefined };
+  }
   if (str(fd, "intent") === "setup") {
     if (prev.step !== "setup" || !prev.phone) return { step: "login" };
     const password = str(fd, "password");
-    if (password !== str(fd, "confirm")) return { ...prev, error: "كلمتا المرور غير متطابقتين." };
-    const r = await setupLegacyPassword(prev.phone, password, ip);
-    if (!r.ok) return { ...prev, error: r.error };
+    if (password !== str(fd, "confirm")) return { ...prev, error: "كلمتا المرور غير متطابقتين.", devCode: undefined, info: undefined };
+    if ((await countAttempts("phone", prev.phone, "verify_fail", 10)) >= 8) return { step: "login", error: "محاولات خاطئة كثيرة. حاول بعد 10 دقائق." };
+    const check = await verifyOtp({ phone: prev.phone, purpose: "legacy_claim", code: str(fd, "code") });
+    if (!check.ok) {
+      await recordAttempt(prev.phone, "verify_fail", ip);
+      return { ...prev, error: check.error, devCode: undefined, info: undefined };
+    }
+    const r = await setupLegacyPassword(prev.phone, password, ip, { otpVerified: true });
+    if (!r.ok) return { ...prev, error: r.error, devCode: undefined, info: undefined };
     return enter(r.user, next);
   }
 
@@ -62,32 +78,59 @@ export async function passwordLogin(prev: PasswordLoginState, fd: FormData): Pro
 
   const r = await authenticate(phone, password, ip);
   if (r.ok) return enter(r.user, next);
-  if (r.setup) return { step: "setup", phone };
+  if (r.setup) {
+    // معرفة الرقم وحدها لا تكفي: رمز تحقق يصل إلى الرقم نفسه، أو الاستعادة عبر الإدارة
+    if (!otpAvailable()) return { step: "manual", phone };
+    const sent = await requestOtp({ phone, purpose: "legacy_claim", ip });
+    if (!sent.ok) return { step: "setup", phone, error: sent.error };
+    return { step: "setup", phone, info: "أرسلنا رمز تحقق إلى رقمك.", devCode: sent.devCode };
+  }
   return { step: "login", phoneInput, error: r.error };
 }
 
 /* ───────────── إنشاء حساب ───────────── */
 
-export type RegisterState = { errors?: Record<string, string>; values?: Record<string, string> };
+/**
+ * إنشاء حساب على خطوتين: (1) فحص البيانات ثم إرسال رمز تحقق إلى الرقم، (2) إدخال الرمز ثم إنشاء الحساب.
+ * لا يُنشأ أي حساب برقم لم يثبت المستخدم ملكيته.
+ */
+export type RegisterState = { step?: "details" | "code"; phone?: string; errors?: Record<string, string>; values?: Record<string, string>; info?: string; devCode?: string };
 
-export async function register(_prev: RegisterState, fd: FormData): Promise<RegisterState> {
+export async function register(prev: RegisterState, fd: FormData): Promise<RegisterState> {
   const values = { fullName: str(fd, "fullName"), phone: str(fd, "phone"), accountType: str(fd, "accountType"), governorate: str(fd, "governorate") };
   const phone = toE164Iraq(values.phone);
+  const ip = await clientIp();
   const errors: Record<string, string> = {};
   if (!phone) errors.phone = "أدخل رقم موبايل عراقي صحيح، مثل 07801234567";
   if (!governorates.some((g) => g.value === values.governorate)) errors.governorate = "اختر المحافظة.";
   if (str(fd, "password") !== str(fd, "confirm")) errors.confirm = "كلمتا المرور غير متطابقتين.";
   if (!(values.accountType in ACCOUNT_TYPES)) errors.accountType = "اختر نوع الحساب.";
-  if (Object.keys(errors).length || !phone) return { errors, values };
+  if (Object.keys(errors).length || !phone) return { step: "details", errors, values };
 
   const current = await getCurrentUser();
-  if (current?.phone) return { errors: { form: "أنت مسجّل الدخول بحساب آخر. سجّل الخروج أولاً." }, values };
-  const r = await registerUser(
-    { phone, fullName: values.fullName, password: str(fd, "password"), accountType: values.accountType as AccountType, governorate: values.governorate, acceptTerms: fd.get("acceptTerms") === "on" },
-    await clientIp(),
-    current && !current.phone ? current.id : null,
-  );
-  if (!r.ok) return { errors: r.errors, values };
+  if (current?.phone) return { step: "details", errors: { form: "أنت مسجّل الدخول بحساب آخر. سجّل الخروج أولاً." }, values };
+  const input = { phone, fullName: values.fullName, password: str(fd, "password"), accountType: values.accountType as AccountType, governorate: values.governorate, acceptTerms: fd.get("acceptTerms") === "on" };
+  const problems = await registrationProblems(input);
+  if (Object.keys(problems).length) return { step: "details", errors: problems, values };
+  if (!otpAvailable()) return { step: "details", errors: { form: "إنشاء الحسابات متوقف مؤقتاً لحين تفعيل خدمة رسائل التحقق من رقم الهاتف." }, values };
+
+  const intent = str(fd, "intent");
+  // الخطوة 1 (أو تغيّر الرقم، أو طلب إعادة الإرسال): إرسال الرمز
+  if (prev.step !== "code" || prev.phone !== phone || intent === "resend") {
+    const sent = await requestOtp({ phone, purpose: "register", ip });
+    if (!sent.ok) return { step: prev.step === "code" && prev.phone === phone ? "code" : "details", phone: prev.phone, errors: { form: sent.error }, values };
+    return { step: "code", phone, values, info: `أرسلنا رمز تحقق من 6 أرقام إلى ${values.phone}.`, devCode: sent.devCode };
+  }
+
+  // الخطوة 2: التحقق من الرمز ثم إنشاء الحساب
+  if ((await countAttempts("phone", phone, "verify_fail", 10)) >= 8) return { step: "code", phone, errors: { code: "محاولات خاطئة كثيرة. حاول بعد 10 دقائق." }, values };
+  const check = await verifyOtp({ phone, purpose: "register", code: str(fd, "code") });
+  if (!check.ok) {
+    await recordAttempt(phone, "verify_fail", ip);
+    return { step: "code", phone, errors: { code: check.error }, values };
+  }
+  const r = await registerUser(input, ip, current && !current.phone ? current.id : null, { otpVerified: true });
+  if (!r.ok) return { step: "details", errors: r.errors, values };
   await createSession(r.user.id);
   const next = safeNext(fd.get("next"));
   redirect(next ?? homeFor(r.user.role, r.user.accountType));
@@ -113,7 +156,7 @@ export type ForgotState = { step: "phone" | "code" | "manual"; phone?: string; e
 
 /** نسيت كلمة المرور: برمز OTP عند تفعيل مزوّد الرسائل، وإلا عبر الإدارة */
 export async function forgotPassword(prev: ForgotState, fd: FormData): Promise<ForgotState> {
-  if (otpProviderName() === "none") return { step: "manual" };
+  if (!otpAvailable()) return { step: "manual" };
   const ip = await clientIp();
 
   if (str(fd, "intent") === "reset") {
@@ -122,7 +165,7 @@ export async function forgotPassword(prev: ForgotState, fd: FormData): Promise<F
     const password = str(fd, "password");
     if (password !== str(fd, "confirm")) return { ...prev, error: "كلمتا المرور غير متطابقتين.", devCode: undefined };
     if ((await countAttempts("phone", prev.phone, "verify_fail", 10)) >= 8) return { step: "phone", error: "محاولات خاطئة كثيرة. حاول بعد 10 دقائق." };
-    const check = await checkOtp(prev.phone, code);
+    const check = await verifyOtp({ phone: prev.phone, purpose: "reset", code });
     if (!check.ok) {
       await recordAttempt(prev.phone, "verify_fail", ip);
       return check.exhausted ? { step: "phone", error: check.error } : { ...prev, error: check.error, devCode: undefined };
@@ -134,15 +177,11 @@ export async function forgotPassword(prev: ForgotState, fd: FormData): Promise<F
 
   const phone = toE164Iraq(str(fd, "phone"));
   if (!phone) return { step: "phone", error: "أدخل رقم موبايل عراقي صحيح." };
-  if ((await countAttempts("phone", phone, "send", 10)) >= 3 || (ip && (await countAttempts("ip", ip, "send", 60)) >= 15)) {
-    return { step: "phone", error: "طلبت عدة رموز خلال وقت قصير. انتظر 10 دقائق." };
-  }
   const user = await findUserByPhone(phone);
   // نفس الرد سواء وُجد الحساب أم لا (لا نكشف الأرقام المسجلة)
   if (!user || !user.isActive) return { step: "code", phone, info: "إن كان الرقم مسجلاً فسيصلك رمز التحقق." };
-  const sent = await sendOtp(phone, fd.get("channel") === "sms" ? "sms" : "whatsapp");
+  const sent = await requestOtp({ phone, purpose: "reset", ip, channel: fd.get("channel") === "whatsapp" ? "whatsapp" : "sms" });
   if (!sent.ok) return { step: "phone", error: sent.error };
-  await recordAttempt(phone, "send", ip);
   return { step: "code", phone, info: "إن كان الرقم مسجلاً فسيصلك رمز التحقق.", devCode: sent.devCode };
 }
 
@@ -159,4 +198,32 @@ export async function becomeProvider(fd: FormData) {
   await db.update(schema.users).set({ accountType: type }).where(eq(schema.users.id, user.id));
   await audit(user.id, "user.account_type_changed", "user", user.id, { from: user.accountType ?? null, to: type });
   redirect("/provider");
+}
+
+/* ───────────── توثيق رقم الهاتف لحساب موجود ───────────── */
+
+export type VerifyPhoneState = { step: "send" | "code"; error?: string; info?: string; devCode?: string; done?: boolean };
+
+/** حسابات أُنشئت قبل تفعيل التحقق: إثبات ملكية الرقم برمز OTP (شرط للصلاحيات الحساسة) */
+export async function verifyMyPhone(prev: VerifyPhoneState, fd: FormData): Promise<VerifyPhoneState> {
+  const user = await requireUser(undefined, "/account/verify-phone");
+  if (user.phoneVerified) return { step: "send", done: true };
+  const ip = await clientIp();
+  if (str(fd, "intent") === "verify" && prev.step === "code") {
+    if ((await countAttempts("phone", user.phone, "verify_fail", 10)) >= 8) return { ...prev, error: "محاولات خاطئة كثيرة. حاول بعد 10 دقائق.", devCode: undefined };
+    const check = await verifyOtp({ phone: user.phone, purpose: "verify_phone", code: str(fd, "code") });
+    if (!check.ok) {
+      await recordAttempt(user.phone, "verify_fail", ip);
+      return { step: check.exhausted ? "send" : "code", error: check.error };
+    }
+    const db = await getDb();
+    await db.update(schema.users).set({ phoneVerifiedAt: new Date() }).where(eq(schema.users.id, user.id));
+    await audit(user.id, "user.phone_verified", "user", user.id);
+    const after = safeNext(fd.get("next"));
+    if (after) redirect(after);
+    return { step: "send", done: true };
+  }
+  const sent = await requestOtp({ phone: user.phone, purpose: "verify_phone", ip });
+  if (!sent.ok) return { step: prev.step, error: sent.error };
+  return { step: "code", info: "أرسلنا رمز تحقق إلى رقمك.", devCode: sent.devCode };
 }

@@ -114,10 +114,11 @@ export async function authenticate(phone: string, password: string, ip: string |
 
 /**
  * تعيين كلمة مرور لحساب عميل من النسخة السابقة (كان الدخول بالرقم فقط).
- * ملاحظة أمنية: ما دام رمز التحقق (OTP) غير مفعّل، فهذه الخطوة بمستوى أمان النسخة السابقة نفسه؛
- * بعد تعيينها يصبح الحساب محمياً بكلمة المرور.
+ * لا تُستدعى إلا بعد إثبات ملكية الرقم برمز OTP (الغرض legacy_claim) — معرفة الرقم وحدها لا تكفي.
+ * بدون مزوّد رسائل: الاستعادة عبر الإدارة (إعادة تعيين بكلمة مؤقتة بعد التأكد من الهوية).
  */
-export async function setupLegacyPassword(phone: string, password: string, ip: string | null): Promise<{ ok: true; user: User } | { ok: false; error: string }> {
+export async function setupLegacyPassword(phone: string, password: string, ip: string | null, proof: { otpVerified: true }): Promise<{ ok: true; user: User } | { ok: false; error: string }> {
+  if (proof?.otpVerified !== true) return { ok: false, error: "يلزم التحقق من الرقم أولاً." };
   const user = await findUserByPhone(phone);
   if (!user || user.passwordHash || user.role !== "client" || adminPhoneList().includes(phone)) return { ok: false, error: "لا يمكن تعيين كلمة مرور لهذا الحساب بهذه الطريقة." };
   if (!user.isActive) return { ok: false, error: "هذا الحساب موقوف. تواصل مع إدارة المنصة." };
@@ -126,7 +127,7 @@ export async function setupLegacyPassword(phone: string, password: string, ip: s
   const db = await getDb();
   const [u] = await db
     .update(schema.users)
-    .set({ passwordHash: await hashPassword(password), passwordChangedAt: new Date(), lastLoginAt: new Date(), accountType: user.accountType ?? "customer" })
+    .set({ passwordHash: await hashPassword(password), passwordChangedAt: new Date(), lastLoginAt: new Date(), phoneVerifiedAt: new Date(), accountType: user.accountType ?? "customer" })
     .where(eq(schema.users.id, user.id))
     .returning();
   await recordAttempt(phone, "pw_setup", ip);
@@ -136,7 +137,27 @@ export async function setupLegacyPassword(phone: string, password: string, ip: s
 
 export type RegisterInput = { phone: string; fullName: string; password: string; accountType: AccountType; governorate: string; acceptTerms: boolean };
 
-export async function registerUser(input: RegisterInput, ip: string | null, guestId?: string | null): Promise<{ ok: true; user: User } | { ok: false; errors: Record<string, string> }> {
+/** فحص بيانات التسجيل قبل إرسال رمز التحقق (حتى لا تُستهلك رسائل على بيانات مرفوضة) */
+export async function registrationProblems(input: Omit<RegisterInput, "password"> & { password?: string }): Promise<Record<string, string>> {
+  const errors: Record<string, string> = {};
+  const fullName = input.fullName.trim();
+  if (fullName.length < 3 || fullName.length > 120) errors.fullName = "أدخل الاسم الكامل (3 أحرف على الأقل).";
+  if (input.password !== undefined) {
+    const problem = passwordProblem(input.password, input.phone);
+    if (problem) errors.password = problem;
+  }
+  if (!ACCOUNT_TYPES[input.accountType]) errors.accountType = "اختر نوع الحساب.";
+  if (!input.acceptTerms) errors.acceptTerms = "يجب الموافقة على الشروط وسياسة الخصوصية.";
+  if (adminPhoneList().includes(input.phone)) errors.phone = "هذا الرقم مخصص لإدارة المنصة.";
+  const existing = await findUserByPhone(input.phone);
+  if (existing && (existing.passwordHash || existing.role !== "client")) errors.phone = "هذا الرقم مسجّل مسبقاً. سجّل الدخول بدلاً من ذلك.";
+  else if (existing && !existing.isActive) errors.phone = "الحساب المرتبط بهذا الرقم موقوف. تواصل مع إدارة المنصة.";
+  return errors;
+}
+
+/** إنشاء الحساب — لا يُستدعى إلا بعد إثبات ملكية الرقم برمز OTP (الغرض register) */
+export async function registerUser(input: RegisterInput, ip: string | null, guestId: string | null, proof: { otpVerified: true }): Promise<{ ok: true; user: User } | { ok: false; errors: Record<string, string> }> {
+  if (proof?.otpVerified !== true) return { ok: false, errors: { form: "يلزم التحقق من رقم الهاتف." } };
   const errors: Record<string, string> = {};
   const fullName = input.fullName.trim();
   if (fullName.length < 3 || fullName.length > 120) errors.fullName = "أدخل الاسم الكامل (3 أحرف على الأقل).";
@@ -164,6 +185,7 @@ export async function registerUser(input: RegisterInput, ip: string | null, gues
     governorate: input.governorate,
     termsAcceptedAt: new Date(),
     lastLoginAt: new Date(),
+    phoneVerifiedAt: new Date(),
   };
   let user: User;
   if (existing) {
@@ -205,7 +227,7 @@ export async function resetPasswordByOtp(phone: string, next: string): Promise<{
   const db = await getDb();
   const [u] = await db
     .update(schema.users)
-    .set({ passwordHash: await hashPassword(next), passwordChangedAt: new Date(), mustChangePassword: false })
+    .set({ passwordHash: await hashPassword(next), passwordChangedAt: new Date(), mustChangePassword: false, phoneVerifiedAt: new Date() })
     .where(eq(schema.users.id, user.id))
     .returning();
   // إنهاء كل الجلسات السابقة

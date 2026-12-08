@@ -54,6 +54,8 @@ export type CurrentUser = Pick<User, "id" | "phone" | "fullName" | "email" | "go
   accountType?: User["accountType"];
   hasPassword?: boolean;
   mustChangePassword?: boolean;
+  /** أُثبتت ملكية رقم الهاتف برمز OTP */
+  phoneVerified?: boolean;
 };
 
 /** البحث عن جلسة صالحة برمزها (ملف تعريف الارتباط للويب أو Bearer لتطبيق الجوال) */
@@ -73,15 +75,16 @@ async function userForToken(token: string): Promise<CurrentUser | null> {
       accountType: schema.users.accountType,
       passwordHash: schema.users.passwordHash,
       mustChangePassword: schema.users.mustChangePassword,
+      phoneVerifiedAt: schema.users.phoneVerifiedAt,
     })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
     .where(and(eq(schema.sessions.tokenHash, hashToken(token)), gt(schema.sessions.expiresAt, new Date())))
     .limit(1);
   if (!row || !row.isActive) return null;
-  const { isActive: _ignored, passwordHash, ...user } = row;
+  const { isActive: _ignored, passwordHash, phoneVerifiedAt, ...user } = row;
   void _ignored;
-  return { ...user, hasPassword: !!passwordHash };
+  return { ...user, hasPassword: !!passwordHash, phoneVerified: !!phoneVerifiedAt };
 }
 
 /** المستخدم الحالي أو null — مرة واحدة لكل طلب */

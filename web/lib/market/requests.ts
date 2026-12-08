@@ -295,6 +295,8 @@ export async function getMyProposal(p: Pick<ProviderIdentity, "type" | "id">, re
 export async function providerRequestAccess(user: CurrentUser, requestId: string) {
   const p = await providerIdentity(user);
   if (!p) return null;
+  // مقدم خدمة موقوف أو محظور يفقد الوصول إلى الطلبات وملفات العملاء حتى لو قدّم عرضاً سابقاً
+  if (p.status === "suspended" || p.status === "banned") return null;
   const row = await getRequestRow(requestId);
   if (!row || row.request.clientId === user.id) return null;
   const proposal = await getMyProposal(p, requestId);

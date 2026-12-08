@@ -81,6 +81,8 @@ export const users = pgTable("users", {
   mustChangePassword: boolean("must_change_password").notNull().default(false),
   passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+  /** وقت إثبات ملكية رقم الهاتف برمز OTP — شرط للتسجيل النهائي والصلاحيات الحساسة */
+  phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
   ...timestamps,
 });
 
@@ -110,9 +112,14 @@ export const otpCodes = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attempts: integer("attempts").notNull().default(0),
     consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    /** الغرض: register | reset | legacy_claim | verify_phone | login — الرمز لا يصلح لغير غرضه */
+    purpose: text("purpose").notNull().default("login"),
+    /** المزوّد الذي أرسل الرمز (console للتطوير فقط) */
+    provider: text("provider"),
+    ip: text("ip"),
     ...timestamps,
   },
-  (t) => [index("otp_phone_idx").on(t.phone)],
+  (t) => [index("otp_phone_idx").on(t.phone), index("otp_phone_purpose_idx").on(t.phone, t.purpose, t.createdAt)],
 );
 
 /** سجل محاولات المصادقة — لتحديد المعدّل (Rate limiting) */

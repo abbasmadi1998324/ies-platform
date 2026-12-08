@@ -6,6 +6,7 @@ import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { getCurrentUser, requireUser, type CurrentUser } from "@/lib/auth/session";
 import { getOrCreateGuest } from "@/lib/auth/guest";
+import { assertDraftQuota, assertSubmitQuota } from "@/lib/market/limits";
 import { governorates } from "@/lib/data/request-fields";
 import { normalizeDigits, validateFields } from "@/lib/forms/validate";
 import { ActionError } from "@/lib/requests/core";
@@ -133,6 +134,11 @@ export async function saveRequestDraft(_prev: RequestFormState, fd: FormData): P
     await db.update(schema.marketRequests).set(values).where(eq(schema.marketRequests.id, requestId));
     await audit(user.id, "market_request.draft_updated", "market_request", requestId);
   } else {
+    try {
+      await assertDraftQuota(user.id);
+    } catch (e) {
+      return { errors: { form: (e as Error).message } };
+    }
     const [created] = await db.insert(schema.marketRequests).values({ ...values, clientId: user.id }).returning({ id: schema.marketRequests.id });
     id = created.id;
     await logRequestStatus(id, null, "draft", user.id);
@@ -147,8 +153,10 @@ export async function submitRequest(requestId: string) {
     const user = await getCurrentUser();
     const row = await ownRequest(user, requestId);
     if (!user!.phone || !user!.fullName) return { needAccount: true };
+    if (!user!.phoneVerified) throw new ActionError("وثّق رقم هاتفك برمز تحقق قبل نشر الطلب (صفحة حسابي ← توثيق الرقم). المسودة محفوظة.");
     const r = row.request;
     if (r.status !== "draft") throw new ActionError("الطلب أُرسل مسبقاً.");
+    await assertSubmitQuota(user!.id);
     const reviewRequired = (await getSetting<boolean>("request_review_required", false)) === true;
     const now = new Date();
     if (reviewRequired) {

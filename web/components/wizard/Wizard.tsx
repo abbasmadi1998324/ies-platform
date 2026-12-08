@@ -17,7 +17,6 @@ import DrawingCoverage from "@/components/takeoff/DrawingCoverage";
 import AttachmentControl, { type UploadedFile } from "./AttachmentControl";
 import FormSummary from "@/components/requests/FormSummary";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
-import { normalizeDigits } from "@/lib/forms/validate";
 
 type Props = {
   service: ServiceSlug;
@@ -41,7 +40,6 @@ export default function Wizard(props: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [contactName, setContactName] = useState(props.contact.name ?? "");
-  const [contactPhone, setContactPhone] = useState("");
   const clearError = (key: string) =>
     setErrors((e) => {
       if (!e[key]) return e;
@@ -175,9 +173,7 @@ export default function Wizard(props: Props) {
     const { errors: errs, firstStep } = validateAll(form, clean, counts);
     // بيانات التواصل في المرحلة الأخيرة
     if (contactName.trim().length < 3) errs["contact.name"] = "أدخل الاسم الثلاثي";
-    if (!props.contact.phone && !/^(\+?964|0)?7\d{9}$/.test(normalizeDigits(contactPhone).replace(/[\s-]/g, ""))) {
-      errs["contact.phone"] = "أدخل رقم موبايل عراقي صحيح، مثل 07801234567";
-    }
+    // الضيف لا يكتب رقمه هنا: يثبته برمز تحقق عند إنشاء الحساب (انظر أدناه)
     if (Object.keys(errs).length) {
       if (!firstStep && (errs["contact.name"] || errs["contact.phone"])) {
         setErrors(errs);
@@ -201,7 +197,14 @@ export default function Wizard(props: Props) {
       setSubmitting(false);
       return;
     }
-    const res = await submitRequest(id, { name: contactName, phone: contactPhone });
+    if (!props.contact.phone) {
+      // ضيف: المسودة محفوظة — إنشاء حساب برمز تحقق يصل إلى الرقم ثم العودة إلى الطلب نفسه لإرساله
+      // الحالة تُحفظ عند العودة للصفحة (Next 16)، فلا نترك الزر في وضع «جارٍ الإرسال»
+      setSubmitting(false);
+      router.push(`/register?next=${encodeURIComponent(`${window.location.pathname}?id=${id}`)}`);
+      return;
+    }
+    const res = await submitRequest(id, { name: contactName });
     if (!res.ok) {
       setBanner(res.error);
       setSubmitting(false);
@@ -348,22 +351,9 @@ export default function Wizard(props: Props) {
                         {props.contact.phone.replace(/^\+964/, "0")}
                       </p>
                     ) : (
-                      <input
-                        id="contact-phone"
-                        type="tel"
-                        inputMode="tel"
-                        autoComplete="tel"
-                        dir="ltr"
-                        placeholder="07XXXXXXXXX"
-                        value={contactPhone}
-                        onChange={(e) => {
-                          setContactPhone(e.target.value);
-                          clearError("contact.phone");
-                        }}
-                        className={`${inputClass(!!errors["contact.phone"])} text-right`}
-                        aria-invalid={!!errors["contact.phone"]}
-                        aria-describedby={errors["contact.phone"] ? "contact-phone-msg" : undefined}
-                      />
+                      <p id="contact-phone" className="py-2.5 text-sm leading-7 text-muted">
+                        يُثبت رقمك برمز تحقق يصل إليه عند إنشاء الحساب بعد الضغط على «إرسال الطلب». مسودتك محفوظة وتعود إليها لإرسالها.
+                      </p>
                     )}
                     {errors["contact.phone"] && (
                       <p id="contact-phone-msg" className="mt-1.5 text-xs text-danger">

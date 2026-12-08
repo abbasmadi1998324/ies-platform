@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { otpAvailable } from "@/lib/auth/otp-provider";
 import AuthCard from "@/components/auth/AuthCard";
 import RegisterForm from "@/components/auth/RegisterForm";
 import Loading from "@/components/ui/Loading";
@@ -24,5 +25,5 @@ async function Content({ searchParams }: { searchParams: PageProps<"/register">[
   const type = typeof sp.type === "string" ? sp.type : undefined;
   const user = await getCurrentUser();
   if (user?.phone) redirect(next ?? homeFor(user.role, user.accountType));
-  return <RegisterForm next={next} initialType={type} />;
+  return <RegisterForm next={next} initialType={type} otpReady={otpAvailable()} />;
 }

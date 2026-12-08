@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { AlertTriangle, Check, ExternalLink, FileUp, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { btn, inputClass } from "@/components/ui/controls";
 import { extractPlanSpaces } from "@/lib/actions/takeoff";
+import { finishPlanUpload, startPlanUpload } from "@/lib/actions/uploads";
+import { directUpload } from "@/components/uploads/directUpload";
 import { MAX_SPACES, newSpace, options, spaceArea, type Space, type SpaceType, type TakeoffInput } from "@/lib/takeoff/input";
 import { fmtQ } from "./Results";
 
@@ -62,11 +64,14 @@ export default function PlanSpaces({
     setMsg(null);
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/takeoff/plans", { method: "POST", body: fd });
-      const body = (await res.json().catch(() => ({}))) as { id?: string; name?: string; size?: number; kind?: "pdf" | "image" | "dwg"; error?: string };
-      if (!res.ok || !body.id) setMsg({ tone: "error", text: body.error ?? "تعذر رفع المخطط. حاول مجدداً." });
+      let body: { id?: string; name?: string; size?: number; kind?: "pdf" | "image" | "dwg"; error?: string };
+      try {
+        const r = await directUpload(file, () => startPlanUpload({ name: file.name, size: file.size }), finishPlanUpload);
+        body = { id: r.id, name: r.name, size: r.size, kind: r.kind as "pdf" | "image" | "dwg" };
+      } catch (e) {
+        body = { error: e instanceof Error ? e.message : undefined };
+      }
+      if (!body.id) setMsg({ tone: "error", text: body.error ?? "تعذر رفع المخطط. حاول مجدداً." });
       else {
         setD((p) => ({ ...p, plan: { id: body.id!, name: body.name ?? file.name, size: body.size ?? file.size, kind: body.kind ?? "pdf" } }));
         setMsg({

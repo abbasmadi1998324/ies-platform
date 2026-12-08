@@ -69,6 +69,7 @@ async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/use
               lastLogin: u.lastLoginAt ? fmtDate(u.lastLoginAt) : "—",
               accountType: u.accountType,
               hasPassword: !!u.passwordHash,
+              phoneVerified: !!u.phoneVerifiedAt,
             }}
             self={u.id === me.id}
           />

@@ -82,3 +82,30 @@ export function PasswordInput({ id, name, error, autoComplete, autoFocus }: { id
     </div>
   );
 }
+
+/** يظهر فقط في بيئة التطوير حين لا يوجد مزوّد رسائل (المزوّد console ممنوع في الإنتاج على الخادم) */
+export function DevCodeNote({ code }: { code?: string }) {
+  if (!code) return null;
+  return (
+    <p className="border border-dashed border-gold bg-gold/10 p-3 text-xs leading-6 text-charcoal" data-testid="dev-otp">
+      بيئة التطوير فقط — لا يوجد مزوّد رسائل مفعّل. الرمز: <strong dir="ltr">{code}</strong>
+    </p>
+  );
+}
+
+export function CodeInput({ error, autoFocus }: { error?: string; autoFocus?: boolean }) {
+  return (
+    <input
+      id="code"
+      name="code"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      dir="ltr"
+      maxLength={6}
+      placeholder="••••••"
+      autoFocus={autoFocus}
+      className={`${inputClass(!!error)} text-center text-lg tracking-[0.5em]`}
+      aria-invalid={!!error}
+    />
+  );
+}

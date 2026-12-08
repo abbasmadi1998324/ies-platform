@@ -1,112 +1,202 @@
-import { appSecret } from "@/lib/env";
 import "server-only";
-import { createHash, randomInt } from "node:crypto";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { and, count, desc, eq, gt, isNull, lt, sql, type SQL } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-
-export type OtpChannel = "whatsapp" | "sms";
-
-export type SendResult = { ok: true; devCode?: string } | { ok: false; error: string };
-export type CheckResult = { ok: true } | { ok: false; error: string; exhausted?: boolean };
+import { appSecret } from "@/lib/env";
+import { brand } from "@/lib/brand";
 
 /**
- * مزوّد رموز التحقق:
- * - twilio: Twilio Verify (واتساب أو SMS) — للإنتاج.
- * - console: يولّد الرمز محلياً ويطبعه في سجل الخادم — للتطوير فقط، ممنوع في الإنتاج.
+ * رموز التحقق من ملكية رقم الهاتف (OTP).
+ *
+ * المزوّدون (OTP_PROVIDER أو الاكتشاف التلقائي):
+ * - sms_http: بوابة SMS عبر HTTP (مزوّد عراقي أو غيره). المنصة تولّد الرمز وتخزّن بصمته فقط، والمزوّد يوصل النص.
+ * - twilio: Twilio Verify (واتساب أو SMS) — Twilio يولّد الرمز ويتحقق منه.
+ * - console: للتطوير والاختبار فقط — يُطبع الرمز في سجل الخادم ويُعرض على الشاشة. **ممنوع في الإنتاج تلقائياً.**
+ * - none: لا مزوّد — العمليات التي تتطلب التحقق تُرفض برسالة واضحة.
+ *
+ * الحماية: صلاحية 10 دقائق، 5 محاولات للرمز، استخدام واحد، الرمز الجديد يُبطل السابق،
+ * انتظار 60 ثانية بين الطلبات، حد لكل رقم (ساعة/يوم) ولكل IP، وسقف عام بالساعة لحماية رصيد الرسائل.
+ * الرمز مرتبط بغرضه: رمز التسجيل لا يصلح لاستعادة كلمة المرور.
  */
-export function otpProviderName(): "twilio" | "console" | "none" {
-  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID) {
-    return "twilio";
-  }
-  if (process.env.NODE_ENV !== "production") return "console";
-  return "none";
-}
+
+export type OtpChannel = "whatsapp" | "sms";
+export type OtpPurpose = "register" | "reset" | "legacy_claim" | "verify_phone" | "login";
+export type ProviderName = "sms_http" | "twilio" | "console" | "none";
+
+export type SendResult = { ok: true; devCode?: string } | { ok: false; error: string; retryAfter?: number };
+export type CheckResult = { ok: true } | { ok: false; error: string; exhausted?: boolean };
 
 const CODE_TTL_MS = 10 * 60 * 1000;
 const MAX_CHECKS = 5;
+const COOLDOWN_S = 60;
+const PER_PHONE_HOUR = 5;
+const PER_PHONE_DAY = 10;
+const PER_IP_HOUR = 20;
 
-export async function sendOtp(phone: string, channel: OtpChannel): Promise<SendResult> {
-  const provider = otpProviderName();
+const isProd = () => process.env.NODE_ENV === "production";
+const devRelaxed = () => !isProd() && process.env.DEV_DISABLE_RATE_LIMIT === "true";
 
-  if (provider === "twilio") {
-    const res = await twilio("Verifications", { To: phone, Channel: channel, Locale: "ar" });
-    if (res.ok) return { ok: true };
-    console.error("[otp] Twilio send failed", res.status, await safeText(res));
-    return {
-      ok: false,
-      error:
-        channel === "whatsapp"
-          ? "تعذّر الإرسال عبر واتساب. جرّب الإرسال برسالة SMS."
-          : "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل.",
-    };
-  }
-
-  if (provider === "console") {
-    const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-    const db = await getDb();
-    await db.insert(schema.otpCodes).values({
-      phone,
-      codeHash: hashCode(phone, code),
-      expiresAt: new Date(Date.now() + CODE_TTL_MS),
-    });
-    console.info(`[otp:console] ${phone} via ${channel} → ${code}`);
-    return { ok: true, devCode: code };
-  }
-
-  return { ok: false, error: "خدمة التحقق غير مفعّلة حالياً. يرجى المحاولة لاحقاً." };
+export function otpProviderName(): ProviderName {
+  const forced = process.env.OTP_PROVIDER;
+  const smsReady = !!(process.env.SMS_HTTP_URL && process.env.SMS_HTTP_TOKEN);
+  const twilioReady = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID);
+  if (forced === "sms_http") return smsReady ? "sms_http" : "none";
+  if (forced === "twilio") return twilioReady ? "twilio" : "none";
+  if (forced === "console") return isProd() ? "none" : "console";
+  if (forced === "none") return "none";
+  if (smsReady) return "sms_http";
+  if (twilioReady) return "twilio";
+  return isProd() ? "none" : "console";
 }
 
-export async function checkOtp(phone: string, code: string): Promise<CheckResult> {
-  const provider = otpProviderName();
+/** هل التحقق من الهاتف متاح الآن؟ (بدونه يُغلق التسجيل) */
+export const otpAvailable = () => otpProviderName() !== "none";
 
-  if (provider === "twilio") {
-    const res = await twilio("VerificationCheck", { To: phone, Code: code });
-    if (res.ok) {
-      const body = (await res.json()) as { status?: string };
-      if (body.status === "approved") return { ok: true };
-      return { ok: false, error: "الرمز غير صحيح." };
+function hashCode(phone: string, purpose: string, code: string) {
+  return createHmac("sha256", appSecret()).update(`${purpose}:${phone}:${code}`).digest("hex");
+}
+
+function sameHash(a: string, b: string) {
+  const x = Buffer.from(a, "hex");
+  const y = Buffer.from(b, "hex");
+  return x.length === y.length && x.length > 0 && timingSafeEqual(x, y);
+}
+
+async function countSends(where: SQL | undefined) {
+  const db = await getDb();
+  const [r] = await db.select({ n: count() }).from(schema.otpCodes).where(where);
+  return Number(r?.n ?? 0);
+}
+
+/** طلب رمز جديد مع كل حدود الحماية */
+export async function requestOtp(input: { phone: string; purpose: OtpPurpose; ip: string | null; channel?: OtpChannel }): Promise<SendResult> {
+  const provider = otpProviderName();
+  if (provider === "none") return { ok: false, error: "خدمة رسائل التحقق غير مفعّلة حالياً، لذلك لا يمكن إتمام هذه العملية الآن." };
+  const { phone, purpose, ip } = input;
+  const db = await getDb();
+  const O = schema.otpCodes;
+  const now = Date.now();
+
+  const [last] = await db.select({ createdAt: O.createdAt }).from(O).where(and(eq(O.phone, phone), eq(O.purpose, purpose))).orderBy(desc(O.createdAt)).limit(1);
+  if (last) {
+    const wait = COOLDOWN_S - Math.floor((now - last.createdAt.getTime()) / 1000);
+    if (wait > 0) return { ok: false, error: `انتظر ${wait} ثانية قبل طلب رمز جديد.`, retryAfter: wait };
+  }
+  if ((await countSends(and(eq(O.phone, phone), gt(O.createdAt, new Date(now - 3600_000))))) >= PER_PHONE_HOUR) return { ok: false, error: "طلبت رموزاً كثيرة لهذا الرقم. حاول بعد ساعة." };
+  if ((await countSends(and(eq(O.phone, phone), gt(O.createdAt, new Date(now - 86_400_000))))) >= PER_PHONE_DAY) return { ok: false, error: "تجاوزت الحد اليومي لرموز هذا الرقم. حاول غداً أو تواصل مع الإدارة." };
+  if (!devRelaxed()) {
+    if (ip && (await countSends(and(eq(O.ip, ip), gt(O.createdAt, new Date(now - 3600_000))))) >= PER_IP_HOUR) return { ok: false, error: "طلبات كثيرة من هذا الجهاز. حاول لاحقاً." };
+    const globalMax = Number(process.env.OTP_GLOBAL_HOURLY_MAX ?? 300);
+    if ((await countSends(gt(O.createdAt, new Date(now - 3600_000)))) >= globalMax) {
+      console.error("[otp] global hourly cap reached");
+      return { ok: false, error: "خدمة التحقق مشغولة حالياً. حاول بعد قليل." };
     }
-    // 404 = لا يوجد تحقق نشط (انتهت صلاحيته أو استُنفدت المحاولات)
-    if (res.status === 404) return { ok: false, error: "انتهت صلاحية الرمز. اطلب رمزاً جديداً.", exhausted: true };
-    console.error("[otp] Twilio check failed", res.status, await safeText(res));
-    return { ok: false, error: "تعذّر التحقق من الرمز. حاول مجدداً." };
   }
 
-  if (provider === "console") {
-    const db = await getDb();
-    const [row] = await db
-      .select()
-      .from(schema.otpCodes)
-      .where(
-        and(
-          eq(schema.otpCodes.phone, phone),
-          isNull(schema.otpCodes.consumedAt),
-          gt(schema.otpCodes.expiresAt, new Date()),
-        ),
-      )
-      .orderBy(desc(schema.otpCodes.createdAt))
-      .limit(1);
+  // الرمز الجديد يُبطل أي رمز سابق غير مستخدم لنفس الرقم والغرض
+  await db.update(O).set({ expiresAt: new Date(now) }).where(and(eq(O.phone, phone), eq(O.purpose, purpose), isNull(O.consumedAt), gt(O.expiresAt, new Date(now))));
 
-    if (!row || row.attempts >= MAX_CHECKS) {
-      return { ok: false, error: "انتهت صلاحية الرمز. اطلب رمزاً جديداً.", exhausted: true };
+  if (provider === "twilio") {
+    const res = await twilio("Verifications", { To: phone, Channel: input.channel ?? "sms", Locale: "ar" });
+    if (!res.ok) {
+      console.error("[otp] Twilio send failed", res.status, await safeText(res));
+      return { ok: false, error: "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل." };
     }
-    if (row.codeHash !== hashCode(phone, code)) {
-      await db
-        .update(schema.otpCodes)
-        .set({ attempts: row.attempts + 1 })
-        .where(eq(schema.otpCodes.id, row.id));
-      return { ok: false, error: "الرمز غير صحيح." };
-    }
-    await db.update(schema.otpCodes).set({ consumedAt: new Date() }).where(eq(schema.otpCodes.id, row.id));
+    await db.insert(O).values({ phone, purpose, codeHash: "twilio-verify", provider, ip, expiresAt: new Date(now + CODE_TTL_MS) });
     return { ok: true };
   }
 
-  return { ok: false, error: "خدمة التحقق غير مفعّلة حالياً." };
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const message = `رمز التحقق في ${brand.name}: ${code}\nصالح 10 دقائق. لا تشاركه مع أي أحد.`;
+  if (provider === "sms_http") {
+    const sent = await smsHttpSend(phone, message);
+    if (!sent) return { ok: false, error: "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل." };
+  }
+  await db.insert(O).values({ phone, purpose, codeHash: hashCode(phone, purpose, code), provider, ip, expiresAt: new Date(now + CODE_TTL_MS) });
+  if (provider === "console") {
+    console.info(`[otp:console] ${phone} (${purpose}) → ${code}`);
+    return { ok: true, devCode: code };
+  }
+  return { ok: true };
 }
 
-function hashCode(phone: string, code: string) {
-  const secret = appSecret();
-  return createHash("sha256").update(`${secret}:${phone}:${code}`).digest("hex");
+/** التحقق من الرمز: استخدام واحد، 5 محاولات، ومرتبط بالغرض */
+export async function verifyOtp(input: { phone: string; purpose: OtpPurpose; code: string }): Promise<CheckResult> {
+  const code = input.code.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/\D/g, "");
+  if (code.length !== 6) return { ok: false, error: "أدخل الرمز المكوّن من 6 أرقام." };
+  const db = await getDb();
+  const O = schema.otpCodes;
+  const [row] = await db
+    .select()
+    .from(O)
+    .where(and(eq(O.phone, input.phone), eq(O.purpose, input.purpose), isNull(O.consumedAt), gt(O.expiresAt, new Date())))
+    .orderBy(desc(O.createdAt))
+    .limit(1);
+  if (!row || row.attempts >= MAX_CHECKS) return { ok: false, error: "انتهت صلاحية الرمز أو استُنفدت محاولاته. اطلب رمزاً جديداً.", exhausted: true };
+
+  // حجز محاولة ذرياً قبل المقارنة: الطلبات المتزامنة لا تتجاوز الحد
+  const [slot] = await db
+    .update(O)
+    .set({ attempts: sql`${O.attempts} + 1` })
+    .where(and(eq(O.id, row.id), isNull(O.consumedAt), lt(O.attempts, MAX_CHECKS)))
+    .returning({ attempts: O.attempts });
+  if (!slot) return { ok: false, error: "انتهت صلاحية الرمز أو استُنفدت محاولاته. اطلب رمزاً جديداً.", exhausted: true };
+
+  let good: boolean;
+  if (row.provider === "twilio") {
+    const res = await twilio("VerificationCheck", { To: input.phone, Code: code });
+    good = res.ok && ((await res.json()) as { status?: string }).status === "approved";
+  } else {
+    good = sameHash(row.codeHash, hashCode(input.phone, input.purpose, code));
+  }
+  if (!good) {
+    const attempts = slot.attempts;
+    if (attempts >= MAX_CHECKS) return { ok: false, error: "استُنفدت محاولات هذا الرمز. اطلب رمزاً جديداً.", exhausted: true };
+    return { ok: false, error: `الرمز غير صحيح. المتبقي ${MAX_CHECKS - attempts} محاولات.` };
+  }
+  // استهلاك ذري: لا يُقبل الرمز مرتين حتى مع طلبين متزامنين
+  const [used] = await db
+    .update(O)
+    .set({ consumedAt: new Date() })
+    .where(and(eq(O.id, row.id), isNull(O.consumedAt)))
+    .returning({ id: O.id });
+  if (!used) return { ok: false, error: "استُخدم هذا الرمز مسبقاً. اطلب رمزاً جديداً.", exhausted: true };
+  return { ok: true };
+}
+
+/* ───── توافق مع مسار الدخول القديم برمز OTP (LOGIN_OTP=on) ───── */
+export async function sendOtp(phone: string, channel: OtpChannel): Promise<SendResult> {
+  return requestOtp({ phone, purpose: "login", ip: null, channel });
+}
+export async function checkOtp(phone: string, code: string): Promise<CheckResult> {
+  return verifyOtp({ phone, purpose: "login", code });
+}
+
+/* ───── بوابة SMS عبر HTTP ───── */
+
+/**
+ * إرسال عبر بوابة HTTP عامة. الإعدادات:
+ *   SMS_HTTP_URL     عنوان الإرسال (POST)
+ *   SMS_HTTP_TOKEN   مفتاح المزوّد (يُرسل في Authorization: Bearer)
+ *   SMS_SENDER_ID    اسم المرسل المعتمد لدى المزوّد (اختياري)
+ * الجسم: JSON { to: "+9647XXXXXXXXX", message, sender }. أي ردّ 2xx يُعد نجاحاً.
+ * إن اختلف شكل طلب المزوّد العراقي المعتمد، يُعدَّل هذا التابع فقط.
+ */
+async function smsHttpSend(phone: string, message: string) {
+  try {
+    const res = await fetch(process.env.SMS_HTTP_URL!, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.SMS_HTTP_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ to: phone, message, sender: process.env.SMS_SENDER_ID ?? undefined }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) console.error("[otp] SMS gateway failed", res.status, await safeText(res));
+    return res.ok;
+  } catch (e) {
+    console.error("[otp] SMS gateway error", (e as Error).message);
+    return false;
+  }
 }
 
 async function twilio(endpoint: "Verifications" | "VerificationCheck", params: Record<string, string>) {

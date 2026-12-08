@@ -51,6 +51,18 @@ async function Account() {
 
       <section className={`${card} flex flex-wrap items-center justify-between gap-3 p-6`}>
         <div>
+          <p className="font-semibold text-charcoal">رقم الهاتف</p>
+          <p className="mt-1 text-xs text-muted">{user.phoneVerified ? "موثّق برمز تحقق." : "غير موثّق — التوثيق شرط لنشر الطلبات وإرسال ملف مقدم الخدمة للمراجعة."}</p>
+        </div>
+        {!user.phoneVerified && (
+          <Link href="/account/verify-phone" className={btn.outline}>
+            توثيق الرقم
+          </Link>
+        )}
+      </section>
+
+      <section className={`${card} flex flex-wrap items-center justify-between gap-3 p-6`}>
+        <div>
           <p className="font-semibold text-charcoal">كلمة المرور</p>
           <p className="mt-1 text-xs text-muted">{user.hasPassword ? "محمية بكلمة مرور." : "لا توجد كلمة مرور فردية بعد — عيّنها لحماية حسابك."}</p>
         </div>

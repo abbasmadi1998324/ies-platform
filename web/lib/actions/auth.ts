@@ -52,14 +52,14 @@ export async function requestCode(_prev: LoginState, formData: FormData): Promis
 
   const ip = await clientIp();
 
-  // الدخول بالرقم فقط (رمز التحقق معطّل حالياً)
+  // الدخول بالرقم فقط أُغلق نهائياً (ثغرة: يفتح جلسة لأي رقم بلا إثبات ملكية).
+  // المسار المعتمد: رقم الهاتف + كلمة المرور (lib/actions/account.ts)، والحساب الجديد برمز تحقق.
   if (!otpRequired()) {
     if (ip && (await countAttempts("ip", ip, "direct_login", 60)) >= DIRECT_LOGIN_LIMIT_IP) {
       return { step: "phone", phoneInput, error: "عدد كبير من المحاولات. حاول لاحقاً." };
     }
-    await recordAttempt(phone, "direct_login");
-    if (await isStaffPhone(phone)) return { step: "staff", phone };
-    return finishLogin(phone, safeNext(String(formData.get("next") ?? "")));
+    await recordAttempt(phone, "direct_login_blocked");
+    return { step: "phone", phoneInput, error: "الدخول بالرقم وحده متوقف. ادخل برقم الهاتف وكلمة المرور من صفحة الدخول." };
   }
 
   if ((await countAttempts("phone", phone, "send", 10)) >= SEND_LIMIT_PHONE) {
@@ -105,6 +105,9 @@ export async function verifyCode(prev: LoginState, formData: FormData): Promise<
     return { ...prev, error: result.error, info: undefined, devCode: undefined };
   }
   await recordAttempt(prev.phone, "verify_ok");
+  // الرمز وصل إلى الرقم: ملكيته مثبتة
+  const db = await getDb();
+  await db.update(schema.users).set({ phoneVerifiedAt: new Date() }).where(eq(schema.users.phone, prev.phone));
   return finishLogin(prev.phone, next);
 }
 
@@ -119,6 +122,8 @@ async function isStaffPhone(phone: string) {
 /** التحقق من كلمة مرور الفريق لحسابات الإدارة والمهندسين */
 export async function verifyStaff(prev: LoginState, formData: FormData): Promise<LoginState> {
   if (prev.step !== "staff") return { step: "phone" };
+  // الحالة السابقة تأتي من المتصفح ويمكن تزويرها: نتحقق من أن الرقم لحساب فريق فعلاً
+  if (!(await isStaffPhone(prev.phone))) return { step: "phone", error: "هذا المسار لحسابات فريق المنصة فقط." };
   const next = safeNext(String(formData.get("next") ?? ""));
   if ((await countAttempts("phone", prev.phone, "staff_fail", 10)) >= STAFF_FAIL_LIMIT) {
     return { ...prev, error: "محاولات خاطئة كثيرة. حاول بعد 10 دقائق." };

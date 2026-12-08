@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Loader2, Upload } from "lucide-react";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
 import { ErrorText } from "@/components/auth/FormBits";
+import { finishProviderDocUpload, startProviderDocUpload } from "@/lib/actions/uploads";
+import { directUpload } from "@/components/uploads/directUpload";
 
 export default function DocUploader({ kinds }: { kinds: Record<string, string> }) {
   const router = useRouter();
@@ -19,15 +21,13 @@ export default function DocUploader({ kinds }: { kinds: Record<string, string> }
     if (!(fd.get("file") instanceof File) || !(fd.get("file") as File).size) return setError("اختر الملف.");
     setBusy(true);
     try {
-      const res = await fetch("/api/provider/documents", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) setError(data.error ?? "تعذر رفع الملف.");
-      else {
-        formRef.current?.reset();
-        router.refresh();
-      }
-    } catch {
-      setError("تعذر الاتصال بالخادم.");
+      const file = fd.get("file") as File;
+      const kind = String(fd.get("kind") ?? "");
+      await directUpload(file, () => startProviderDocUpload({ kind, name: file.name, size: file.size }), finishProviderDocUpload);
+      formRef.current?.reset();
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "تعذر رفع الملف.");
     } finally {
       setBusy(false);
     }

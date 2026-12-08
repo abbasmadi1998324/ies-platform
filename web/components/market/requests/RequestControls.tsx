@@ -6,6 +6,8 @@ import { CheckCircle2, Loader2, Send, Upload } from "lucide-react";
 import { archiveRequestFile, cancelRequest, decideProposal, sendProposalMessage, setReceiving, submitRequest, withdrawProposal, adminReviewRequest, adminSetRequestReview, type RequestFormState } from "@/lib/actions/market-requests";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
 import { ErrorText } from "@/components/auth/FormBits";
+import { finishMarketFileUpload, startMarketFileUpload } from "@/lib/actions/uploads";
+import { directUpload } from "@/components/uploads/directUpload";
 import { keepOnSubmit } from "@/components/provider/useKeepForm";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -36,12 +38,11 @@ export function RequestFileUploader({ requestId, accept, hint }: { requestId: st
     setError(null);
     try {
       for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.set("file", file);
-        const res = await fetch(`/api/market/requests/${requestId}/files`, { method: "POST", body: fd });
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        if (!res.ok) {
-          setError(`${file.name}: ${data.error ?? "تعذر رفع الملف."}`);
+        // رفع مباشر إلى التخزين برابط موقّع، ثم فحص الملف على الخادم قبل تسجيله
+        try {
+          await directUpload(file, () => startMarketFileUpload({ requestId, name: file.name, size: file.size }), finishMarketFileUpload);
+        } catch (e) {
+          setError(`${file.name}: ${e instanceof Error ? e.message : "تعذر رفع الملف."}`);
           break;
         }
       }

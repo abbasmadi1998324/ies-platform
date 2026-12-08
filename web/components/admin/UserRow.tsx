@@ -6,6 +6,7 @@ import { useAction } from "@/components/requests/useAction";
 import { ErrorLine } from "@/components/requests/ActionPanels";
 import { inputClass } from "@/components/ui/controls";
 import PasswordReset from "./PasswordReset";
+import PhoneConfirm from "./PhoneConfirm";
 
 type Role = "client" | "engineer" | "admin";
 
@@ -13,7 +14,7 @@ export default function UserRow({
   user,
   self,
 }: {
-  user: { id: string; name: string; phone: string; governorate: string | null; role: Role; isActive: boolean; joined: string; lastLogin: string; accountType?: string | null; hasPassword?: boolean };
+  user: { id: string; name: string; phone: string; governorate: string | null; role: Role; isActive: boolean; joined: string; lastLogin: string; accountType?: string | null; hasPassword?: boolean; phoneVerified?: boolean };
   self: boolean;
 }) {
   const typeLabel = user.accountType === "engineer" ? "مهندس مستقل" : user.accountType === "company" ? "شركة" : user.accountType === "customer" ? "عميل" : null;
@@ -31,8 +32,9 @@ export default function UserRow({
           {typeLabel ? ` · حساب السوق: ${typeLabel}` : ""}
           {user.hasPassword === false ? " · بلا كلمة مرور (النسخة السابقة)" : ""}
         </p>
-        <div className="mt-1">
+        <div className="mt-1 flex flex-wrap items-start gap-x-4 gap-y-1">
           <PasswordReset userId={user.id} disabled={self} />
+          <PhoneConfirm userId={user.id} verified={!!user.phoneVerified} disabled={self} />
         </div>
         <ErrorLine error={a.error} />
       </div>
