@@ -88,6 +88,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                   قبل العميل عرضك. الخطوة التالية مراجعة الاتفاق والموافقة عليه من الطرفين.{" "}
                   <Link href={`/provider/requests/${r.id}/agreement`} className="font-semibold underline">
                     فتح الاتفاق
+                  </Link>{" · "}
+                  <Link href={`/provider/requests/${r.id}/workspace`} className="font-semibold underline">
+                    مساحة العمل
                   </Link>
                 </p>
               )}

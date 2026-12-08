@@ -215,6 +215,8 @@ export const proposalMessages = pgTable(
     /** client | provider */
     side: text("side").notNull(),
     body: text("body").notNull(),
+    /** مساحة العمل: ربط اختياري للرسالة بمرحلة تنفيذ (workspace_stages) */
+    stageId: uuid("stage_id"),
     createdAt,
   },
   (t) => [index("proposal_messages_proposal_idx").on(t.proposalId, t.createdAt)],

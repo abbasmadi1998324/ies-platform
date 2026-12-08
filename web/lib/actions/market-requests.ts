@@ -32,6 +32,7 @@ import {
 } from "@/lib/market/requests";
 import type { ProposalTerms } from "@/lib/db/market-request-schema";
 import { ensureAgreement } from "@/lib/market/agreements";
+import { getWorkspaceByRequest } from "@/lib/market/workspace";
 
 export type RequestFormState = { errors?: Record<string, string> };
 
@@ -321,6 +322,8 @@ export async function sendProposalMessage(_prev: RequestFormState, fd: FormData)
     side = "provider";
   }
   if (["cancelled", "completed"].includes(row.request.status) || ["withdrawn", "rejected", "not_selected"].includes(p.status)) return { errors: { form: "المراسلة مغلقة على هذا العرض." } };
+  // بعد اعتماد الاتفاق تنتقل المراسلة إلى مساحة العمل (بصلاحيات أدوار التنفيذ)
+  if (p.status === "accepted" && (await getWorkspaceByRequest(p.requestId))) return { errors: { form: "بعد اعتماد الاتفاق تتم المراسلة من مساحة العمل." } };
   await db.insert(schema.proposalMessages).values({ proposalId: p.id, requestId: p.requestId, senderId: user.id, side, body });
   const n = requestNumber(row.request.number);
   if (side === "client") await notifyMarket(await providerUserIds(p.providerType, p.providerId), { type: "proposal.message", title: `سؤال من العميل حول عرضك على ${n}`, body: body.slice(0, 200), link: providerLink(p.requestId) });

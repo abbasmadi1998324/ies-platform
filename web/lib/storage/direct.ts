@@ -16,7 +16,7 @@ import { inspectObject, localPath, storageDriver } from "@/lib/storage";
  * التذكرة لا تُقبل إلا من المستخدم نفسه وللغرض نفسه، وتنتهي بعد 20 دقيقة.
  */
 
-export type UploadScope = "market_request" | "provider_document" | "takeoff_plan";
+export type UploadScope = "market_request" | "provider_document" | "takeoff_plan" | "workspace_file";
 export type Ticket = {
   scope: UploadScope;
   userId: string;

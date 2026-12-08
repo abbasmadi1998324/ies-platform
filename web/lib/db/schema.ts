@@ -516,3 +516,5 @@ export type UserRole = (typeof userRole.enumValues)[number];
 export * from "./market-schema";
 export * from "./market-request-schema";
 export * from "./agreement-schema";
+export * from "./workspace-schema";
+export * from "./finance-schema";

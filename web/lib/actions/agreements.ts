@@ -28,6 +28,7 @@ import {
 import { renderAgreementHtml } from "@/lib/agreements/render";
 import { generateContractPdf, PdfUnavailableError } from "@/lib/contracts/pdf";
 import { putObject } from "@/lib/storage";
+import { amendmentConflict, ensureWorkspace, getWorkspaceByRequest, syncStages, workspaceStages } from "@/lib/market/workspace";
 
 export type AgreementFormState = { errors?: Record<string, string>; saved?: number };
 
@@ -67,6 +68,14 @@ async function notifyOther(a: Agreement, from: Side, n: { type: string; title: s
   else await notifyMarket(await providerUserIds(a.providerType, a.providerId), { ...n, link: l.provider });
 }
 
+/** تعارض الشروط المقترحة مع مراحل بدأت في مساحة العمل (null = لا تعارض) */
+async function executionConflict(a: Agreement, terms: AgreementVersion["terms"]) {
+  const ws = await getWorkspaceByRequest(a.requestId);
+  if (!ws) return null;
+  const inForce = a.approvedVersion ? await versionOf(a.id, a.approvedVersion) : null;
+  return amendmentConflict(await workspaceStages(ws.id), inForce?.terms ?? null, terms);
+}
+
 /* ───────────── اقتراح نسخة جديدة ───────────── */
 
 export async function proposeAgreementVersion(_prev: AgreementFormState, fd: FormData): Promise<AgreementFormState> {
@@ -87,6 +96,10 @@ export async function proposeAgreementVersion(_prev: AgreementFormState, fd: For
       const inForce = a.approvedVersion === latest.version ? latest : await versionOf(a.id, a.approvedVersion);
       if (inForce?.termsHash === termsHash) return { errors: { form: "النص مطابق للنسخة السارية — لا حاجة لنسخة جديدة." } };
     }
+
+    // أثناء التنفيذ: لا مساس بالمراحل التي بدأت، والسعر مجمّد بعد بدء أول مرحلة
+    const conflict = await executionConflict(a, terms);
+    if (conflict) return { errors: { form: conflict } };
 
     const db = await getDb();
     const next = a.currentVersion + 1;
@@ -125,6 +138,9 @@ export async function approveAgreementVersion(input: { agreementId: string; vers
     const v = await versionOf(a.id, Number(input.version));
     if (!v || v.status !== "pending" || v.version !== a.currentVersion) throw new ActionError("هذه النسخة لم تعد بانتظار الموافقة. أعد تحميل الصفحة.");
     if (v.termsHash !== input.termsHash) throw new ActionError("تغيّر نص النسخة منذ فتحت الصفحة. أعد تحميلها وراجعها.");
+    // قد تبدأ مرحلة بعد اقتراح النسخة: يُعاد التحقق قبل تسجيل الموافقة
+    const conflict = await executionConflict(a, v.terms);
+    if (conflict) throw new ActionError(`لا يمكن اعتماد هذه النسخة: ${conflict}`);
 
     const db = await getDb();
     const V = schema.agreementVersions;
@@ -160,6 +176,10 @@ export async function approveAgreementVersion(input: { agreementId: string; vers
     await db.update(schema.agreements).set({ status: "approved", approvedVersion: v.version, approvedAt: new Date(), updatedAt: new Date() }).where(eq(schema.agreements.id, a.id));
     await recordEvent({ agreementId: a.id, version: v.version, action: "in_force", side: "system", termsHash: v.termsHash, note: previous ? `تحل محل النسخة ${previous}` : null });
     if (!previous) await syncRequestStatus(row.request, "awaiting_payment", user.id, "اعتمد الطرفان الاتفاق");
+    // مساحة العمل: تُفتح عند أول اعتماد، وتُحدَّث مراحلها غير المبدوءة عند اعتماد تعديل لاحق
+    const fresh = { ...a, status: "approved" as const, approvedVersion: v.version };
+    if (previous) await syncStages(fresh, v.version);
+    else await ensureWorkspace(fresh);
     const l = links(a.requestId);
     const title = `أصبح اتفاق الطلب ${requestNumber(row.request.number)} سارياً (النسخة ${v.version})`;
     await notifyMarket([a.clientId], { type: "agreement.in_force", title, link: l.client });

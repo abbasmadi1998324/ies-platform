@@ -96,6 +96,8 @@ export type ProviderIdentity = {
   onsite: boolean;
   serviceIds: string[];
   canPropose: boolean;
+  /** دور المستخدم في الشركة (للشركات فقط) */
+  companyRole?: string;
   /** مقدم الخدمة يستطيع استقبال الطلبات الآن (حالته فعالة أو موثقة واستقبال الطلبات مفعّل) */
   live: boolean;
 };
@@ -140,6 +142,7 @@ export async function providerIdentity(user: CurrentUser): Promise<ProviderIdent
       onsite: true,
       serviceIds: svc.map((s) => s.id),
       canPropose: (COMPANY_PROPOSE_ROLES as readonly string[]).includes(ctx.role),
+      companyRole: ctx.role,
       live: isPublic(c.status) && c.acceptingRequests,
     };
   }

@@ -195,7 +195,8 @@ export async function agreementRole(user: CurrentUser, a: Pick<Agreement, "clien
   const p = await providerIdentity(user);
   if (p && p.type === a.providerType && p.id === a.providerId) {
     if (p.status === "suspended" || p.status === "banned") return null;
-    return { side: "provider", canAct: p.canPropose };
+    // الموافقة على الاتفاق: المهندس نفسه، أو المالك والمدير في الشركة (مسؤول الطلبات ومدير المشروع: اطلاع)
+    return { side: "provider", canAct: p.type === "engineer" || ["owner", "manager"].includes(p.companyRole ?? "") };
   }
   if (user.role === "admin" && user.phone) return { side: "admin", canAct: false };
   return null;

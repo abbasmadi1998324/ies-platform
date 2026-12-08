@@ -95,7 +95,10 @@ export default async function AgreementView({ requestId, viewer }: { requestId: 
             <Note tone="ok">
               النسخة {inForce.version} سارية بموافقة الطرفين منذ {fmtDateTime(inForce.approvedAt)}.
               {pending ? ` توجد نسخة معدّلة (${pending.version}) بانتظار الموافقة؛ تبقى النسخة ${inForce.version} سارية حتى يوافق الطرفان على التعديل.` : ""}
-              {!pending && r.status === "awaiting_payment" ? " الخطوة التالية: الدفع ثم بدء التنفيذ. الدفع الإلكتروني غير مفعّل بعد ولا تُحصَّل أي مبالغ عبر المنصة حالياً." : ""}
+              {!pending && r.status === "awaiting_payment" ? " الخطوة التالية: إذن العميل ببدء العمل ثم إعلان مقدم الخدمة بدء التنفيذ من مساحة العمل. الدفع الإلكتروني غير مفعّل ولا تُحصَّل أي مبالغ عبر المنصة حالياً." : ""}{" "}
+              <Link href={`${base}/workspace`} className="font-semibold underline">
+                مساحة العمل
+              </Link>
             </Note>
           ) : (
             <Note>الاتفاق لا يصبح سارياً إلا بموافقة الطرفين على النسخة نفسها. أي طرف يستطيع اقتراح تعديل، وكل تعديل نسخة جديدة تحتاج موافقة الطرفين من جديد.</Note>
@@ -121,7 +124,7 @@ export default async function AgreementView({ requestId, viewer }: { requestId: 
                       </Link>
                     </Note>
                   ))}
-                {side === "provider" && !role.canAct && <p className="text-sm text-muted">دورك في الشركة يسمح بالاطلاع فقط؛ الموافقة لمدير الشركة أو مسؤول الطلبات.</p>}
+                {side === "provider" && !role.canAct && <p className="text-sm text-muted">دورك في الشركة يسمح بالاطلاع فقط؛ الموافقة لمالك الشركة أو مديرها.</p>}
               </div>
             </Section>
           )}
