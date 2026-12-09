@@ -41,6 +41,9 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
             <Link href="/admin/market-requests" className={btn.outline}>
               <Users aria-hidden className="size-4" /> طلبات السوق
             </Link>
+            <Link href="/admin/disputes" className={btn.outline}>
+              <Users aria-hidden className="size-4" /> النزاعات والشكاوى
+            </Link>
             <Link href="/admin/settings" className={btn.outline}>
               <Calculator aria-hidden className="size-4" /> إعدادات السوق
             </Link>

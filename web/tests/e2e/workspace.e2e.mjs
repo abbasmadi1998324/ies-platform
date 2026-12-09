@@ -5,6 +5,7 @@
 const STAFF_PW = process.env.E2E_STAFF_PASSWORD ?? (() => { throw new Error("اضبط E2E_STAFF_PASSWORD"); })();
 // اختبار شامل للمسار عبر Edge (CDP): عميل → إدارة → مهندس → جودة → تسليم → اعتماد
 import { spawn } from "node:child_process";
+import { assertPortFree, guardBrowser } from "../support/browser.mjs";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -13,13 +14,15 @@ const OUT = join(process.cwd(), process.argv[2]);
 const rnd = () => "078" + String(Math.floor(1e7 + Math.random() * 8.9e7)).slice(0, 8);
 const BASE = "http://localhost:3000";
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const PORT = 9342;
+const PORT = 9344;
 mkdirSync(OUT, { recursive: true });
 const PDF = join(OUT, "plan.pdf");
 writeFileSync(PDF, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
 
 const profile = mkdtempSync(join(tmpdir(), "edge-e2e-"));
+await assertPortFree(PORT);
 const edge = spawn(EDGE, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+const stopBrowser = guardBrowser(edge, profile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let targets;
 for (let i = 0; i < 60; i++) {
@@ -915,5 +918,5 @@ try {
 check("لا أخطاء في الطرفية", consoleErrors.length === 0, consoleErrors.slice(0, 5));
 writeFileSync(join(OUT, "p4w-result.json"), JSON.stringify({ log, consoleErrors, reqId }, null, 2));
 console.log(`\n${log.filter((l) => l.ok).length}/${log.length} ناجح`);
-ws.close(); edge.kill();
+ws.close(); stopBrowser();
 process.exit(0);

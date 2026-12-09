@@ -3,6 +3,7 @@ import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-o
 import { schema } from "@/lib/db";
 import { requestDb } from "./db";
 import { PUBLIC_PROVIDER_STATUSES } from "./catalog";
+import { providerRatings } from "./completion";
 
 /**
  * قراءة الملفات المهنية العامة. لا تُعاد هنا أي بيانات خاصة (الهاتف الشخصي، البريد، وثائق التحقق).
@@ -69,7 +70,9 @@ export async function getEngineer(slug: string) {
   void _u;
   void _n;
   void _a;
-  return { profile: pub, specialty: p.specialty, services: svc };
+  // التقييمات: من عملاء طلبات اكتملت عبر المنصة فقط
+  const ratings = await providerRatings("engineer", p.profile.userId);
+  return { profile: pub, specialty: p.specialty, services: svc, ratings };
 }
 
 export type CompanyFilters = { q?: string; specialty?: string; service?: string; governorate?: string; kind?: string; verified?: boolean; limit?: number };
@@ -112,7 +115,8 @@ export async function getCompany(slug: string) {
   const { ownerId: _o, statusNote: _n, ...pub } = c;
   void _o;
   void _n;
-  return { company: pub, services: svc, team, specialties: specialties.map((s) => s.name) };
+  const ratings = await providerRatings("company", c.id);
+  return { company: pub, services: svc, team, specialties: specialties.map((s) => s.name), ratings };
 }
 
 export const COMPANY_KINDS: Record<string, string> = { office: "مكتب هندسي", company: "شركة هندسية", contractor: "شركة مقاولات" };

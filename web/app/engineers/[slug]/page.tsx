@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Chip, initialsOf, VerifiedBadge } from "@/components/market/bits";
 import { ContactBox, Facts, Section, ServiceList } from "@/components/market/ProfileParts";
 import { getEngineer } from "@/lib/market/providers";
+import { fmtDate } from "@/lib/format";
 
 export async function generateMetadata({ params }: PageProps<"/engineers/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -93,12 +94,26 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
             <Facts
               items={[
                 ["أعمال مكتملة عبر المنصة", p.completedCount ? String(p.completedCount) : "لا يوجد بعد"],
-                ["التقييمات", "تظهر بعد أول عمل مكتمل عبر المنصة"],
+                ["التقييمات", e.ratings.count ? <span data-testid="provider-rating">{e.ratings.average} من 5 ({e.ratings.count} تقييم)</span> : "تظهر بعد أول عمل مكتمل عبر المنصة"],
                 ["التوفر", p.availability],
                 ["ملاحظة التسعير", p.pricingNote],
               ]}
             />
           </Section>
+          {e.ratings.recent.length > 0 && (
+            <Section title="آراء العملاء">
+              <ul className="space-y-3 text-sm" data-testid="provider-reviews">
+                {e.ratings.recent.map(({ r, client }) => (
+                  <li key={r.id} className="border-r-2 border-gold/50 pr-3">
+                    <p className="font-semibold text-charcoal">
+                      {r.rating} / 5 <span className="font-normal text-muted">· {client?.trim().split(" ")[0] || "عميل"} · {fmtDate(r.createdAt)}</span>
+                    </p>
+                    <p className="whitespace-pre-line text-charcoal">{r.comment}</p>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
         </div>
         <div className="lg:sticky lg:top-24 lg:self-start">
           <ContactBox accepting={p.acceptingRequests} />

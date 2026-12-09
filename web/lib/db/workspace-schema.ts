@@ -37,6 +37,9 @@ export const workspaces = pgTable(
     startedOnVersion: integer("started_on_version"),
     /** عدد طلبات التعديل المستخدمة (مقابل التعديلات المشمولة في الاتفاق) — يُزاد بتحديث مشروط */
     changeRequestsUsed: integer("change_requests_used").notNull().default(0),
+    /** إكمال الطلب (قبول العميل للتسليم النهائي أو قرار الإدارة في نزاع) */
+    completedAt: at("completed_at"),
+    completedBy: by("completed_by"),
     createdAt,
     updatedAt,
   },
@@ -165,6 +168,8 @@ export const workspaceFiles = pgTable(
     messageId: uuid("message_id"),
     submissionId: uuid("submission_id").references(() => workspaceSubmissions.id),
     requestItemId: uuid("request_item_id").references(() => workspaceRequests.id),
+    /** دليل مرفق بنزاع أو شكوى (disputes) */
+    disputeId: uuid("dispute_id"),
     archivedAt: at("archived_at"),
     createdAt,
   },

@@ -5,7 +5,7 @@ import { getDb, schema } from "@/lib/db";
 import type { AgreementMilestone, AgreementTerms } from "@/lib/db/agreement-schema";
 import type { CurrentUser } from "@/lib/auth/session";
 import { clientIp } from "@/lib/auth/session";
-import { providerIdentity } from "@/lib/market/requests";
+import { COMPANY_VIEW_ROLES, providerIdentity } from "@/lib/market/requests";
 import { versionOf, type Agreement } from "@/lib/market/agreements";
 
 /**
@@ -64,9 +64,31 @@ export const WS_EVENT_LABELS: Record<string, string> = {
   item_accepted: "قبل العميل الرد",
   item_reopened: "رفض العميل الرد وأعاد فتح الطلب",
   item_withdrawn: "سحب العميل الطلب",
+  final_submitted: "سلّم مقدم الخدمة العمل نهائياً",
+  final_accepted: "قبل العميل التسليم النهائي",
+  final_revision: "طلب العميل تعديلات على التسليم النهائي",
+  completed: "اكتمل الطلب",
+  review_submitted: "قُدّم تقييم",
+  dispute_opened: "فُتح نزاع",
+  complaint_opened: "قُدّمت شكوى",
+  dispute_statement: "إفادة في نزاع",
+  dispute_admin_statement: "إفادة من إدارة المنصة",
+  dispute_withdrawn: "سُحب نزاع أو شكوى",
+  dispute_resolved: "صدر قرار الإدارة",
 };
 
-export const SIDE_NAMES: Record<string, string> = { client: "العميل", provider: "مقدم الخدمة", system: "المنصة" };
+export const SIDE_NAMES: Record<string, string> = { client: "العميل", provider: "مقدم الخدمة", system: "المنصة", admin: "إدارة المنصة" };
+
+/** كل من يتابع التنفيذ من جهة مقدم الخدمة (المهندس، أو أعضاء الشركة النشطون بأدوار الاطلاع) — لإشعارات النزاعات */
+export async function providerFollowerIds(type: string, pid: string) {
+  if (type === "engineer") return [pid];
+  const db = await getDb();
+  const rows = await db
+    .select({ userId: schema.companyMembers.userId })
+    .from(schema.companyMembers)
+    .where(and(eq(schema.companyMembers.companyId, pid), eq(schema.companyMembers.active, true), inArray(schema.companyMembers.role, [...COMPANY_VIEW_ROLES])));
+  return rows.map((r) => r.userId);
+}
 
 /* ───────────── الصلاحيات ───────────── */
 

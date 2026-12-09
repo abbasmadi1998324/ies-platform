@@ -8,7 +8,13 @@ import {
   ArchiveWsFile,
   AuthorizeStart,
   CloseWorkItem,
+  DecideFinal,
   DecideSubmission,
+  DisputeStatement,
+  FinalDelivery,
+  OpenDisputeForm,
+  RateForm,
+  WithdrawDispute,
   MessageComposer,
   OpenWorkItem,
   StartExecution,
@@ -39,6 +45,20 @@ import {
   type WsFile,
 } from "@/lib/market/workspace";
 import { acceptAttr, acceptLabel } from "@/lib/storage/file-kinds";
+import {
+  ACTIVE_DISPUTE,
+  DISPUTABLE_STATUSES,
+  DISPUTE_CATEGORIES,
+  DISPUTE_KIND_LABELS,
+  DISPUTE_STATUS_LABELS,
+  RESOLUTION_LABELS,
+  accessGrants,
+  disputeMessages,
+  disputeNumber,
+  disputesForRequest,
+  finalDeliveryBlockers,
+  reviewsForRequest,
+} from "@/lib/market/completion";
 import { fmtDateTime, fmtIqd } from "@/lib/format";
 import { btn } from "@/components/ui/controls";
 
@@ -117,6 +137,9 @@ export default async function WorkspaceView({ requestId, viewer }: { requestId: 
     versionOf(a.id, a.approvedVersion!),
   ]);
   const schedule = await scheduleFor(a.id, a.approvedVersion!);
+  const [disputes, reviews, blockers] = await Promise.all([disputesForRequest(r.id), reviewsForRequest(r.id), finalDeliveryBlockers(ws.id)]);
+  const disputeIds = disputes.map((d) => d.id);
+  const [dMessages, grants] = await Promise.all([disputeMessages(disputeIds), accessGrants(disputeIds)]);
   const locked = (WS_LOCKED_STATUSES as readonly string[]).includes(r.status) || a.status === "cancelled";
   const verified = !!user.phoneVerified;
   const canAct = role.canAct && !locked && verified;
@@ -132,6 +155,16 @@ export default async function WorkspaceView({ requestId, viewer }: { requestId: 
   const included = inForce?.terms.revisionsIncluded ?? 0;
   const changesLeft = Math.max(0, included - ws.changeRequestsUsed);
   const filesOf = (pred: (f: WsFile) => boolean) => files.filter(({ f }) => pred(f));
+  const finals = submissions.filter((b) => b.kind === "final");
+  const pendingFinal = finals.find((b) => b.status === "pending");
+  // النزاعات والتقييم تعمل خارج قفل مساحة العمل (أثناء النزاع وبعد الإكمال)، بشروطها في الخادم
+  const canParty = role.canAct && verified && a.status !== "cancelled";
+  const activeDispute = disputes.find((d) => d.kind === "dispute" && (ACTIVE_DISPUTE as readonly string[]).includes(d.status));
+  const allowDispute = (DISPUTABLE_STATUSES as readonly string[]).includes(r.status);
+  const allowComplaint = r.status !== "cancelled";
+  const myReview = reviews.find((x) => x.raterSide === side);
+  const theirReview = reviews.find((x) => x.raterSide !== side);
+  const categories = Object.entries(DISPUTE_CATEGORIES).map(([value, label]) => ({ value, label }));
 
   return (
     <>
@@ -139,7 +172,17 @@ export default async function WorkspaceView({ requestId, viewer }: { requestId: 
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           <Note>الدفع الإلكتروني غير مفعّل في المنصة حالياً: لا تُحصَّل أي مبالغ عبر المنصة، ولا يُسجَّل الطلب مدفوعاً، والمبالغ المعروضة تقديرية من الاتفاق.</Note>
-          {locked && <Note tone="danger">الطلب مغلق؛ مساحة العمل للاطلاع فقط.</Note>}
+          {r.status === "completed" && (
+            <Note>
+              <span data-testid="ws-completed">اكتمل الطلب{ws.completedAt ? ` في ${fmtDateTime(ws.completedAt)}` : ""}.</span> مساحة العمل للاطلاع، ويبقى التقييم وتقديم الشكاوى متاحين.
+            </Note>
+          )}
+          {activeDispute && (
+            <Note tone="danger">
+              <span data-testid="ws-disputed">الطلب مجمّد بسبب {disputeNumber(activeDispute.number)}</span>: لا تسليم ولا قبول ولا تعديل حتى تصدر إدارة المنصة قرارها. يمكن للطرفين إضافة إفاداتهما وأدلتهما.
+            </Note>
+          )}
+          {locked && r.status !== "completed" && !activeDispute && <Note tone="danger">الطلب مغلق؛ مساحة العمل للاطلاع فقط.</Note>}
           {!locked && !role.canAct && <Note>دورك في الشركة يسمح بالاطلاع والمتابعة فقط. التنفيذ للمالك والمدير ومدير المشروع.</Note>}
           {!locked && role.canAct && !verified && (
             <Note>
@@ -151,7 +194,7 @@ export default async function WorkspaceView({ requestId, viewer }: { requestId: 
           )}
 
           {/* التقدّم */}
-          <div className="border border-charcoal/10 bg-white p-5" data-workspace-id={ws.id}>
+          <div className="border border-charcoal/10 bg-white p-5" data-workspace-id={ws.id} data-request-status={r.status}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="text-sm font-bold text-charcoal">نسبة الإنجاز المعتمدة</p>
               <p className="text-2xl font-bold text-charcoal" data-testid="ws-progress">
@@ -277,6 +320,146 @@ export default async function WorkspaceView({ requestId, viewer }: { requestId: 
             </div>
           </Section>
 
+          {/* التسليم النهائي */}
+          {ws.startedAt && (
+            <Section title="التسليم النهائي" id="final-h">
+              <div className="space-y-4">
+                <p className="text-sm text-muted">
+                  التسليم النهائي إجراء رسمي من مقدم الخدمة بعد اعتماد كل المراحل. يقبله العميل فيكتمل الطلب، أو يطلب تعديلاً ضمن التعديلات المشمولة في الاتفاق (المتبقي: {changesLeft}).
+                </p>
+                {side === "provider" && canAct && (r.status === "in_progress" || r.status === "revision_requested") &&
+                  (blockers.length ? (
+                    <ul className="list-disc space-y-1 pr-5 text-sm text-muted" data-testid="final-blockers">
+                      {blockers.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <FinalDelivery workspaceId={ws.id} accept={accept} />
+                  ))}
+                {side === "client" && canAct && pendingFinal && r.status === "awaiting_client_review" && <DecideFinal workspaceId={ws.id} submissionId={pendingFinal.id} changesLeft={changesLeft} />}
+                {side === "provider" && pendingFinal && <p className="text-sm text-muted">التسليم النهائي بانتظار قرار العميل.</p>}
+                {finals.length > 0 ? (
+                  <ul className="space-y-3 text-sm">
+                    {finals.map((b) => (
+                      <li key={b.id} className="border border-charcoal/10 p-3" data-final-id={b.id} data-status={b.status}>
+                        <p className="text-charcoal">
+                          تسليم نهائي {fmtDateTime(b.createdAt)} — <span className="font-semibold">{b.status === "pending" ? "بانتظار قرار العميل" : b.status === "approved" ? "قبله العميل" : "طلب العميل تعديله"}</span>
+                        </p>
+                        <p className="whitespace-pre-line text-muted">{b.note}</p>
+                        {b.decisionNote && <p className={b.status === "rejected" ? "text-danger" : "text-muted"}>ملاحظة العميل: {b.decisionNote}</p>}
+                        <FileLinks files={filesOf((f) => f.submissionId === b.id)} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted">لا يوجد تسليم نهائي بعد.</p>
+                )}
+              </div>
+            </Section>
+          )}
+
+          {/* التقييم */}
+          {r.status === "completed" && (
+            <Section title="التقييم" id="review-h">
+              <div className="space-y-4 text-sm" data-testid="ws-reviews">
+                {myReview ? (
+                  <p>
+                    تقييمك: <span className="font-semibold" data-testid="my-rating">{myReview.rating} / 5</span>
+                    {myReview.comment && <span className="text-muted"> — {myReview.comment}</span>}
+                  </p>
+                ) : canParty ? (
+                  <RateForm workspaceId={ws.id} target={side === "client" ? parties.provider.name : parties.client.name} />
+                ) : (
+                  <p className="text-muted">لم تقيّم بعد.</p>
+                )}
+                <p className="text-muted">{theirReview ? `قيّمك الطرف الآخر: ${theirReview.rating} / 5${theirReview.comment ? ` — ${theirReview.comment}` : ""}` : "لم يقيّمك الطرف الآخر بعد."}</p>
+              </div>
+            </Section>
+          )}
+
+          {/* النزاعات والشكاوى */}
+          {(disputes.length > 0 || (canParty && (allowDispute || allowComplaint))) && (
+            <Section title="النزاعات والشكاوى" id="disputes-h">
+              <div className="space-y-4">
+                <p className="text-sm text-muted">
+                  تُرفع للإدارة مع أدلتها. لا تطّلع الإدارة على مساحة العمل إلا عند وجود نزاع أو شكوى، وبعد تسجيل سبب الاطلاع، ويظهر لكما هنا من اطّلع ومتى ولماذا. لا يمكن لأي طرف ولا للإدارة حذف الأدلة أو تعديلها.
+                </p>
+                {canParty && !activeDispute && (allowDispute || allowComplaint) && <OpenDisputeForm workspaceId={ws.id} allowDispute={allowDispute} categories={categories} accept={accept} />}
+                <ul className="space-y-4">
+                  {disputes.map((d) => {
+                    const active = (ACTIVE_DISPUTE as readonly string[]).includes(d.status);
+                    const label = `${DISPUTE_KIND_LABELS[d.kind]} ${disputeNumber(d.number)}`;
+                    const msgs = dMessages.filter((m) => m.m.disputeId === d.id);
+                    const gr = grants.filter((g) => g.g.disputeId === d.id);
+                    return (
+                      <li key={d.id} className="border border-danger/20 p-4 text-sm" data-dispute-id={d.id} data-status={d.status} data-kind={d.kind}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-bold text-charcoal">
+                            <span dir="ltr">{disputeNumber(d.number)}</span> · {DISPUTE_KIND_LABELS[d.kind]} · {DISPUTE_CATEGORIES[d.category] ?? d.category}
+                          </p>
+                          <span className="border border-charcoal/15 px-2 py-0.5 text-xs">{DISPUTE_STATUS_LABELS[d.status]}</span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted">
+                          فتحه {SIDE_NAMES[d.openedSide]} · {fmtDateTime(d.createdAt)}
+                        </p>
+                        <p className="mt-2 whitespace-pre-line text-charcoal">{d.description}</p>
+                        {d.desiredOutcome && <p className="mt-1 text-muted">الحل المطلوب: {d.desiredOutcome}</p>}
+                        <FileLinks files={filesOf((f) => f.disputeId === d.id && f.uploadedBy === d.openedBy && f.createdAt <= d.createdAt)} />
+                        {msgs.length > 0 && (
+                          <ol className="mt-3 space-y-2 border-t border-charcoal/10 pt-3">
+                            {msgs.map(({ m, author }) => (
+                              <li key={m.id} className="border-r-2 border-gold/50 pr-3">
+                                <p className="text-xs text-muted">
+                                  {SIDE_NAMES[m.side] ?? m.side}
+                                  {m.side !== "admin" && author ? ` (${author})` : ""} · {fmtDateTime(m.createdAt)}
+                                </p>
+                                <p className="whitespace-pre-line">{m.body}</p>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                        {(() => {
+                          const later = filesOf((f) => f.disputeId === d.id && !(f.uploadedBy === d.openedBy && f.createdAt <= d.createdAt));
+                          return later.length ? (
+                            <div className="mt-2">
+                              <p className="text-xs text-muted">أدلة مضافة لاحقاً:</p>
+                              <FileLinks files={later} />
+                            </div>
+                          ) : null;
+                        })()}
+                        {d.resolvedAt && (
+                          <p className="mt-3 border-t border-charcoal/10 pt-3" data-testid="dispute-resolution">
+                            {d.status === "withdrawn" ? `سُحب في ${fmtDateTime(d.resolvedAt)}` : `قرار الإدارة (${fmtDateTime(d.resolvedAt)}): ${RESOLUTION_LABELS[d.resolution ?? ""] ?? d.resolution}`}
+                            {d.resolutionNote && <span className="block whitespace-pre-line text-muted">{d.resolutionNote}</span>}
+                          </p>
+                        )}
+                        {gr.length > 0 && (
+                          <details className="mt-3 text-xs text-muted">
+                            <summary className="cursor-pointer">اطلاع الإدارة ({gr.length})</summary>
+                            <ul className="mt-2 space-y-1" data-testid="dispute-grants">
+                              {gr.map(({ g, admin }) => (
+                                <li key={g.id}>
+                                  {admin ?? "موظف"} · {fmtDateTime(g.createdAt)} · السبب: {g.reason}
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                        {canParty && active && (
+                          <div className="mt-3 space-y-3 border-t border-charcoal/10 pt-3">
+                            <DisputeStatement workspaceId={ws.id} disputeId={d.id} accept={accept} />
+                            {d.openedSide === side && <WithdrawDispute disputeId={d.id} label={label} />}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </Section>
+          )}
+
           {/* المحادثة */}
           <Section title="المحادثة" id="chat-h">
             {thread.length === 0 ? (
@@ -317,9 +500,9 @@ export default async function WorkspaceView({ requestId, viewer }: { requestId: 
                         {(f.size / 1048576).toFixed(2)} م.ب · {SIDE_NAMES[f.side]}
                         {uploader ? ` (${uploader})` : ""} · {fmtDateTime(f.createdAt)}
                         {f.stageId && ` · ${stageLabel(f.stageId)}`}
-                        {f.submissionId ? " · مرفق تسليم" : f.messageId ? " · مرفق رسالة" : f.requestItemId ? " · مرفق طلب" : ""}
+                        {f.disputeId ? " · دليل نزاع" : f.submissionId ? " · مرفق تسليم" : f.messageId ? " · مرفق رسالة" : f.requestItemId ? " · مرفق طلب" : ""}
                       </span>
-                      {canAct && f.uploadedBy === user.id && !f.messageId && !f.submissionId && !f.requestItemId && <ArchiveWsFile workspaceId={ws.id} fileId={f.id} />}
+                      {canAct && f.uploadedBy === user.id && !f.messageId && !f.submissionId && !f.requestItemId && !f.disputeId && !disputes.length && <ArchiveWsFile workspaceId={ws.id} fileId={f.id} />}
                     </li>
                   ))}
                 </ul>

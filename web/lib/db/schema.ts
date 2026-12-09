@@ -518,3 +518,4 @@ export * from "./market-request-schema";
 export * from "./agreement-schema";
 export * from "./workspace-schema";
 export * from "./finance-schema";
+export * from "./completion-schema";

@@ -45,7 +45,8 @@ const objectUrl = (cfg: NonNullable<ReturnType<typeof s3Config>>, key: string) =
 
 /* ───────────── المحلي ───────────── */
 
-const LOCAL_ROOT = path.join(process.cwd(), ".data", "uploads");
+// LOCAL_STORAGE_DIR: مجلد بديل للتخزين المحلي (لعزل بيئة الاختبار عن ملفات التطوير)
+const LOCAL_ROOT = process.env.LOCAL_STORAGE_DIR ? path.resolve(process.env.LOCAL_STORAGE_DIR) : path.join(process.cwd(), ".data", "uploads");
 const secret = () => appSecret();
 
 export function localPath(key: string) {

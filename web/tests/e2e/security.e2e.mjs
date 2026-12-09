@@ -2,8 +2,11 @@
 // يتطلب: E2E_STAFF_PASSWORD (كلمة مرور الفريق في بيئة التطوير) و E2E_ADMIN_PHONE (افتراضي 07700000001)
 // الاستخدام: node tests/e2e/security.e2e.mjs <مجلد-النتائج>
 const STAFF_PW = process.env.E2E_STAFF_PASSWORD ?? (() => { throw new Error("اضبط E2E_STAFF_PASSWORD"); })();
+// حسابات الاختبار (قديم بلا كلمة مرور + غير موثّقين) يجهزها tests/support/seed-security-fixtures.mts في القاعدة المعزولة قبل تشغيل الخادم
+const FIXTURES = JSON.parse((await import("node:fs")).readFileSync(process.env.E2E_FIXTURES ?? (() => { throw new Error("اضبط E2E_FIXTURES (ملف ناتج seed-security-fixtures)"); })(), "utf8"));
 const ADMIN_PHONE = process.env.E2E_ADMIN_PHONE ?? "07700000001";
 import { spawn } from "node:child_process";
+import { assertPortFree, guardBrowser } from "../support/browser.mjs";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -18,7 +21,9 @@ const PDF = join(OUT, "plan.pdf");
 writeFileSync(PDF, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
 
 const profile = mkdtempSync(join(tmpdir(), "edge-e2e-"));
+await assertPortFree(PORT);
 const edge = spawn(EDGE, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+const stopBrowser = guardBrowser(edge, profile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let targets;
 for (let i = 0; i < 60; i++) {
@@ -140,11 +145,21 @@ try {
 
   /* 2) قائمة المستخدمين لدى الإدارة: حسابات قديمة وغير موثّقة */
   await loginAdmin(); await go("/admin/users");
-  const rows = await ev(`[...document.querySelectorAll("main li")].map(li => ({ phone: li.querySelector("span[dir=ltr]")?.innerText.replace(/[^0-9]/g, ""), shown: li.querySelector("span[dir=ltr]")?.innerText, t: li.innerText, role: li.querySelector("select")?.value, self: li.innerText.includes("(أنت)") }))`);
+  const readRows = () => ev(`[...document.querySelectorAll("main li")].map(li => ({ phone: li.querySelector("span[dir=ltr]")?.innerText.replace(/[^0-9]/g, ""), shown: li.querySelector("span[dir=ltr]")?.innerText, t: li.innerText, role: li.querySelector("select")?.value, self: li.innerText.includes("(أنت)") }))`);
+  const rows = await readRows();
   const real = (r) => /^07[0-9]{9}$/.test(r.phone || "");
-  const legacy = rows.find((r) => real(r) && r.role === "client" && r.t.includes("بلا كلمة مرور (النسخة السابقة)") && !r.t.includes("موقوف"));
-  const unverified = rows.filter((r) => real(r) && r.role === "client" && !r.t.includes("بلا كلمة مرور") && r.t.includes("الرقم غير موثّق") && r.t.includes("حساب السوق: عميل") && !r.t.includes("موقوف"));
+  // البحث عن حساب بعينه برقمه (لا يعتمد على ترتيب القائمة أو حدّها)
+  const findRow = async (phone) => { await go(`/admin/users?q=${phone.slice(1)}`); return (await readRows()).find((r) => r.phone === phone); };
   check("الإدارة ترى حالة توثيق الرقم لكل مستخدم", rows.some((r) => r.t.includes("الرقم موثّق")) && rows.some((r) => r.t.includes("الرقم غير موثّق")));
+  const lr = await findRow(FIXTURES.legacy);
+  const legacy = lr && real(lr) && lr.role === "client" && lr.t.includes("بلا كلمة مرور (النسخة السابقة)") && !lr.t.includes("موقوف") ? lr : null;
+  check("الإدارة تجد الحساب القديم بالبحث ويظهر «بلا كلمة مرور»", !!legacy, lr?.t?.slice(0, 160));
+  const unverified = [];
+  for (const p of FIXTURES.unverified) {
+    const r = await findRow(p);
+    if (r && real(r) && r.role === "client" && !r.t.includes("بلا كلمة مرور") && r.t.includes("الرقم غير موثّق") && r.t.includes("حساب السوق: عميل") && !r.t.includes("موقوف")) unverified.push(r);
+  }
+  check("الإدارة تجد الحسابين غير الموثّقين بالبحث", unverified.length === FIXTURES.unverified.length, unverified.length);
   console.log("legacy:", legacy?.phone, "unverified candidates:", unverified.length);
 
   /* 3) الحساب القديم: معرفة الرقم لا تكفي لتعيين كلمة مرور */
@@ -170,7 +185,7 @@ try {
 
   /* 4) مستخدم غير موثّق: لا نشر للطلبات قبل التوثيق */
   let U = null;
-  for (const c of unverified.slice(0, 6)) { if ((await pwLogin(c.phone, PW)) !== "/login") { U = c.phone; break; } }
+  for (const c of unverified.slice(0, 6)) { if ((await pwLogin(c.phone, PW)) !== "/login") { U = c.phone; sessions.U = await cookie(); break; } }
   if (U) {
     await go("/account");
     check("حسابي: يظهر أن الرقم غير موثّق مع رابط التوثيق", (await mainText()).includes("غير موثّق") && (await ev(`!!document.querySelector("a[href='/account/verify-phone']")`)));
@@ -207,7 +222,7 @@ try {
   /* 5) التوثيق اليدوي من الإدارة (مسار الاسترداد) */
   const target = unverified.find((r) => r.phone !== U);
   if (target) {
-    await as("admin", "/admin/users");
+    await as("admin", `/admin/users?q=${target.phone.slice(1)}`);
     const btnSel = (phone) => `[...document.querySelectorAll("main li")].find(li => li.querySelector("span[dir=ltr]")?.innerText.replace(/[^0-9]/g, "") === ${JSON.stringify(phone)})?.querySelector("button[type=button]:not([disabled])") && [...[...document.querySelectorAll("main li")].find(li => li.querySelector("span[dir=ltr]")?.innerText.replace(/[^0-9]/g, "") === ${JSON.stringify(phone)}).querySelectorAll("button")].find(b => b.textContent.includes("توثيق يدوي"))`;
     promptAnswer = "قصير";
     await ev(`(${btnSel(target.phone)}).click()`);
@@ -215,10 +230,26 @@ try {
     check("التوثيق اليدوي: السبب إلزامي", (await mainText()).includes("10 أحرف على الأقل"));
     promptAnswer = "اتصال بالرقم المسجّل نفسه ومطابقة الاسم والهوية — اختبار آلي";
     await ev(`(${btnSel(target.phone)}).click()`);
-    await sleep(3000); await go("/admin/users");
+    await sleep(3000); await go(`/admin/users?q=${target.phone.slice(1)}`);
     const after = await ev(`[...document.querySelectorAll("main li")].find(li => li.querySelector("span[dir=ltr]")?.innerText.replace(/[^0-9]/g, "") === ${JSON.stringify(target.phone)})?.innerText || ""`);
     check("التوثيق اليدوي: الرقم صار موثّقاً", after.includes("الرقم موثّق"));
     promptAnswer = null;
+    // غير الإدارة (زائر ومستخدم عادي): لا بيانات مستخدمين في HTML ولا في البث (RSC). الرقم المكتوب في رابط البحث نفسه يُعاد في حالة الموجّه، لذلك نبحث عن بيانات لا تأتي من الرابط: الاسم، والرقم بصيغته المخزّنة، وزر الإدارة
+    const userMarkers = [`عميل غير موثّق ${FIXTURES.unverified.indexOf(target.phone) + 1} لاختبار الأمان`, `${target.phone.slice(0, 4)} ${target.phone.slice(4, 7)} ${target.phone.slice(7)}`, "+964" + target.phone.slice(1), "توثيق يدوي", "بلا كلمة مرور (النسخة السابقة)"];
+    const rscOf = async (url, hdrs) => { for (let i = 0; i < 3; i++) { const r = await fetch(url, { headers: { ...hdrs, RSC: "1" }, redirect: "manual" }); const loc = r.headers.get("location"); if (r.status >= 300 && r.status < 400 && loc?.includes("_rsc")) { url = new URL(loc, BASE).href; continue; } return r.text(); } return ""; };
+    const leakFound = [];
+    for (const [who, ck] of [["زائر", null], ["مستخدم عادي", sessions.U]]) {
+      const hdrs = ck ? { Cookie: `eng_session=${ck}` } : {};
+      for (const url of [`${BASE}/admin/users?q=${target.phone.slice(1)}`, `${BASE}/admin/users`]) {
+        const html = await fetch(url, { headers: hdrs, redirect: "manual" }).then((r) => r.text());
+        const rsc = await rscOf(url, hdrs);
+        for (const m of userMarkers) if (m && (html.includes(m) || rsc.includes(m))) leakFound.push([who, url.slice(BASE.length), m]);
+      }
+    }
+    // ضابط: الإدارة نفسها ترى هذه البيانات (العلامات صالحة للكشف)
+    const adminView = await fetch(`${BASE}/admin/users?q=${target.phone.slice(1)}`, { headers: { Cookie: `eng_session=${sessions.admin}` } }).then((r) => r.text());
+    check("ضابط: علامات الكشف تظهر للإدارة", userMarkers.slice(0, 2).every((m) => adminView.includes(m)), userMarkers);
+    check("غير الإدارة لا يتلقى بيانات المستخدمين في الصفحة ولا في البث", leakFound.length === 0, leakFound);
   } else check("وُجد مستخدم ثانٍ غير موثّق للتوثيق اليدوي", false);
 
   /* 6) API: لا تسجيل بلا رمز */
@@ -240,5 +271,5 @@ try {
 check("لا أخطاء في الطرفية", consoleErrors.length === 0, consoleErrors.slice(0, 5));
 writeFileSync(join(OUT, "sec-result.json"), JSON.stringify({ log, consoleErrors }, null, 2));
 console.log(`\n${log.filter((l) => l.ok).length}/${log.length} passed`);
-ws.close(); edge.kill();
+ws.close(); stopBrowser();
 process.exit(0);
