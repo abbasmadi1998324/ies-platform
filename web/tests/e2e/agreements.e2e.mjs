@@ -11,8 +11,6 @@ import { tmpdir } from "node:os";
 
 const OUT = join(process.cwd(), process.argv[2]);
 const rnd = () => "078" + String(Math.floor(1e7 + Math.random() * 8.9e7)).slice(0, 8);
-const CLIENT = rnd(), ENG = rnd(), OTHER = rnd();
-const SERVICE = process.argv[3] ?? "design-review";
 const BASE = "http://localhost:3000";
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const PORT = 9342;
@@ -45,7 +43,6 @@ const ev = async (expr) => {
 const shot = async (name) => { const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }); writeFileSync(join(OUT, name), Buffer.from(r.result.data, "base64")); };
 const waitFor = async (expr, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(expr)) return true; } catch {} await sleep(200); } return false; };
 const go = async (path) => { await send("Page.navigate", { url: BASE + path }); await sleep(400); await waitFor(`document.readyState === "complete"`); await sleep(1200); };
-const text = () => ev(`document.body.innerText`);
 const log = []; const check = (name, ok, extra) => { log.push({ name, ok: !!ok, ...(extra ? { extra } : {}) }); console.log(ok ? "✓" : "✗", name, extra ?? ""); };
 
 // أدوات داخل الصفحة
@@ -61,80 +58,16 @@ const fill = async (selector, v) => { await h(); await ev(`(() => { const el = d
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable"); await send("DOM.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
 
-const sessions = {}; let staffChecked = false;
+const sessions = {};
 async function as(phone, path) {
   await send("Network.clearBrowserCookies");
   await send("Network.setCookie", { name: "eng_session", value: sessions[phone], url: BASE, httpOnly: true });
   if (path) await go(path);
 }
-async function login(phone, next = "", name = null, gov = "البصرة") {
-  // المرحلة 2: الدخول برقم الهاتف وكلمة المرور. حساب جديد → إنشاء حساب عميل. حساب قديم بلا كلمة مرور → تعيينها.
-  const ADMIN = phone === "07700000001";
-  const PW = ADMIN ? STAFF_PW : "Test-pass-2026";
-  await send("Network.clearBrowserCookies");
-  await go(`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-  await fill('input[name=phone]', phone);
-  if (ADMIN && !staffChecked) {
-    await fill("input[name=password]", "wrong-password");
-    await ev(`document.querySelector("input[name=phone]").form.requestSubmit()`);
-    await waitFor(`document.body.innerText.includes("كلمة المرور غير صحيحة")`, 8000);
-    check("كلمة مرور فريق خاطئة مرفوضة", (await ev("location.pathname")) === "/login" && (await text()).includes("كلمة المرور غير صحيحة"));
-    staffChecked = true;
-    await fill('input[name=phone]', phone);
-  }
-  await fill("input[name=password]", PW);
-  await ev(`document.querySelector("input[name=phone]").form.requestSubmit()`);
-  await waitFor(`!location.pathname.startsWith("/login") || !!document.querySelector("input[name=confirm]") || !!document.querySelector("[role=alert]")`);
-  if (await ev(`!!document.querySelector("input[name=confirm]")`)) {
-    // حساب من النسخة السابقة: تعيين كلمة مرور
-    await fill("input[name=password]", PW);
-    await fill("input[name=confirm]", PW);
-    await waitFor(`!!document.querySelector("[data-testid=dev-otp]")`, 15000);
-    await fill("input[name=code]", await ev(`document.querySelector("[data-testid=dev-otp] strong")?.innerText || ""`));
-    await ev(`document.querySelector("input[name=confirm]").form.requestSubmit(document.querySelector("button[value=setup]"))`);
-  } else if ((await ev(`location.pathname.startsWith("/login") && document.body.innerText.includes("لا يوجد حساب")`))) {
-    await go(`/register${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-    await waitFor(`!!document.querySelector("input[name=fullName]")`);
-    await fill("input[name=fullName]", name ?? "مستخدم اختبار");
-    await fill("input[name=phone]", phone);
-    await fill("select[name=governorate]", gov);
-    await fill("input[name=password]", PW);
-    await fill("input[name=confirm]", PW);
-    await ev(`document.querySelector("input[name=acceptTerms]").click()`);
-    await ev(`document.querySelector("input[name=fullName]").form.requestSubmit()`);
-    // المرحلة الأمنية: رمز تحقق يصل إلى الرقم (في التطوير يظهر الرمز التجريبي على الشاشة)
-    await waitFor(`!!document.querySelector("[data-testid=dev-otp]") || !!document.querySelector("[role=alert]")`, 15000);
-    const __code = await ev(`document.querySelector("[data-testid=dev-otp] strong")?.innerText || ""`);
-    await fill("input[name=code]", __code);
-    await ev(`document.querySelector("input[name=code]").form.requestSubmit()`);
-  }
-  await waitFor(`!location.pathname.startsWith('/login') && !location.pathname.startsWith('/register')`);
-  await sleep(1500);
-  if ((await ev(`location.pathname`)) === "/welcome") {
-    await waitFor(`!!document.querySelector('input[name=fullName]')`);
-    await fill('input[name=fullName]', name ?? "مستخدم اختبار");
-    await fill('select[name=governorate]', gov);
-    await ev(`document.querySelector('input[name=fullName]').form.requestSubmit()`);
-    await waitFor(`location.pathname !== '/welcome'`);
-    await sleep(1500);
-  }
-  sessions[phone] = (await send("Network.getCookies", { urls: [BASE] })).result.cookies.find((c) => c.name === "eng_session")?.value;
-  return ev(`location.pathname + location.search`);
-}
 
 const PNG = join(OUT, "photo.png");
 writeFileSync(PNG, Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082", "hex"));
-const setFilesIn = async (labelText, files) => {
-  const r = await send("Runtime.evaluate", { expression: `(() => { const l = [...document.querySelectorAll('main label')].find(l => l.textContent.trim().startsWith(${JSON.stringify(labelText)})); return document.getElementById(l.htmlFor); })()`, returnByValue: false });
-  await send("DOM.setFileInputFiles", { files, objectId: r.result.result.objectId });
-  await sleep(600);
-  await waitFor(`!document.querySelector('main .animate-spin')`, 20000);
-};
-const pickRadio = (t) => ev(`(() => { const b = [...document.querySelectorAll('main [role=radio]')].find(b => b.textContent.trim().startsWith(${JSON.stringify(t)})); b.click(); return !!b; })()`);
-const pickCheck = (t) => ev(`[...document.querySelectorAll('main [role=checkbox]')].find(b => b.textContent.trim() === ${JSON.stringify(t)}).click()`);
 const mainText = () => ev(`document.querySelector('main').innerText`);
-const has = (t, words) => words.filter((w) => !t.includes(w));
-const lacks = (t, words) => words.filter((w) => t.includes(w));
 const loginAdmin = async () => {
   await send("Network.clearBrowserCookies"); await go("/login");
   await fill("input[name=phone]", "07700000001");
