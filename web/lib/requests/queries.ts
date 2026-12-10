@@ -135,3 +135,10 @@ export async function statusCounts() {
     .groupBy(schema.serviceRequests.status);
   return Object.fromEntries(rows.map((r) => [r.status, Number(r.count)])) as Partial<Record<RequestStatus, number>>;
 }
+
+/** عدد طلبات المستخدم في المسار السابق (فريق المنصة) بما فيها المسودات — لإظهار قسم «الطلبات السابقة» لأصحابها فقط */
+export async function legacyRequestCount(clientId: string) {
+  const db = await getDb();
+  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(schema.serviceRequests).where(eq(schema.serviceRequests.clientId, clientId));
+  return r?.n ?? 0;
+}

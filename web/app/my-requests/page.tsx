@@ -9,10 +9,11 @@ import { EmptyState } from "@/components/market/bits";
 import { RequestStatusPill } from "@/components/market/requests/RequestViews";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listClientRequests, requestNumber } from "@/lib/market/requests";
+import { legacyRequestCount } from "@/lib/requests/queries";
 import { fmtDate } from "@/lib/format";
 import { btn } from "@/components/ui/controls";
 
-export const metadata: Metadata = { title: "طلباتي في السوق", robots: { index: false } };
+export const metadata: Metadata = { title: "طلباتي", robots: { index: false } };
 
 export default function MyRequestsPage() {
   return (
@@ -22,14 +23,9 @@ export default function MyRequestsPage() {
         title="طلباتي"
         description="الطلبات التي نشرتها لمقدمي الخدمة والعروض التي وصلتك عليها."
         actions={
-          <>
-            <Link href="/services" className={btn.primary}>
-              <Plus aria-hidden className="size-4" /> طلب جديد
-            </Link>
-            <Link href="/dashboard" className={btn.outline}>
-              طلبات فريق المنصة (السابقة)
-            </Link>
-          </>
+          <Link href="/services" className={btn.primary}>
+            <Plus aria-hidden className="size-4" /> طلب جديد
+          </Link>
         }
       />
       <div className="mx-auto max-w-7xl px-6 py-10">
@@ -44,14 +40,29 @@ export default function MyRequestsPage() {
 async function List() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/my-requests");
-  const rows = await listClientRequests(user.id);
+  const [rows, legacyCount] = await Promise.all([listClientRequests(user.id), legacyRequestCount(user.id)]);
+  // طلبات المسار السابق (فريق المنصة) تظهر لأصحابها فقط
+  const legacy =
+    legacyCount > 0 ? (
+      <p className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-charcoal/10 bg-sand/60 p-4 text-sm text-charcoal" data-testid="legacy-requests-link">
+        لديك {legacyCount === 1 ? "طلب سابق" : `${legacyCount} طلبات سابقة`} عبر فريق المنصة.
+        <Link href="/dashboard" className="font-semibold underline decoration-gold underline-offset-4">
+          طلباتي السابقة
+        </Link>
+      </p>
+    ) : null;
   if (!rows.length)
     return (
-      <EmptyState title="لا توجد طلبات بعد" action={<Link href="/services" className={btn.primary}>اختر خدمة وابدأ الطلب</Link>}>
+      <>
+        {legacy}
+        <EmptyState title="لا توجد طلبات بعد" action={<Link href="/services" className={btn.primary}>اختر خدمة وابدأ الطلب</Link>}>
         اختر الخدمة المطلوبة وصف طلبك، فيصل إلى المهندسين والشركات المطابقين.
       </EmptyState>
+      </>
     );
   return (
+    <>
+    {legacy}
     <div className="overflow-x-auto border border-charcoal/10 bg-white">
       <table className="w-full min-w-[720px] text-sm">
         <thead className="bg-sand text-xs text-muted">
@@ -83,5 +94,6 @@ async function List() {
         </tbody>
       </table>
     </div>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { eq, inArray } from "drizzle-orm";
 import { Download } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import { DocActions, StatusPanel } from "@/components/admin/ProviderReview";
 import { requireUser } from "@/lib/auth/session";
@@ -91,6 +92,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
         description={`${type === "engineer" ? "مهندس مستقل" : "شركة"} · الحالة: ${STATUS_LABELS[status]}`}
         crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "مقدمو الخدمة", href: "/admin/providers" }, { label: title }]}
       />
+      <AdminNav current="/admin/providers" />
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <section className="border border-charcoal/10 bg-white p-6">

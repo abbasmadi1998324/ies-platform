@@ -9,24 +9,24 @@ import RequestsTable from "@/components/requests/RequestsTable";
 import { homeFor, requireUser } from "@/lib/auth/session";
 import { listRequests } from "@/lib/requests/queries";
 import { awaitingRole, finalStatuses } from "@/lib/requests/status";
-import { services } from "@/lib/data/services";
 import { btn } from "@/components/ui/controls";
 
-export const metadata: Metadata = { title: "طلباتي", robots: { index: false } };
+export const metadata: Metadata = { title: "طلباتي السابقة (عبر فريق المنصة)", robots: { index: false } };
 
 export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="طلباتي"
-        description="تابع حالة طلباتك وعروض الأسعار والمخرجات. النقطة الذهبية تعني أن الطلب بانتظار إجراء منك."
+        title="طلباتي السابقة (عبر فريق المنصة)"
+        description="طلباتك في المسار السابق الذي ينفّذه فريق المنصة: تابع حالتها وعروض الأسعار والمخرجات. النقطة الذهبية تعني أن الطلب بانتظار إجراء منك. الطلبات الجديدة تُقدَّم من سوق الخدمات الهندسية."
+        crumbs={[{ label: "طلباتي", href: "/my-requests" }, { label: "الطلبات السابقة" }]}
         actions={
           <>
             <Link href="/services" className={btn.primary}>
               <Plus aria-hidden className="size-4" /> طلب خدمة جديدة
             </Link>
             <Link href="/my-requests" className={btn.outline}>
-              طلباتي في السوق (العروض)
+              طلباتي
             </Link>
             <Link href="/contracts" className={btn.outline}>
               عقودي
@@ -45,7 +45,7 @@ export default function DashboardPage() {
 
 async function ClientRequests() {
   const user = await requireUser(undefined, "/dashboard");
-  if (user.role !== "client") redirect(homeFor(user.role));
+  if (user.role !== "client") redirect(homeFor(user.role, user.accountType));
   if (!user.fullName) redirect("/welcome?next=/dashboard");
   const rows = await listRequests({ clientId: user.id, includeDrafts: true });
 
@@ -53,29 +53,8 @@ async function ClientRequests() {
   const active = rows.filter((r) => awaitingRole(r.status) !== "client" && !finalStatuses.includes(r.status));
   const closed = rows.filter((r) => finalStatuses.includes(r.status));
 
-  if (!rows.length) {
-    return (
-      <div className="border border-charcoal/10 bg-white p-8 md:p-12">
-        <h2 className="text-lg font-bold text-charcoal">مرحباً {user.fullName}، لا توجد طلبات بعد.</h2>
-        <p className="mt-2 text-sm leading-7 text-muted">اختر الخدمة التي تحتاجها لتبدأ. تُحفظ المسودة تلقائياً ويمكنك إكمالها لاحقاً.</p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {services.map((s) => (
-            <Link key={s.slug} href={`/requests/new/${s.slug}`} className="flex items-center justify-between border border-charcoal/10 p-4 text-sm font-semibold text-charcoal hover:border-gold">
-              {s.title}
-              <span className="text-xs font-normal text-muted">ابدأ الطلب</span>
-            </Link>
-          ))}
-        </div>
-        <p className="mt-6 text-xs text-muted">
-          لمعرفة تفاصيل كل خدمة راجع{" "}
-          <Link href="/services" className="underline decoration-gold underline-offset-4">
-            صفحة الخدمات
-          </Link>
-          .
-        </p>
-      </div>
-    );
-  }
+  // هذه الصفحة لطلبات المسار السابق (فريق المنصة) فقط؛ من لا طلبات سابقة له يذهب إلى صفحته الرئيسية في السوق
+  if (!rows.length) redirect(homeFor(user.role, user.accountType));
 
   return (
     <div className="space-y-10">

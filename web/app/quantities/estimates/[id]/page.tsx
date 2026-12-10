@@ -240,9 +240,9 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
         <section className="flex flex-col items-start gap-4 border border-charcoal/10 bg-sand/50 p-6 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-bold text-charcoal">تحتاج كميات دقيقة للتعاقد أو الشراء؟</p>
-            <p className="mt-1 text-sm leading-7 text-muted">إن توفرت لديك المخططات كاملة (إنشائي، كهربائي، صحي)، يُعدّ مهندس المنصة الحصر وفق الأبعاد والتفاصيل الفعلية.</p>
+            <p className="mt-1 text-sm leading-7 text-muted">إن توفرت لديك المخططات كاملة (إنشائي، كهربائي، صحي)، اطلب الحصر من مهندس أو شركة في المنصة وفق الأبعاد والتفاصيل الفعلية، وقارن بين العروض.</p>
           </div>
-          <Link href="/requests/new/quantities" className={btn.dark}>
+          <Link href="/services/quantity-surveying/qs-full-project" className={btn.dark}>
             <FileStack aria-hidden className="size-4" /> حصر كميات بمخططات كاملة
           </Link>
         </section>

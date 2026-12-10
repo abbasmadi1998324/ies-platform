@@ -286,7 +286,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
           </>
         }
         crumbs={[
-          { label: staff ? (user.role === "admin" ? "لوحة الإدارة" : "مهامي") : "طلباتي", href: user.role === "admin" ? "/admin" : user.role === "engineer" ? "/engineer" : "/dashboard" },
+          { label: staff ? (user.role === "admin" ? "المسار السابق (فريق المنصة)" : "مهامي") : "طلباتي السابقة", href: user.role === "admin" ? "/admin/legacy-requests" : user.role === "engineer" ? "/engineer" : "/dashboard" },
           { label: req.number ?? "مسودة" },
         ]}
       />

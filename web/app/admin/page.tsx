@@ -1,125 +1,88 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Calculator, Search, Users } from "lucide-react";
+import { count, eq, inArray, ne } from "drizzle-orm";
 import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
-import RequestsTable from "@/components/requests/RequestsTable";
+import AdminNav from "@/components/admin/AdminNav";
 import { requireUser } from "@/lib/auth/session";
-import { listRequests, statusCounts } from "@/lib/requests/queries";
+import { getDb, schema } from "@/lib/db";
+import { statusCounts } from "@/lib/requests/queries";
 import type { RequestStatus } from "@/lib/db/schema";
-import { services } from "@/lib/data/services";
-import { btn, inputClass } from "@/components/ui/controls";
 
 export const metadata: Metadata = { title: "لوحة الإدارة", robots: { index: false } };
 
-const groups: { key: string; label: string; statuses: RequestStatus[] }[] = [
-  { key: "action", label: "بانتظار الإدارة", statuses: ["submitted", "pending_screening", "pending_quote", "assigning", "pending_qa", "ready_for_delivery"] },
-  { key: "client", label: "بانتظار العميل", statuses: ["info_required", "pending_client_approval", "delivered"] },
-  { key: "work", label: "قيد التنفيذ", statuses: ["in_progress", "revision_requested"] },
-  { key: "closed", label: "مغلقة", statuses: ["completed", "cancelled"] },
-  { key: "all", label: "الكل", statuses: [] },
-];
-
-export default function AdminPage({ searchParams }: PageProps<"/admin">) {
+/**
+ * الصفحة الرئيسية للوحة الإدارة: سوق الخدمات أولاً (طلبات السوق، مقدمو الخدمة بانتظار التفعيل، المستخدمون، النزاعات، الإعدادات).
+ * قائمة طلبات المسار السابق (فريق المنصة) نُقلت كما هي إلى /admin/legacy-requests.
+ */
+export default function AdminPage() {
   return (
     <>
-      <PageHeader
-        title="لوحة الإدارة"
-        description="فرز الطلبات وإرسال عروض الأسعار وتعيين المهندسين ومراجعة الجودة والتسليم."
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Link href="/admin/takeoff-rates" className={btn.outline}>
-              <Calculator aria-hidden className="size-4" /> مكتبة حصر الكميات والبيانات الهندسية
-            </Link>
-            <Link href="/admin/users" className={btn.outline}>
-              <Users aria-hidden className="size-4" /> المستخدمون والصلاحيات
-            </Link>
-            <Link href="/admin/providers" className={btn.outline}>
-              <Users aria-hidden className="size-4" /> مقدمو الخدمة
-            </Link>
-            <Link href="/admin/market-requests" className={btn.outline}>
-              <Users aria-hidden className="size-4" /> طلبات السوق
-            </Link>
-            <Link href="/admin/disputes" className={btn.outline}>
-              <Users aria-hidden className="size-4" /> النزاعات والشكاوى
-            </Link>
-            <Link href="/admin/settings" className={btn.outline}>
-              <Calculator aria-hidden className="size-4" /> إعدادات السوق
-            </Link>
-          </div>
-        }
-      />
+      <PageHeader title="لوحة الإدارة" description="إدارة سوق الخدمات الهندسية: الطلبات ومقدمو الخدمة والمستخدمون والنزاعات والإعدادات." />
+      <AdminNav current="/admin" />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Suspense fallback={<Loading />}>
-          <AdminRequests searchParams={searchParams} />
+          <Overview />
         </Suspense>
       </div>
     </>
   );
 }
 
-async function AdminRequests({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
+/** حالات طلبات المسار السابق التي تنتظر إجراء الإدارة (نفس مجموعة «بانتظار الإدارة» في قائمته) */
+const LEGACY_ACTION: RequestStatus[] = ["submitted", "pending_screening", "pending_quote", "assigning", "pending_qa", "ready_for_delivery"];
+
+async function Overview() {
   await requireUser(["admin"], "/admin");
-  const sp = await searchParams;
-  const str = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() : "");
-  const groupKey = groups.some((g) => g.key === str(sp.g)) ? str(sp.g) : "action";
-  const service = services.some((s) => s.slug === str(sp.service)) ? str(sp.service) : "";
-  const q = str(sp.q).slice(0, 60);
-  const group = groups.find((g) => g.key === groupKey)!;
-
-  const [rows, counts] = await Promise.all([listRequests({ statuses: group.statuses, service: service || undefined, q: q || undefined }), statusCounts()]);
-  const countOf = (g: (typeof groups)[number]) =>
-    g.statuses.length ? g.statuses.reduce((s, st) => s + (counts[st] ?? 0), 0) : Object.entries(counts).reduce((s, [k, v]) => (k === "draft" ? s : s + (v ?? 0)), 0);
-
-  const qs = (patch: Record<string, string>) => {
-    const p = new URLSearchParams({ g: groupKey, ...(service ? { service } : {}), ...(q ? { q } : {}), ...patch });
-    for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
-    return `/admin?${p}`;
-  };
-
+  const db = await getDb();
+  const [[mr], [engPending], [coPending], [users], [disputes], legacy] = await Promise.all([
+    db.select({ n: count() }).from(schema.marketRequests).where(ne(schema.marketRequests.status, "draft")),
+    db.select({ n: count() }).from(schema.engineerProfiles).where(eq(schema.engineerProfiles.status, "pending_verification")),
+    db.select({ n: count() }).from(schema.companyProfiles).where(eq(schema.companyProfiles.status, "pending_verification")),
+    db.select({ n: count() }).from(schema.users),
+    db.select({ n: count() }).from(schema.disputes).where(inArray(schema.disputes.status, ["open", "under_review"])),
+    statusCounts(),
+  ]);
+  const legacyAction = LEGACY_ACTION.reduce((s, st) => s + (legacy[st] ?? 0), 0);
+  const cards = [
+    { href: "/admin/market-requests", title: "طلبات السوق", value: mr.n, note: "الطلبات المرسلة عبر السوق وحالاتها" },
+    { href: "/admin/providers", title: "مقدمو الخدمة بانتظار التفعيل", value: engPending.n + coPending.n, note: `مهندسون ${engPending.n} · شركات ${coPending.n}`, attention: engPending.n + coPending.n > 0 },
+    { href: "/admin/users", title: "المستخدمون", value: users.n, note: "الحسابات والصلاحيات" },
+    { href: "/admin/disputes", title: "النزاعات والشكاوى المفتوحة", value: disputes.n, note: "مفتوحة أو قيد المراجعة", attention: disputes.n > 0 },
+    { href: "/admin/settings", title: "إعدادات السوق", value: null, note: "العمولة ومراجعة الطلبات قبل النشر" },
+  ];
   return (
-    <div>
-      <nav aria-label="تصفية حسب المرحلة" className="flex gap-1 overflow-x-auto border-b border-charcoal/10">
-        {groups.map((g) => (
-          <Link
-            key={g.key}
-            href={qs({ g: g.key })}
-            aria-current={g.key === groupKey ? "page" : undefined}
-            className={`-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-sm ${
-              g.key === groupKey ? "border-gold font-semibold text-charcoal" : "border-transparent text-muted hover:text-charcoal"
-            }`}
-          >
-            {g.label} <span className="ms-1 text-xs text-gray">{countOf(g)}</span>
-          </Link>
-        ))}
-      </nav>
-
-      <form action="/admin" className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <input type="hidden" name="g" value={groupKey} />
-        <label htmlFor="q" className="sr-only">
-          بحث
-        </label>
-        <input id="q" name="q" defaultValue={q} placeholder="رقم الطلب أو العنوان أو اسم العميل أو الهاتف" className={`${inputClass()} sm:max-w-sm`} />
-        <label htmlFor="service" className="sr-only">
-          الخدمة
-        </label>
-        <select id="service" name="service" defaultValue={service} className={`${inputClass()} sm:max-w-xs`}>
-          <option value="">كل الخدمات</option>
-          {services.map((s) => (
-            <option key={s.slug} value={s.slug}>
-              {s.title}
-            </option>
+    <div className="space-y-10">
+      <section aria-labelledby="market-h">
+        <h2 id="market-h" className="mb-4 font-bold text-charcoal">سوق الخدمات الهندسية</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="admin-cards">
+          {cards.map((c) => (
+            <li key={c.href}>
+              <Link href={c.href} className={`flex h-full flex-col border bg-white p-5 transition-colors hover:border-gold ${c.attention ? "border-gold/60" : "border-charcoal/10"}`}>
+                <span className="text-sm text-muted">{c.title}</span>
+                {c.value !== null && <span className="mt-2 text-3xl font-bold text-charcoal">{c.value}</span>}
+                <span className="mt-auto pt-3 text-xs text-muted">{c.note}</span>
+              </Link>
+            </li>
           ))}
-        </select>
-        <button className={btn.dark}>
-          <Search aria-hidden className="size-4" /> بحث
-        </button>
-      </form>
-
-      <div className="mt-6">
-        <RequestsTable rows={rows} viewer="admin" empty="لا توجد طلبات مطابقة." />
-      </div>
+        </ul>
+      </section>
+      <section aria-labelledby="tools-h" className="grid gap-4 md:grid-cols-2">
+        <h2 id="tools-h" className="sr-only">
+          الأدوات والمسار السابق
+        </h2>
+        <Link href="/admin/takeoff-rates" className="border border-charcoal/10 bg-white p-5 hover:border-gold">
+          <span className="font-semibold text-charcoal">مكتبة حصر الكميات والبيانات الهندسية</span>
+          <span className="mt-1 block text-xs leading-6 text-muted">معدلات أداة الحصر الآلي (أداة مستقلة تعمل كما هي).</span>
+        </Link>
+        <Link href="/admin/legacy-requests" className="border border-charcoal/10 bg-white p-5 hover:border-gold" data-testid="admin-legacy-link">
+          <span className="font-semibold text-charcoal">طلبات المسار السابق (فريق المنصة)</span>
+          <span className="mt-1 block text-xs leading-6 text-muted">
+            {legacyAction > 0 ? `${legacyAction} طلب بانتظار إجراء الإدارة. ` : ""}الطلبات القائمة قبل السوق: الفرز والتسعير والتعيين والتسليم. لا تُنشأ فيه طلبات جديدة.
+          </span>
+        </Link>
+      </section>
     </div>
   );
 }

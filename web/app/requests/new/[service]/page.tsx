@@ -14,6 +14,9 @@ import { ActionError, loadRequest } from "@/lib/requests/core";
 import { requestFiles } from "@/lib/requests/queries";
 import { clientEditable } from "@/lib/requests/status";
 import type { UploadedFile } from "@/components/wizard/AttachmentControl";
+import Link from "next/link";
+import { btn } from "@/components/ui/controls";
+import { legacyAcceptsNew, legacyReplacement } from "@/lib/legacy/sections";
 
 export function generateStaticParams() {
   return services.map((s) => ({ service: s.slug }));
@@ -70,6 +73,24 @@ async function NewRequest({ params, searchParams }: PageProps<"/requests/new/[se
 async function WizardLoader({ service, searchParams }: { service: string; searchParams: PageProps<"/requests/new/[service]">["searchParams"] }) {
   const sp = await searchParams;
   const id = typeof sp.id === "string" ? sp.id : undefined;
+  // المسار السابق مغلق أمام الطلبات الجديدة؛ متابعة مسودة قائمة (?id=) تبقى متاحة لصاحبها
+  if (!id && !legacyAcceptsNew(service)) {
+    const alt = legacyReplacement(service);
+    return (
+      <div className="border border-charcoal/10 bg-white p-8" data-testid="legacy-closed">
+        <h2 className="text-lg font-bold text-charcoal">انتقل طلب هذه الخدمة إلى سوق الخدمات الهندسية</h2>
+        <p className="mt-2 text-sm leading-7 text-muted">لم يعد المسار السابق عبر فريق المنصة يستقبل طلبات جديدة. قدّم طلبك في السوق فتصلك عروض المهندسين والشركات، وتقارن بينها، وتُتم الاتفاق والتنفيذ داخل المنصة. طلباتك السابقة تبقى متاحة كما هي.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href={alt.href} className={btn.dark}>
+            {alt.label}
+          </Link>
+          <Link href="/services" className={btn.outline}>
+            جميع الخدمات
+          </Link>
+        </div>
+      </div>
+    );
+  }
   const self = `/requests/new/${service}${id ? `?id=${id}` : ""}`;
   // بدء طلب جديد لا يتطلب الدخول؛ الاسم والرقم يُطلبان في آخر خطوة.
   // متابعة مسودة محفوظة أو تفعيل رمز التحقق يتطلبان الدخول.

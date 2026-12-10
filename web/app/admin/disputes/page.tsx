@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import { EmptyState } from "@/components/market/bits";
 import { RequestStatusPill } from "@/components/market/requests/RequestViews";
@@ -22,6 +23,7 @@ export default function AdminDisputes({ searchParams }: PageProps<"/admin/disput
         crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "النزاعات والشكاوى" }]}
         description="بيانات وصفية فقط. محتوى مساحة العمل والأدلة لا يُعرض إلا بعد تسجيل سبب الاطلاع داخل النزاع."
       />
+      <AdminNav current="/admin/disputes" />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <Content searchParams={searchParams} />

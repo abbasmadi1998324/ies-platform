@@ -3,7 +3,8 @@
  * لا يُحذف أي قسم: الكود والجداول والبيانات باقية. الحالة تحدد ظهوره فقط:
  *  - tool:     يبقى فعالاً ويظهر في «الأدوات المساعدة».
  *  - archived: يختفي من التنقل والصفحة الرئيسية؛ مساراته تعمل لأصحاب الطلبات القائمة وللإدارة.
- *              acceptsNew = true يسمح بإنشاء طلبات جديدة مؤقتاً (حتى يحل محله مسار السوق في المرحلة 3).
+ *              acceptsNew = true يسمح بإنشاء طلبات جديدة مؤقتاً. أُغلقت أقسام فريق المنصة الأربعة بعد اكتمال مسار السوق
+ *              (المرحلة التنظيمية الأولى): الطلبات القائمة ومسوداتها تبقى تعمل لأصحابها وللإدارة، ولا تُنشأ طلبات جديدة.
  * إعادة التفعيل: غيّر الحالة هنا فقط.
  */
 
@@ -46,7 +47,7 @@ export const legacySections: LegacySection[] = [
     title: "طلب حصر كميات بمخططات كاملة (عبر فريق المنصة)",
     description: "النموذج السابق: طلب يستلمه فريق المنصة ويُعدّ جدول الكميات.",
     state: "archived",
-    acceptsNew: true,
+    acceptsNew: false,
     href: "/legacy/services/quantities",
     replacement: { label: "حصر الكميات والتكاليف", href: "/services/quantity-surveying" },
     tables: ["service_requests", "quantity_items"],
@@ -56,7 +57,7 @@ export const legacySections: LegacySection[] = [
     title: "مراجعة التصاميم (عبر فريق المنصة)",
     description: "النموذج السابق لمراجعة المخططات بملاحظات منظمة.",
     state: "archived",
-    acceptsNew: true,
+    acceptsNew: false,
     href: "/legacy/services/design-review",
     replacement: { label: "مراجعة وتدقيق المخططات", href: "/services/plan-review" },
     tables: ["service_requests", "review_comments"],
@@ -66,7 +67,7 @@ export const legacySections: LegacySection[] = [
     title: "طلب التصميم الهندسي (عبر فريق المنصة)",
     description: "النموذج السابق لطلب التصميم بمراحل التصميم.",
     state: "archived",
-    acceptsNew: true,
+    acceptsNew: false,
     href: "/legacy/services/design-request",
     replacement: { label: "التصميم المعماري", href: "/services/architectural-design" },
     tables: ["service_requests"],
@@ -76,7 +77,7 @@ export const legacySections: LegacySection[] = [
     title: "التندرات والعقود (عبر فريق المنصة)",
     description: "النموذج السابق لإعداد وثائق التندر.",
     state: "archived",
-    acceptsNew: true,
+    acceptsNew: false,
     href: "/legacy/services/tenders",
     replacement: { label: "المقاولات والتنفيذ", href: "/services/contracting" },
     tables: ["service_requests", "contracts"],
@@ -104,6 +105,12 @@ export function legacyAcceptsNew(serviceSlug: string) {
   const key = LEGACY_SERVICE_KEYS[serviceSlug];
   const s = legacySections.find((x) => x.key === key);
   return !s || s.acceptsNew;
+}
+
+/** القسم البديل في السوق لخدمة من النموذج السابق */
+export function legacyReplacement(serviceSlug: string) {
+  const s = legacySections.find((x) => x.key === LEGACY_SERVICE_KEYS[serviceSlug]);
+  return s?.replacement ?? { label: "جميع الخدمات الهندسية", href: "/services" };
 }
 
 export const toolSections = () => legacySections.filter((s) => s.state === "tool");

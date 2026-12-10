@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { desc, eq, sql } from "drizzle-orm";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import { requireUser } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
@@ -18,6 +19,7 @@ export default function ProvidersAdmin({ searchParams }: PageProps<"/admin/provi
   return (
     <>
       <PageHeader title="مقدمو الخدمة" description="مراجعة ملفات المهندسين والشركات ووثائق التحقق وتغيير حالتها. كل قرار يُسجَّل." crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "مقدمو الخدمة" }]} />
+      <AdminNav current="/admin/providers" />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <List searchParams={searchParams} />

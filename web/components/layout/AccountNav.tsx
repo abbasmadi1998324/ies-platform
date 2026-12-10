@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { and, count, eq, isNull } from "drizzle-orm";
-import { Bell, LayoutDashboard, LogIn, UserRound } from "lucide-react";
+import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
+import { Bell, LayoutDashboard, LogIn, MailPlus, UserRound } from "lucide-react";
 import { getCurrentUser, homeFor } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
 
@@ -21,10 +21,25 @@ export default async function AccountNav() {
   }
 
   const db = await getDb();
-  const [{ n }] = await db
-    .select({ n: count() })
-    .from(schema.notifications)
-    .where(and(eq(schema.notifications.userId, user.id), isNull(schema.notifications.readAt)));
+  const [[{ n }], [{ inv }], [member]] = await Promise.all([
+    db
+      .select({ n: count() })
+      .from(schema.notifications)
+      .where(and(eq(schema.notifications.userId, user.id), isNull(schema.notifications.readAt))),
+    // دعوات الانضمام إلى فرق الشركات بانتظار رد المستخدم
+    db
+      .select({ inv: count() })
+      .from(schema.companyInvitations)
+      .where(and(eq(schema.companyInvitations.inviteeId, user.id), eq(schema.companyInvitations.status, "pending"), gt(schema.companyInvitations.expiresAt, sql`now()`))),
+    // عضو في فريق شركة (حسابه «عميل» لكنه يعمل ضمن شركة) — رابط لوحة الشركة بدل طلباته
+    db
+      .select({ c: schema.companyMembers.companyId })
+      .from(schema.companyMembers)
+      .where(and(eq(schema.companyMembers.userId, user.id), eq(schema.companyMembers.active, true)))
+      .limit(1),
+  ]);
+  const isProvider = user.accountType === "engineer" || user.accountType === "company" || (user.role === "client" && !!member);
+  const home = user.role === "client" ? (isProvider ? "/provider" : "/my-requests") : homeFor(user.role, user.accountType);
 
   return (
     <div className="flex items-center gap-2">
@@ -40,6 +55,18 @@ export default async function AccountNav() {
           </span>
         )}
       </Link>
+      {inv > 0 && (
+        <Link
+          href="/invitations"
+          className="relative flex size-10 items-center justify-center rounded-sm border border-gold/60 text-charcoal transition-colors hover:border-charcoal"
+          aria-label={`دعوات الانضمام (${inv})`}
+          title="دعوات الانضمام إلى فريق شركة"
+          data-testid="nav-invitations"
+        >
+          <MailPlus aria-hidden className="size-4" />
+          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-charcoal">{inv > 99 ? "99+" : inv}</span>
+        </Link>
+      )}
       <Link
         href="/account"
         className="flex size-10 items-center justify-center rounded-sm border border-charcoal/15 text-charcoal transition-colors hover:border-charcoal"
@@ -49,12 +76,12 @@ export default async function AccountNav() {
         <UserRound aria-hidden className="size-4" />
       </Link>
       <Link
-        href={user.role === "client" && (!user.accountType || user.accountType === "customer") ? "/my-requests" : homeFor(user.role, user.accountType)}
+        href={home}
         className="inline-flex items-center gap-2 rounded-sm bg-charcoal px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gold hover:text-charcoal"
       >
         <LayoutDashboard aria-hidden className="size-4" />
         <span className="max-w-32 truncate">
-          {user.role === "admin" ? "لوحة الإدارة" : user.role === "engineer" ? "مهامي" : user.accountType === "engineer" || user.accountType === "company" ? "لوحتي" : "طلباتي"}
+          {user.role === "admin" ? "لوحة الإدارة" : user.role === "engineer" ? "مهامي" : isProvider ? "لوحتي" : "طلباتي"}
         </span>
       </Link>
     </div>

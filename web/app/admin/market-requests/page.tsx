@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { count, desc, eq } from "drizzle-orm";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import { EmptyState } from "@/components/market/bits";
 import { AdminRequestReview } from "@/components/market/requests/RequestControls";
@@ -19,6 +20,7 @@ export default function AdminMarketRequests({ searchParams }: PageProps<"/admin/
   return (
     <>
       <PageHeader title="طلبات السوق" crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "طلبات السوق" }]} description="كل الطلبات المنشورة عبر السوق وحالاتها. المراجعة الأولية تُفعَّل من الإعدادات." />
+      <AdminNav current="/admin/market-requests" />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <Content searchParams={searchParams} />

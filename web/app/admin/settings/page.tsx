@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import { CommissionForm } from "@/components/admin/ProviderReview";
 import { requireUser } from "@/lib/auth/session";
@@ -13,6 +14,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="إعدادات السوق" crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "الإعدادات" }]} />
+      <AdminNav current="/admin/settings" />
       <div className="mx-auto max-w-3xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <Content />

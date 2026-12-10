@@ -15,6 +15,7 @@ import type { FormData as WizardData, FormErrors } from "@/lib/services/form-typ
 import { audit } from "@/lib/audit";
 import { run } from "./result";
 import { assertDraftQuota } from "@/lib/market/limits";
+import { legacyAcceptsNew } from "@/lib/legacy/sections";
 
 async function requireClient() {
   const user = await getCurrentUser();
@@ -25,6 +26,8 @@ async function requireClient() {
 /** حفظ المسودة (ينشئ الطلب عند أول حفظ) */
 export async function saveDraft(input: { requestId?: string; service: string; data: WizardData; step: number }) {
   return run(async () => {
+    // المسار السابق (فريق المنصة) لا يقبل طلبات جديدة؛ المسودات القائمة تبقى قابلة للإكمال
+    if (!input.requestId && !legacyAcceptsNew(input.service)) throw new ActionError("لم يعد هذا المسار يستقبل طلبات جديدة. اطلب الخدمة من سوق الخدمات الهندسية لتصلك عروض المهندسين والشركات.");
     // بدء طلب جديد لا يتطلب الدخول: يُنشأ حساب ضيف ويُطلب الرقم عند الإرسال
     const user = !input.requestId && !otpRequired() ? await getOrCreateGuest() : await requireClient();
     if (user.role !== "client") throw new ActionError("إنشاء الطلبات متاح لحسابات العملاء فقط.");

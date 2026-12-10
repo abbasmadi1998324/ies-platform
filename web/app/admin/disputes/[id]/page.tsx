@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Download } from "lucide-react";
 import { desc, eq } from "drizzle-orm";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import { RequestStatusPill, Section } from "@/components/market/requests/RequestViews";
 import { AdminStatement, GrantAccess, ResolveDispute } from "@/components/market/disputes/AdminDisputeControls";
@@ -60,6 +61,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const grant = await activeGrant(d.id, user.id);
 
   const header = (
+    <>
     <PageHeader
       crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "النزاعات والشكاوى", href: "/admin/disputes" }, { label: disputeNumber(d.number) }]}
       title={label}
@@ -77,6 +79,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </span>
       }
     />
+    <AdminNav current="/admin/disputes" />
+    </>
   );
 
   // بيانات وصفية فقط قبل تسجيل سبب الاطلاع

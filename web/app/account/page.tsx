@@ -5,7 +5,10 @@ import { Building2, HardHat, KeyRound, LogOut } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
 import ProfileForm from "@/components/auth/ProfileForm";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/session";
+import { getDb, schema } from "@/lib/db";
+import { legacyRequestCount } from "@/lib/requests/queries";
 import { logout } from "@/lib/actions/auth";
 import { becomeProvider } from "@/lib/actions/account";
 import { formatLocal } from "@/lib/auth/phone";
@@ -31,8 +34,47 @@ export default function AccountPage() {
 async function Account() {
   const user = await requireUser(undefined, "/account");
   const isProvider = user.accountType === "engineer" || user.accountType === "company";
+  const db = await getDb();
+  const [[member], [{ inv }], legacyCount] = await Promise.all([
+    db
+      .select({ c: schema.companyMembers.companyId })
+      .from(schema.companyMembers)
+      .where(and(eq(schema.companyMembers.userId, user.id), eq(schema.companyMembers.active, true)))
+      .limit(1),
+    db
+      .select({ inv: count() })
+      .from(schema.companyInvitations)
+      .where(and(eq(schema.companyInvitations.inviteeId, user.id), eq(schema.companyInvitations.status, "pending"), gt(schema.companyInvitations.expiresAt, sql`now()`))),
+    user.role === "client" ? legacyRequestCount(user.id) : Promise.resolve(0),
+  ]);
+  // روابط الحساب بحسب الدور — الصلاحيات نفسها تُفحص في كل صفحة
+  const links: { href: string; label: string; note?: string }[] =
+    user.role === "admin"
+      ? [{ href: "/admin", label: "لوحة الإدارة" }]
+      : user.role === "engineer"
+        ? [{ href: "/engineer", label: "مهامي (طلبات فريق المنصة)" }]
+        : [
+            { href: "/my-requests", label: "طلباتي", note: "طلباتك في سوق الخدمات والعروض عليها" },
+            ...(isProvider || member ? [{ href: "/provider", label: member && !isProvider ? "لوحة الشركة" : "لوحة مقدم الخدمة" }] : []),
+            { href: "/invitations", label: "دعوات الانضمام إلى فرق الشركات", note: inv ? `${inv} بانتظار ردك` : undefined },
+            ...(legacyCount > 0 ? [{ href: "/dashboard", label: "طلباتي السابقة (عبر فريق المنصة)" }] : []),
+          ];
+  links.push({ href: "/notifications", label: "الإشعارات" });
   return (
     <div className="space-y-6">
+      <nav aria-label="روابط حسابي" className={`${card} p-6`} data-testid="account-links">
+        <p className="font-semibold text-charcoal">روابط حسابي</p>
+        <ul className="mt-3 divide-y divide-charcoal/10">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="flex items-center justify-between gap-3 py-3 text-sm text-charcoal hover:text-gold">
+                {l.label}
+                {l.note && <span className="text-xs text-muted">{l.note}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <section className={`${card} p-6`}>
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>

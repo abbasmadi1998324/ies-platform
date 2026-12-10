@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { desc } from "drizzle-orm";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import RateEditor from "@/components/takeoff/RateEditor";
 import { requireUser } from "@/lib/auth/session";
@@ -21,6 +22,7 @@ export default function TakeoffRatesPage() {
         description="كل رقم هندسي يستخدمه حصر الكميات موجود هنا فقط، ومنها مكتبة البيانات الهندسية (أنواع الفضاءات ومتطلباتها، الأجهزة وأحمالها، الإنارة، الأسلاك والقواطع، التجهيزات الصحية والأنابيب) التي تُستنتج منها الكهرباء والصحيات في مسار «بمخططات محدودة». القيم الابتدائية تحتاج مراجعة واعتماد هندسي. كل حفظ يُنشئ إصداراً جديداً ويُسجَّل، والتقارير الصادرة سابقاً تحتفظ بالمعدلات التي حُسبت بها."
         crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "معدلات حصر الكميات" }]}
       />
+      <AdminNav current="/admin/takeoff-rates" />
       <div className="mx-auto max-w-5xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <Rates />

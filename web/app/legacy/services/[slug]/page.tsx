@@ -8,6 +8,7 @@ import { getService, serviceHref, services } from "@/lib/data/services";
 import { reviewTypes } from "@/lib/services/review-types";
 import { designTypes } from "@/lib/services/design-types";
 import PathCards from "@/components/takeoff/PathCards";
+import { legacyAcceptsNew, legacyReplacement } from "@/lib/legacy/sections";
 import { reviewIcons } from "@/components/services/review-icons";
 
 export function generateStaticParams() {
@@ -58,6 +59,14 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
               {service.title}
             </span>
           </nav>
+          {!legacyAcceptsNew(service.slug) && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info" data-testid="legacy-closed-banner">
+              <p>هذه صفحة المسار السابق عبر فريق المنصة، ولم يعد يستقبل طلبات جديدة. الطلبات القائمة تبقى متاحة لأصحابها.</p>
+              <Link href={legacyReplacement(service.slug).href} className="font-semibold underline">
+                اطلب الخدمة من السوق: {legacyReplacement(service.slug).label}
+              </Link>
+            </div>
+          )}
 
           <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-start">
             <div className="flex size-20 shrink-0 items-center justify-center bg-charcoal text-gold">

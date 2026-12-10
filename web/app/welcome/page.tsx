@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ProfileForm from "@/components/auth/ProfileForm";
 import Loading from "@/components/ui/Loading";
-import { requireUser } from "@/lib/auth/session";
+import { homeFor, requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "أكمل بياناتك" };
 
@@ -25,7 +25,7 @@ export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
 
 async function Content({ searchParams }: { searchParams: PageProps<"/welcome">["searchParams"] }) {
   const sp = await searchParams;
-  const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/dashboard";
   const user = await requireUser(undefined, "/welcome");
+  const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : homeFor(user.role, user.accountType);
   return <ProfileForm next={next} initial={user} submitLabel="متابعة" />;
 }

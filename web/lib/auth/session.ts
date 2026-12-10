@@ -130,14 +130,15 @@ export async function requireUser(roles?: UserRole[], next?: string): Promise<Cu
   const user = await getCurrentUser();
   // حساب الضيف (بلا رقم) يُعامل كغير مسجّل في الصفحات التي تتطلب حساباً؛ مسوداته تنتقل عند الدخول
   if (!user || !user.phone) redirect(`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-  if (roles && !roles.includes(user.role)) redirect("/dashboard");
+  if (roles && !roles.includes(user.role)) redirect(homeFor(user.role, user.accountType));
   return user as CurrentUser & { phone: string };
 }
 
-/** الصفحة الرئيسية للمستخدم بعد الدخول. مقدمو الخدمة في السوق (مهندس/شركة) إلى لوحة مقدم الخدمة */
+/** الصفحة الرئيسية للمستخدم بعد الدخول. مقدمو الخدمة في السوق (مهندس/شركة) إلى لوحة مقدم الخدمة، والعميل إلى طلباته في السوق.
+ *  طلبات المسار السابق (فريق المنصة) تبقى في /dashboard لأصحابها. */
 export function homeFor(role: UserRole, accountType?: User["accountType"] | null) {
   if (role === "admin") return "/admin";
   if (role === "engineer") return "/engineer";
   if (accountType === "engineer" || accountType === "company") return "/provider";
-  return "/dashboard";
+  return "/my-requests";
 }

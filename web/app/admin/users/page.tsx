@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { desc, ilike, or } from "drizzle-orm";
 import { Search } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
+import AdminNav from "@/components/admin/AdminNav";
 import Loading from "@/components/ui/Loading";
 import UserRow from "@/components/admin/UserRow";
 import { requireUser } from "@/lib/auth/session";
@@ -21,6 +22,7 @@ export default function UsersPage({ searchParams }: PageProps<"/admin/users">) {
         description="الأدوار هنا لفريق المنصة (مهندس الفريق، مدير). مقدمو الخدمة في السوق يُراجَعون من «مقدمو الخدمة». كلمة المرور المؤقتة تُسلَّم للمستخدم بعد التحقق من هويته. لا يمكنك تعديل حسابك بنفسك."
         crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "المستخدمون" }]}
       />
+      <AdminNav current="/admin/users" />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <UsersList searchParams={searchParams} />

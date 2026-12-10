@@ -184,8 +184,8 @@ async function finishLogin(phone: string, next: string | null): Promise<LoginSta
   await createSession(user.id);
   await audit(user.id, "user.login", "user", user.id);
 
-  if (!user.fullName) redirect(`/welcome?next=${encodeURIComponent(next ?? homeFor(user.role))}`);
-  redirect(next ?? homeFor(user.role));
+  if (!user.fullName) redirect(`/welcome?next=${encodeURIComponent(next ?? homeFor(user.role, user.accountType))}`);
+  redirect(next ?? homeFor(user.role, user.accountType));
 }
 
 /** إجراء واحد للمرحلتين — يحدد المرحلة من الحقل intent */
