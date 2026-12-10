@@ -18,7 +18,7 @@ export const isServiceGroup = (g: GroupKey) => g === "electrical" || g === "plum
 
 export function BasisBadge({ basis, long = false }: { basis: Basis; long?: boolean }) {
   return (
-    <span title={basisLabels[basis]} className={`inline-flex items-center whitespace-nowrap border px-2 py-0.5 text-[11px] font-medium ${tones[basis]}`}>
+    <span title={basisLabels[basis]} className={`inline-flex items-center whitespace-nowrap border px-2 py-0.5 text-xs font-medium ${tones[basis]}`}>
       {long ? basisLabels[basis] : basisShort[basis]}
     </span>
   );
@@ -98,7 +98,7 @@ export function GroupsView({ groups, rateNames, open = false }: { groups: GroupR
           <h3 id={`grp-${g.key}`} className="mb-2 flex items-center gap-2 text-sm font-bold text-charcoal">
             <span aria-hidden className={`h-4 w-1 ${isServiceGroup(g.key) ? "bg-svc" : "bg-gold"}`} />
             {g.title}
-            {isServiceGroup(g.key) && <span className="border border-svc/30 bg-svc-soft px-2 py-0.5 text-[11px] font-medium text-svc">مستنتجة من الفضاءات — ليست تفاصيل تنفيذية</span>}
+            {isServiceGroup(g.key) && <span className="border border-svc/30 bg-svc-soft px-2 py-0.5 text-xs font-medium text-svc">مستنتجة من الفضاءات — ليست تفاصيل تنفيذية</span>}
           </h3>
           <ul className={`divide-y divide-charcoal/10 border bg-white ${isServiceGroup(g.key) ? "border-svc/25" : "border-charcoal/10"}`}>
             {g.items.map((it) => (
@@ -248,11 +248,11 @@ export function SpacesBreakdown({ rows }: { rows: SpaceBreakdown[] }) {
                   {r.name}
                   {r.count > 1 && <span className="text-muted"> ×{r.count}</span>}
                 </span>
-                <span className="block text-[11px] text-muted">
+                <span className="block text-xs text-muted">
                   {r.type} · {r.floor}
                   {r.fixture && ` · ${r.fixture}`}
                 </span>
-                {r.appliances.length > 0 && <span className="block text-[11px] text-svc">أجهزة مفترضة: {r.appliances.join("، ")}</span>}
+                {r.appliances.length > 0 && <span className="block text-xs text-svc">أجهزة مفترضة: {r.appliances.join("، ")}</span>}
               </td>
               <td className="px-2 py-2 tabular-nums" dir="ltr">
                 {fmtQ(r.area)}
@@ -266,7 +266,7 @@ export function SpacesBreakdown({ rows }: { rows: SpaceBreakdown[] }) {
           ))}
         </tbody>
       </table>
-      <p className="border-t border-svc/15 bg-svc-soft/60 px-3 py-2 text-[11px] leading-5 text-svc">
+      <p className="border-t border-svc/15 bg-svc-soft/60 px-3 py-2 text-xs leading-5 text-svc">
         الأعداد لفضاء واحد (تُضرب بعدد الفضاءات المتطابقة). مستنتجة من وظيفة الفضاء وأبعاده ومكتبة البيانات الهندسية، ولا تغني عن مخطط كهربائي وصحي معتمد.
       </p>
     </div>

@@ -7,6 +7,7 @@ import {
   FileSearch,
   Hammer,
   HardHat,
+  Inbox,
   Layers,
   MapPin,
   MessagesSquare,
@@ -25,10 +26,13 @@ export function CategoryIcon({ name, className = "size-6" }: { name: string; cla
   return <I aria-hidden className={className} />;
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({ title, children, action, icon: Icon = Inbox }: { title: string; children?: ReactNode; action?: ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="border border-dashed border-charcoal/20 bg-sand/40 px-6 py-12 text-center">
-      <p className="text-base font-semibold text-charcoal">{title}</p>
+    <div className="border border-dashed border-charcoal/20 bg-surface-2 px-6 py-12 text-center">
+      <span aria-hidden className="mx-auto flex size-12 items-center justify-center rounded-sm border border-line bg-white text-muted">
+        <Icon className="size-5" strokeWidth={1.75} />
+      </span>
+      <p className="mt-4 text-base font-semibold text-charcoal">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-xl text-sm leading-7 text-muted">{children}</div>}
       {action && <div className="mt-5 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>
@@ -38,7 +42,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 export function VerifiedBadge({ verified }: { verified: boolean }) {
   if (!verified) return null;
   return (
-    <span className="inline-flex items-center gap-1 border border-ok/30 bg-ok-soft px-2 py-0.5 text-[11px] font-semibold text-ok" title="تحققت إدارة المنصة من الهوية والمؤهلات">
+    <span className="inline-flex items-center gap-1 border border-ok/30 bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok" title="تحققت إدارة المنصة من الهوية والمؤهلات">
       <BadgeCheck aria-hidden className="size-3.5" /> موثّق
     </span>
   );
@@ -49,7 +53,7 @@ export const PROVIDER_LABELS: Record<string, string> = { engineer: "مهندس �
 
 export function Chip({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "gold" | "info" }) {
   const t = tone === "gold" ? "border-gold/40 bg-gold/10 text-charcoal" : tone === "info" ? "border-info/30 bg-info-soft text-info" : "border-charcoal/15 bg-white text-muted";
-  return <span className={`inline-flex items-center border px-2 py-0.5 text-[11px] ${t}`}>{children}</span>;
+  return <span className={`inline-flex items-center border px-2 py-0.5 text-xs ${t}`}>{children}</span>;
 }
 
 export type ProviderCardData = {

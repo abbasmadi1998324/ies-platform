@@ -93,7 +93,7 @@ async function Content({ params }: { params: Promise<{ id: string; pid: string }
             <p className="text-muted">{p.provider.subtitle}{p.provider.place ? ` · ${p.provider.place}` : ""}</p>
             <p className="text-muted">أنجز {p.provider.completed} طلباً عبر المنصة</p>
             {p.provider.href && (
-              <Link href={p.provider.href} className="mt-3 inline-block font-semibold text-charcoal underline hover:text-gold">
+              <Link href={p.provider.href} className="mt-3 inline-block font-semibold text-charcoal underline hover:text-gold-ink">
                 الملف المهني وأعماله
               </Link>
             )}

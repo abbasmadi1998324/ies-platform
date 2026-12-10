@@ -35,7 +35,7 @@ export function VersionDecision({ agreementId, version, termsHash, approvedByMe 
   if (approvedByMe)
     return (
       <p role="status" className="flex items-center gap-2 text-sm text-charcoal">
-        <CheckCircle2 aria-hidden className="size-4 text-gold" /> سجّلت موافقتك على هذه النسخة. بانتظار موافقة الطرف الآخر.
+        <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> سجّلت موافقتك على هذه النسخة. بانتظار موافقة الطرف الآخر.
       </p>
     );
 
@@ -179,7 +179,7 @@ export function AgreementForm({ agreementId, baseVersion, initial, maxMilestones
         {Object.keys(e).length > 0 && !e.form && <ErrorText>راجع الحقول المظللة.</ErrorText>}
         {state.saved && (
           <p role="status" className="flex items-center gap-2 text-sm text-charcoal">
-            <CheckCircle2 aria-hidden className="size-4 text-gold" /> أُرسلت النسخة {state.saved} إلى الطرف الآخر. تحتاج موافقة الطرفين لتصبح سارية.
+            <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> أُرسلت النسخة {state.saved} إلى الطرف الآخر. تحتاج موافقة الطرفين لتصبح سارية.
           </p>
         )}
         <button type="submit" disabled={pending} className={`${btn.dark} px-8 py-3`}>

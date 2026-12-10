@@ -27,7 +27,7 @@ export function ChangePasswordForm({ askCurrent, currentLabel, next }: { askCurr
       {e.form && <ErrorText>{e.form}</ErrorText>}
       {state.saved && (
         <p role="status" className="flex items-center gap-2 text-sm text-charcoal">
-          <CheckCircle2 aria-hidden className="size-4 text-gold" /> تم تغيير كلمة المرور، وأُنهيت جلساتك على الأجهزة الأخرى.
+          <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> تم تغيير كلمة المرور، وأُنهيت جلساتك على الأجهزة الأخرى.
         </p>
       )}
       <button type="submit" disabled={pending} className={`${btn.dark} w-full py-3`}>

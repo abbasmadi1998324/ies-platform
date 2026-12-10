@@ -72,8 +72,8 @@ export function FileList({ files, actions }: { files: { id: string; fileName: st
     <ul className="divide-y divide-charcoal/10 border border-charcoal/10">
       {files.map((f) => (
         <li key={f.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-          <FileText aria-hidden className="size-4 text-gold" />
-          <a href={`/api/market/files/${f.id}`} className="min-w-0 flex-1 truncate font-medium text-charcoal hover:text-gold" dir="auto">
+          <FileText aria-hidden className="size-4 text-gold-ink" />
+          <a href={`/api/market/files/${f.id}`} className="min-w-0 flex-1 truncate font-medium text-charcoal hover:text-gold-ink" dir="auto">
             {f.fileName}
           </a>
           <span className="text-xs text-muted" dir="ltr">{f.size < 1048576 ? `${Math.max(1, Math.round(f.size / 1024))} KB` : `${(f.size / 1048576).toFixed(1)} MB`}</span>

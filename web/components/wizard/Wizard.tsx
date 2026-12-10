@@ -428,7 +428,7 @@ export default function Wizard(props: Props) {
                 disabled={i > stepIndex}
                 onClick={() => i < stepIndex && setStepKey(s.key)}
                 className={`w-full border-t-2 pt-3 text-start text-xs transition-colors ${
-                  current ? "border-gold font-semibold text-charcoal" : done ? "border-charcoal text-charcoal hover:text-gold" : "border-charcoal/10 text-muted"
+                  current ? "border-gold font-semibold text-charcoal" : done ? "border-charcoal text-charcoal hover:text-gold-ink" : "border-charcoal/10 text-muted"
                 }`}
                 aria-current={current ? "step" : undefined}
               >
@@ -477,7 +477,7 @@ export default function Wizard(props: Props) {
             )}
             {saveState.status === "saved" && (
               <>
-                <CheckCircle2 aria-hidden className="size-3.5 text-gold" /> حُفظت المسودة {saveState.at?.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" })}
+                <CheckCircle2 aria-hidden className="size-3.5 text-gold-ink" /> حُفظت المسودة {saveState.at?.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" })}
               </>
             )}
             {saveState.status === "error" && <span className="text-danger">{saveState.error}</span>}

@@ -71,7 +71,7 @@ export default function ProfileForm({ next, initial, submitLabel }: Props) {
       </div>
       {state.saved && (
         <p role="status" className="flex items-center gap-2 text-sm text-charcoal">
-          <CheckCircle2 aria-hidden className="size-4 text-gold" /> تم الحفظ
+          <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> تم الحفظ
         </p>
       )}
       <button type="submit" disabled={pending} className={`${btn.dark} w-full py-3`}>

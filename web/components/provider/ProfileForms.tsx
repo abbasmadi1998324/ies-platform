@@ -54,7 +54,7 @@ function Footer({ state, pending, label }: { state: FormState; pending: boolean;
       {state.errors && !state.errors.form && <ErrorText>راجع الحقول المظللة.</ErrorText>}
       {state.saved && (
         <p role="status" className="flex items-center gap-2 text-sm text-charcoal">
-          <CheckCircle2 aria-hidden className="size-4 text-gold" /> تم الحفظ
+          <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> تم الحفظ
         </p>
       )}
       <button type="submit" disabled={pending} className={`${btn.dark} px-8 py-3`}>

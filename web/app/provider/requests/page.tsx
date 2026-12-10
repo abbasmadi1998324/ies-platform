@@ -67,7 +67,7 @@ async function Matching({ identity, userId }: { identity: NonNullable<Awaited<Re
         <li key={r.id} className="border border-charcoal/10 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <Link href={`/provider/requests/${r.id}`} className="text-base font-semibold text-charcoal hover:text-gold">
+              <Link href={`/provider/requests/${r.id}`} className="text-base font-semibold text-charcoal hover:text-gold-ink">
                 {r.title}
               </Link>
               <p className="mt-1 text-xs text-muted">
@@ -103,7 +103,7 @@ async function Mine({ identity }: { identity: NonNullable<Awaited<ReturnType<typ
           {rows.map(({ proposal: p, request: r, serviceName }) => (
             <tr key={p.id}>
               <td className="px-4 py-3">
-                <Link href={`/provider/requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold">
+                <Link href={`/provider/requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold-ink">
                   {r.title}
                 </Link>
                 <p className="text-xs text-muted">{serviceName}</p>

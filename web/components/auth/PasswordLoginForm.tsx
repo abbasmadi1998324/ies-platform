@@ -88,7 +88,7 @@ export default function PasswordLoginForm({ next }: { next?: string }) {
         <Link href="/forgot-password" className="text-muted hover:text-charcoal">
           نسيت كلمة المرور؟
         </Link>
-        <Link href={`/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-charcoal hover:text-gold">
+        <Link href={`/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-charcoal hover:text-gold-ink">
           إنشاء حساب جديد
         </Link>
       </div>

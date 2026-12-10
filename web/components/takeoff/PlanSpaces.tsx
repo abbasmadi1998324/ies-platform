@@ -125,9 +125,9 @@ export default function PlanSpaces({
           <h3 id="plan-h" className="flex items-center gap-2 text-sm font-bold text-info">
             <span aria-hidden className="h-4 w-1 bg-info" />
             المخطط المعماري
-            <span className="border border-info/30 bg-white px-1.5 py-0.5 text-[11px] font-medium">مطلوب</span>
+            <span className="border border-info/30 bg-white px-1.5 py-0.5 text-xs font-medium">مطلوب</span>
           </h3>
-          <p className="text-[11px] text-info">لا يُصدر أي حصر بدون المخطط المعماري</p>
+          <p className="text-xs text-info">لا يُصدر أي حصر بدون المخطط المعماري</p>
         </header>
         <div className="space-y-4 p-5">
           <p className="text-xs leading-6 text-muted">
@@ -197,7 +197,7 @@ export default function PlanSpaces({
             <span aria-hidden className="h-4 w-1 bg-info" />
             فضاءات المخطط
           </h3>
-          <p className="text-[11px] text-info">
+          <p className="text-xs text-info">
             {d.spaces.length} فضاء · {fmtQ(Math.round(d.spaces.reduce((s, x) => s + spaceArea(x), 0) * 100) / 100)} م²
           </p>
         </header>
@@ -309,7 +309,7 @@ export default function PlanSpaces({
                               <td className="px-2 py-1.5">
                                 <div className="flex items-center gap-1.5">
                                   <span
-                                    className={`whitespace-nowrap border px-1.5 py-0.5 text-[10px] ${x.source === "ai" ? "border-warn/40 bg-warn-soft text-warn" : "border-info/30 bg-info-soft text-info"}`}
+                                    className={`whitespace-nowrap border px-1.5 py-0.5 text-xs ${x.source === "ai" ? "border-warn/40 bg-warn-soft text-warn" : "border-info/30 bg-info-soft text-info"}`}
                                     title={x.source === "ai" ? "اقترحه الاستخراج الآلي ولم يُعدَّل" : "أدخله أو عدّله المستخدم"}
                                   >
                                     {x.source === "ai" ? "آلي" : "مراجَع"}

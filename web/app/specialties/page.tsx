@@ -27,8 +27,8 @@ async function List() {
         <li key={s.id} className="flex items-center justify-between gap-3 bg-white p-5">
           <span className="font-semibold text-charcoal">{s.name}</span>
           <span className="flex gap-3 text-sm">
-            <Link href={`/engineers?specialty=${s.slug}`} className="text-muted hover:text-gold">المهندسون</Link>
-            <Link href={`/companies?specialty=${s.slug}`} className="text-muted hover:text-gold">الشركات</Link>
+            <Link href={`/engineers?specialty=${s.slug}`} className="text-muted hover:text-gold-ink">المهندسون</Link>
+            <Link href={`/companies?specialty=${s.slug}`} className="text-muted hover:text-gold-ink">الشركات</Link>
           </span>
         </li>
       ))}

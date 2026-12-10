@@ -69,7 +69,9 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
       <article className="bg-white text-charcoal">
         <header className="flex items-start justify-between gap-6 border-b-2 border-gold pb-6">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-gold">{brand.fullName}</p>
+            <p className="text-xs font-semibold tracking-wide text-gold-ink">
+              <span dir="ltr">{brand.short}</span> — {brand.fullName}
+            </p>
             <h1 className="mt-2 text-2xl font-bold">{isBoq ? "جدول الكميات" : "تقرير مراجعة التصاميم"}</h1>
             <p className="mt-1 text-sm text-muted">
               {service.title}

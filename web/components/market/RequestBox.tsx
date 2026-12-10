@@ -16,7 +16,7 @@ export default function RequestBox({ categorySlug, serviceSlug }: { categorySlug
       <ol className="mt-3 space-y-1.5 text-sm leading-7 text-muted" data-testid="request-steps">
         {STEPS.map((s, i) => (
           <li key={s} className="flex gap-2">
-            <span aria-hidden className="text-gold">
+            <span aria-hidden className="text-gold-ink">
               {i + 1}.
             </span>
             {s}

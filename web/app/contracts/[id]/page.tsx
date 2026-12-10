@@ -112,7 +112,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
       <div className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         {sp.issued && (
           <p role="status" className="flex items-center gap-2 border border-charcoal/10 bg-sand p-4 text-sm text-charcoal">
-            <CheckCircle2 className="size-4 text-gold" /> صدر العقد بنجاح. حمّلوا الملف واطبعوه من نسختين، ثم يوقّع الطرفان على كل صفحة وعلى الملاحق.
+            <CheckCircle2 className="size-4 text-gold-ink" /> صدر العقد بنجاح. حمّلوا الملف واطبعوه من نسختين، ثم يوقّع الطرفان على كل صفحة وعلى الملاحق.
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-3">

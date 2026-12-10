@@ -28,7 +28,7 @@ export default function DrawingCoverage({ counts, groups }: { counts: Record<str
         {c.groups.map((g) => (
           <li key={g.key} className="flex items-center justify-between gap-3 border border-charcoal/10 bg-white px-3 py-2 text-sm">
             <span className="text-charcoal">{g.title}</span>
-            <span className={`inline-flex items-center gap-1 whitespace-nowrap border px-2 py-0.5 text-[11px] ${tone[g.status]}`}>
+            <span className={`inline-flex items-center gap-1 whitespace-nowrap border px-2 py-0.5 text-xs ${tone[g.status]}`}>
               {icon[g.status]}
               {coverageLabels[g.status]}
             </span>

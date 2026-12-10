@@ -295,7 +295,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
         <div className="min-w-0 space-y-8">
           {sp.sent === "1" && req.number && (
             <div role="status" className="flex items-start gap-3 border border-gold/50 bg-gold/10 p-5">
-              <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-gold" />
+              <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-ink" />
               <div className="text-sm leading-7">
                 <p className="font-bold text-charcoal">تم استلام طلبك برقم {req.number}</p>
                 <p className="text-muted">سيراجع الفريق الطلب والمرفقات ويرسل لك عرض السعر أو أي استفسار. ستصلك الإشعارات هنا في المنصة.</p>
@@ -381,7 +381,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
                               <ul className="mt-3 space-y-1.5">
                                 {df.map((f) => (
                                   <li key={f.versionId}>
-                                    <a href={`/api/files/${f.versionId}`} className="flex items-center gap-2 text-sm text-charcoal hover:text-gold">
+                                    <a href={`/api/files/${f.versionId}`} className="flex items-center gap-2 text-sm text-charcoal hover:text-gold-ink">
                                       <Download aria-hidden className="size-4 shrink-0" />
                                       <span className="truncate" dir="auto">
                                         {f.name}
@@ -493,7 +493,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
                       {staff && !t.e.visibleToClient && <span className="ms-2 text-xs font-normal text-muted">(داخلي)</span>}
                     </p>
                     {t.e.message && <p className="mt-1 whitespace-pre-line text-xs leading-6 text-muted">{t.e.message}</p>}
-                    <p className="mt-1 text-[11px] text-gray">
+                    <p className="mt-1 text-xs text-gray">
                       {fmtDateTime(t.e.createdAt)}
                       {staff && t.actor ? ` · ${t.actor}` : ""}
                     </p>

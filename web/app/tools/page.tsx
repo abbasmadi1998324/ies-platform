@@ -1,43 +1,109 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calculator, FileText } from "lucide-react";
+import { ArrowLeft, Calculator, Download, FileSignature, FileText, ListChecks, PencilRuler, Ruler, UserRoundCheck } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
+import IconTile from "@/components/ui/IconTile";
+import Badge, { SoonBadge } from "@/components/ui/Badge";
+import SectionTitle from "@/components/ui/SectionTitle";
+import Alert from "@/components/ui/Alert";
 import { toolSections } from "@/lib/legacy/sections";
 
 export const metadata: Metadata = {
-  title: "الأدوات الهندسية المجانية",
-  description: "أدوات هندسية مجانية: حصر كميات تقديري من المخطط المعماري، ومنشئ مواصفات عقود المقاولة.",
+  title: "أدوات IES الهندسية المجانية",
+  description: "أدوات هندسية مجانية: حصر كميات تقديري من المخطط المعماري، ومنشئ مواصفات عقود المقاولة بصيغة عراقية وملف PDF.",
   alternates: { canonical: "/tools" },
 };
 
-const ICONS: Record<string, typeof Calculator> = { "quantities-estimator": Calculator, "contracts-builder": FileText };
+const ICONS: Record<string, typeof Calculator> = { "quantities-estimator": Calculator, "contracts-builder": FileSignature };
+
+/** شرح خطوات كل أداة ومخرجاتها — عرض فقط، الأدوات نفسها لم تتغير */
+const GUIDE: Record<string, { steps: string[]; outputs: string[] }> = {
+  "quantities-estimator": {
+    steps: ["اختر مسار الحصر المناسب لمخططاتك", "ارفع المخطط المعماري أو أدخل الفضاءات وأبعادها", "راجع الافتراضات والمعادلات والأسعار وعدّلها", "اطّلع على النتائج مجمّعة حسب البند"],
+    outputs: ["جدول كميات تقديري", "تقدير كلفة بالأسعار المعتمدة", "حفظ التقديرات والرجوع إليها", "تنزيل Excel وPDF"],
+  },
+  "contracts-builder": {
+    steps: ["اختر نوع العقد وأدخل بيانات الطرفين", "احسم البنود الإلزامية والاختيارية", "أدخل مبلغ العقد والدفعات ومدة التنفيذ", "راجع التحذيرات ثم أصدر العقد"],
+    outputs: ["مسودة محفوظة تلقائياً", "قائمة بالبنود غير المحسومة", "عقد بصيغة عراقية", "ملف PDF للطباعة والتوقيع"],
+  },
+};
 
 export default function ToolsPage() {
   const tools = toolSections();
   return (
     <>
       <PageHeader
-        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الأدوات المجانية" }]}
-        title="الأدوات الهندسية المجانية"
-        description="نتائج الأدوات تقديرية وتعتمد على المدخلات والافتراضات المعروضة، ولا تغني عن دراسة مهندس مختص. يمكنك من كل أداة طلب مهندس لتدقيق النتيجة."
+        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "أدوات IES" }]}
+        title="أدوات IES الهندسية المجانية"
+        description="أدوات تقدمها المنصة نفسها بإدخال البيانات والحساب الآلي، وتختلف عن خدمات السوق الهندسي التي ينفذها مهندسون وشركات."
       />
-      <div className="mx-auto max-w-7xl px-6 py-10">
-        <ul className="grid gap-4 md:grid-cols-2">
+      <div className="mx-auto max-w-7xl px-6 py-12">
+        <Alert tone="info" title="نتائج تقديرية">
+          نتائج الأدوات تعتمد على المدخلات والافتراضات المعروضة، ولا تغني عن دراسة مهندس مختص. يمكنك من كل أداة طلب مهندس لتدقيق النتيجة.
+        </Alert>
+
+        <ul className="mt-10 grid gap-6 lg:grid-cols-2">
           {tools.map((t) => {
             const Icon = ICONS[t.key] ?? Calculator;
+            const g = GUIDE[t.key];
             return (
-              <li key={t.key} className="flex flex-col border border-charcoal/10 bg-white p-6">
-                <span className="flex size-11 items-center justify-center bg-charcoal text-gold">
-                  <Icon aria-hidden className="size-5" />
-                </span>
-                <h2 className="mt-4 text-lg font-bold text-charcoal">{t.title}</h2>
-                <p className="mt-2 flex-1 text-sm leading-7 text-muted">{t.description}</p>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <Link href={t.href} className="bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
+              <li key={t.key} className="flex flex-col border border-line bg-white">
+                <div className="flex items-start gap-4 p-6">
+                  <IconTile icon={Icon} size="lg" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-bold text-charcoal">{t.title}</h2>
+                      <Badge tone="ok" dot>
+                        مجانية
+                      </Badge>
+                    </div>
+                    <p className="mt-2 text-sm leading-7 text-muted">{t.description}</p>
+                  </div>
+                </div>
+                {g && (
+                  <div className="grid flex-1 gap-px border-y border-line bg-line sm:grid-cols-2">
+                    <div className="bg-white p-6">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-charcoal">
+                        <ListChecks aria-hidden className="size-4 text-gold-ink" /> خطوات الاستخدام
+                      </h3>
+                      <ol className="mt-4 space-y-3">
+                        {g.steps.map((s, i) => (
+                          <li key={s} className="flex gap-3 text-sm leading-6 text-charcoal">
+                            <span className="flex size-6 shrink-0 items-center justify-center border border-gold/50 text-xs font-bold text-gold-ink">{i + 1}</span>
+                            {s}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <div className="bg-surface-2 p-6">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-charcoal">
+                        <Download aria-hidden className="size-4 text-gold-ink" /> المخرجات
+                      </h3>
+                      <ul className="mt-4 space-y-2.5">
+                        {g.outputs.map((o) => (
+                          <li key={o} className="flex gap-2 text-sm leading-6 text-muted">
+                            <span aria-hidden className="mt-2.5 size-1.5 shrink-0 bg-gold" />
+                            {o}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-3 p-6">
+                  <Link
+                    href={t.href}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-gold px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white"
+                  >
                     افتح الأداة
+                    <ArrowLeft aria-hidden className="size-4 ltr:rotate-180" />
                   </Link>
                   {t.replacement && (
-                    <Link href={t.replacement.href} className="border border-charcoal px-5 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
+                    <Link
+                      href={t.replacement.href}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-charcoal px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white"
+                    >
+                      <UserRoundCheck aria-hidden className="size-4" />
                       اطلب مهندساً: {t.replacement.label}
                     </Link>
                   )}
@@ -46,7 +112,32 @@ export default function ToolsPage() {
             );
           })}
         </ul>
-        <p className="mt-8 text-sm text-muted">أدوات أخرى (حاسبات الخرسانة والحديد والطابوق والتكاليف التقديرية) مخطط لها في مرحلة لاحقة، ولا تظهر هنا قبل أن تعمل فعلاً.</p>
+
+        <section id="next" className="mt-16 scroll-mt-24" aria-labelledby="next-title">
+          <SectionTitle
+            id="next-title"
+            eyebrow="قيد الإعداد"
+            title="أدوات قادمة"
+            description="لا تظهر أي أداة هنا على أنها متاحة قبل أن تعمل فعلاً وتُراجَع معادلاتها."
+          />
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              [Ruler, "حاسبات هندسية", "الخرسانة والحديد والطابوق"],
+              [Calculator, "تقدير الكلفة", "كلفة تقديرية حسب المساحة والمواصفات"],
+              [PencilRuler, "تقدير المواد", "كميات المواد لكل مرحلة"],
+              [FileText, "تقارير آلية", "تقارير جاهزة من مخرجات الأدوات"],
+            ].map(([Icon, title, text]) => (
+              <li key={title as string} className="border border-dashed border-charcoal/20 bg-surface-2 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <IconTile icon={Icon as typeof Ruler} tone="muted" />
+                  <SoonBadge />
+                </div>
+                <h3 className="mt-4 font-bold text-charcoal">{title as string}</h3>
+                <p className="mt-1 text-sm leading-6 text-muted">{text as string}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   );

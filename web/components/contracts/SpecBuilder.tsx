@@ -171,7 +171,7 @@ export default function SpecBuilder(props: Props) {
                       (c ? (
                         <span className={`rounded-full px-1.5 text-[10px] font-semibold ${showMissing ? "bg-danger/10 text-danger" : "bg-sand text-muted"}`}>{c}</span>
                       ) : (
-                        <CheckCircle2 aria-label="مكتمل" className="size-3.5 text-gold" />
+                        <CheckCircle2 aria-label="مكتمل" className="size-3.5 text-gold-ink" />
                       ))}
                   </button>
                 );
@@ -239,7 +239,7 @@ export default function SpecBuilder(props: Props) {
               )}
               {save.status === "saved" && (
                 <>
-                  <CheckCircle2 className="size-3.5 text-gold" /> حُفظت المسودة
+                  <CheckCircle2 className="size-3.5 text-gold-ink" /> حُفظت المسودة
                 </>
               )}
               {save.status === "error" && <span className="text-danger">{save.error}</span>}
@@ -684,11 +684,11 @@ function ItemCard({
               {number}
             </span>
             {i.title}
-            {i.required && <span className="ms-2 text-[10px] font-medium text-muted">إلزامية</span>}
+            {i.required && <span className="ms-2 text-xs font-medium text-muted">إلزامية</span>}
           </span>
           {!open && i.question && <span className="mt-0.5 block truncate text-xs text-muted">{i.question}</span>}
         </span>
-        <span className={`shrink-0 rounded-sm px-2 py-0.5 text-[11px] font-medium ${toneClass[statusTone(i.status, tender)]}`}>{statusLabel(i.status, tender)}</span>
+        <span className={`shrink-0 rounded-sm px-2 py-0.5 text-xs font-medium ${toneClass[statusTone(i.status, tender)]}`}>{statusLabel(i.status, tender)}</span>
       </button>
       {open && (
         <div className="space-y-4 border-t border-charcoal/10 px-4 py-4">
@@ -914,13 +914,13 @@ function StepReview({
         </div>
       ) : (
         <p className="flex items-center gap-2 border border-charcoal/10 bg-sand p-4 text-sm text-charcoal">
-          <CheckCircle2 className="size-4 text-gold" /> كل النقاط الإلزامية محسومة. العقد جاهز للإصدار.
+          <CheckCircle2 className="size-4 text-gold-ink" /> كل النقاط الإلزامية محسومة. العقد جاهز للإصدار.
         </p>
       )}
 
       {warnings.map((w) => (
         <p key={w} className="flex items-start gap-2 border border-gold/40 bg-gold/5 p-4 text-sm text-charcoal">
-          <AlertCircle className="mt-0.5 size-4 shrink-0 text-gold" /> {w}
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-gold-ink" /> {w}
         </p>
       ))}
 

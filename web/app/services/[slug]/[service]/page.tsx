@@ -80,10 +80,10 @@ async function ServiceDetail({ params }: { params: Promise<{ slug: string; servi
                 "تصف طلبك وترفع المخططات والصور وتحدد الموقع أو العمل عن بُعد.",
                 "يصل الطلب إلى المهندسين والشركات المطابقين للتخصص والموقع فيقدمون عروضهم.",
                 "تقارن العروض (السعر، المدة، المخرجات، التعديلات المشمولة) وتختار.",
-                "يُعد اتفاق يوافق عليه الطرفان، ثم الدفع والتنفيذ على مراحل والتسليم.",
+                "يُعد اتفاق يوافق عليه الطرفان، ثم التنفيذ على مراحل والتسليم عبر مساحة العمل.",
               ].map((t, i) => (
                 <li key={i} className="flex gap-3 border border-charcoal/10 bg-white p-4">
-                  <span className="text-lg font-bold text-gold">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-lg font-bold text-gold-ink">{String(i + 1).padStart(2, "0")}</span>
                   {t}
                 </li>
               ))}

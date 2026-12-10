@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { desc, eq } from "drizzle-orm";
 import PageHeader from "@/components/ui/PageHeader";
+import AccountTabs from "@/components/account/AccountTabs";
 import Loading from "@/components/ui/Loading";
 import MarkReadButton from "@/components/layout/MarkReadButton";
 import { requireUser } from "@/lib/auth/session";
@@ -15,6 +16,7 @@ export default function NotificationsPage() {
   return (
     <>
       <PageHeader title="الإشعارات" description="تحديثات طلباتك ورسائل الفريق." />
+      <AccountTabs current="notifications" />
       <div className="mx-auto max-w-3xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <List />
@@ -52,7 +54,7 @@ async function List() {
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm ${n.readAt ? "text-muted" : "font-semibold text-charcoal"}`}>{n.title}</p>
                   {n.body && <p className="mt-1 line-clamp-2 text-xs leading-6 text-muted">{n.body}</p>}
-                  <p className="mt-1 text-[11px] text-gray">{fmtDateTime(n.createdAt)}</p>
+                  <p className="mt-1 text-xs text-gray">{fmtDateTime(n.createdAt)}</p>
                 </div>
               </div>
             </>

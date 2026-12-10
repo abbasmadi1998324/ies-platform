@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Button from "@/components/ui/Button";
 
 export default function NotFound() {
@@ -18,6 +19,12 @@ export default function NotFound() {
             تصفح الخدمات
           </Button>
         </div>
+        <nav aria-label="روابط سريعة" className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
+          <Link href="/tools" className="hover:text-charcoal">أدوات IES</Link>
+          <Link href="/engineers" className="hover:text-charcoal">المهندسون</Link>
+          <Link href="/companies" className="hover:text-charcoal">الشركات والمكاتب</Link>
+          <Link href="/search" className="hover:text-charcoal">البحث</Link>
+        </nav>
       </div>
     </section>
   );

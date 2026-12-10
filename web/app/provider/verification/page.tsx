@@ -34,7 +34,7 @@ async function Content() {
     <ProviderShell title="وثائق التحقق" current="/provider/verification" company={p.kind === "company"}>
       <div className="space-y-6">
         <p className="flex gap-2 border border-charcoal/10 bg-sand p-4 text-sm leading-7 text-charcoal">
-          <Lock aria-hidden className="mt-1 size-4 shrink-0 text-gold" />
+          <Lock aria-hidden className="mt-1 size-4 shrink-0 text-gold-ink" />
           الوثائق خاصة: يطّلع عليها فريق التحقق في المنصة فقط ولا تظهر في صفحتك العامة. ارفع نسخاً واضحة. التوثيق يعني أن المنصة اطّلعت على الوثائق، ولا يغني عن المسؤولية المهنية والموافقات الرسمية.
         </p>
         {canEdit && storageDriver() !== "none" && (

@@ -14,15 +14,15 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <>
-      <PageHeader crumbs={[{ label: "الرئيسية", href: "/" }, { label: "انضم كمقدم خدمة" }]} title="انضم كمقدم خدمة" description="المنصة سوق للخدمات الهندسية في العراق: يصلك الطلب، تقدم عرضك، وتُنفذ وتستلم مستحقاتك عبر المنصة." />
+      <PageHeader crumbs={[{ label: "الرئيسية", href: "/" }, { label: "انضم كمقدم خدمة" }]} title="انضم كمقدم خدمة" description="المنصة سوق للخدمات الهندسية في العراق: يصلك الطلب، تقدم عرضك، ثم تتفق وتنفّذ وتسلّم العمل من مساحة عمل واحدة." />
       <div className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         <p className="flex gap-2 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info">
           <Info aria-hidden className="mt-1 size-4 shrink-0" />
-          التسجيل مفتوح الآن. يظهر ملفك للعموم بعد مراجعة الإدارة له. بعد التفعيل تصلك الطلبات المطابقة وتقدّم عروضك عليها. الاتفاق والدفع عبر المنصة بعد قبول العرض قيد الإطلاق.
+          التسجيل مفتوح الآن. يظهر ملفك للعموم بعد مراجعة الإدارة له. بعد التفعيل تصلك الطلبات المطابقة وتقدّم عروضك عليها. بعد قبول العرض يُعد الاتفاق وتُفتح مساحة العمل. الدفع الإلكتروني عبر المنصة لم يُفعَّل بعد.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <section id="engineer" className="scroll-mt-24 border border-charcoal/10 bg-white p-6">
-            <HardHat aria-hidden className="size-7 text-gold" />
+            <HardHat aria-hidden className="size-7 text-gold-ink" />
             <h2 className="mt-3 text-lg font-bold text-charcoal">مهندس مستقل</h2>
             <ol className="mt-4 list-decimal space-y-2 pr-5 text-sm leading-7 text-muted">
               <li>إنشاء حساب برقم الهاتف وكلمة مرور.</li>
@@ -35,7 +35,7 @@ export default function JoinPage() {
             </Link>
           </section>
           <section id="company" className="scroll-mt-24 border border-charcoal/10 bg-white p-6">
-            <Building2 aria-hidden className="size-7 text-gold" />
+            <Building2 aria-hidden className="size-7 text-gold-ink" />
             <h2 className="mt-3 text-lg font-bold text-charcoal">مكتب أو شركة هندسية أو مقاولات</h2>
             <ol className="mt-4 list-decimal space-y-2 pr-5 text-sm leading-7 text-muted">
               <li>حساب مدير الشركة، ثم ملف الشركة: النوع، التخصصات، المحافظة، الخدمات.</li>

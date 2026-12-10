@@ -4,11 +4,12 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
+import AccountTabs from "@/components/account/AccountTabs";
 import Loading from "@/components/ui/Loading";
 import { EmptyState } from "@/components/market/bits";
 import { RequestStatusPill } from "@/components/market/requests/RequestViews";
 import { getCurrentUser } from "@/lib/auth/session";
-import { listClientRequests, requestNumber } from "@/lib/market/requests";
+import { OPEN_STATUSES, listClientRequests, requestNumber, type RequestStatus } from "@/lib/market/requests";
 import { legacyRequestCount } from "@/lib/requests/queries";
 import { fmtDate } from "@/lib/format";
 import { btn } from "@/components/ui/controls";
@@ -28,6 +29,7 @@ export default function MyRequestsPage() {
           </Link>
         }
       />
+      <AccountTabs current="home" />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <List />
@@ -72,13 +74,14 @@ async function List() {
             <th className="px-4 py-3 text-start font-medium">الحالة</th>
             <th className="px-4 py-3 text-start font-medium">العروض</th>
             <th className="px-4 py-3 text-start font-medium">التاريخ</th>
+            <th className="px-4 py-3 text-start font-medium">الخطوة التالية</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-charcoal/10">
           {rows.map(({ request: r, serviceName }) => (
             <tr key={r.id} className="hover:bg-sand/50">
               <td className="px-4 py-3">
-                <Link href={`/my-requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold">
+                <Link href={`/my-requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold-ink">
                   {r.title}
                 </Link>
                 <p className="text-xs text-muted" dir="ltr">{requestNumber(r.number)}</p>
@@ -89,6 +92,9 @@ async function List() {
               </td>
               <td className="px-4 py-3 font-semibold">{r.proposalCount}</td>
               <td className="px-4 py-3 text-muted">{fmtDate(r.createdAt)}</td>
+              <td className="px-4 py-3">
+                <NextStep id={r.id} status={r.status} proposals={r.proposalCount} accepted={!!r.acceptedProposalId} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -96,4 +102,27 @@ async function List() {
     </div>
     </>
   );
+}
+
+const AGREEMENT_STAGE: RequestStatus[] = ["awaiting_agreement", "awaiting_client_approval", "awaiting_provider_approval"];
+const WORK_STAGE: RequestStatus[] = ["awaiting_payment", "paid", "in_progress", "awaiting_client_review", "revision_requested", "delivered", "disputed", "completed"];
+
+/** دليل عرض فقط: يشتق الخطوة التالية من حالة الطلب وعدد العروض المحمّلين أصلاً (بلا استعلامات جديدة)؛ الروابط هي المسارات القائمة نفسها */
+function NextStep({ id, status, proposals, accepted }: { id: string; status: RequestStatus; proposals: number; accepted: boolean }) {
+  const link = (href: string, label: string) => (
+    <Link href={href} className="whitespace-nowrap font-semibold text-gold-ink underline decoration-gold/50 underline-offset-4 hover:text-charcoal">
+      {label}
+    </Link>
+  );
+  const text = (label: string) => <span className="whitespace-nowrap text-xs text-muted">{label}</span>;
+  const base = `/my-requests/${id}`;
+  if (status === "draft") return link(base, "أكمل المسودة وأرسلها");
+  if (status === "pending_review") return text("بانتظار مراجعة المنصة");
+  if (status === "cancelled") return text("—");
+  if (accepted && AGREEMENT_STAGE.includes(status)) return link(`${base}/agreement`, "راجع الاتفاق");
+  if (accepted && status === "awaiting_client_review") return link(`${base}/workspace`, "راجع التسليم");
+  if (accepted && WORK_STAGE.includes(status)) return link(`${base}/workspace`, "مساحة العمل");
+  if (OPEN_STATUSES.includes(status) || status === "awaiting_selection")
+    return proposals > 0 ? link(`${base}#props-h`, proposals >= 2 ? "قارن العروض واختر" : "راجع العرض") : text("بانتظار العروض");
+  return link(base, "التفاصيل");
 }

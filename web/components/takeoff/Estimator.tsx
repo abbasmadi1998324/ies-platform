@@ -166,7 +166,7 @@ function Card({ title, linked, children, tone = "none" }: { title: string; linke
           {title}
         </h3>
         {linked && linked.length > 0 && (
-          <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <Link2 aria-hidden className="size-3.5" />
             يستخدم: {linked.join(" · ")}
           </p>
@@ -930,7 +930,7 @@ function ServiceStats({ rows }: { rows: [string, number | string | null | undefi
     <dl className="grid grid-cols-2 gap-px border border-svc/20 bg-svc/15 sm:grid-cols-4">
       {shown.map(([k, v]) => (
         <div key={k} className="bg-svc-soft px-3 py-2">
-          <dt className="text-[11px] text-svc">{k}</dt>
+          <dt className="text-xs text-svc">{k}</dt>
           <dd className="text-sm font-bold text-charcoal tabular-nums">{typeof v === "number" ? fmtQ(v) : v}</dd>
         </div>
       ))}
@@ -1007,7 +1007,7 @@ function LivePanel({ result, total, hasPlan, onSummary }: { result: ReturnType<t
           </button>
         </div>
       </div>
-      <p className="mt-3 text-[11px] leading-5 text-muted">النتائج لا تغني عن «حصر كميات بمخططات كاملة».</p>
+      <p className="mt-3 text-xs leading-5 text-muted">النتائج لا تغني عن «حصر كميات بمخططات كاملة».</p>
     </aside>
   );
 }

@@ -40,7 +40,7 @@ export default function ServicesPicker({ categories, selected, min, verified }: 
                     {s.name}
                     {s.groupName && <span className="text-xs text-muted">({s.groupName})</span>}
                     {s.requiresVerification && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-info" title="تظهر للعموم بعد توثيق مؤهلاتك">
+                      <span className="inline-flex items-center gap-1 text-xs text-info" title="تظهر للعموم بعد توثيق مؤهلاتك">
                         <ShieldCheck aria-hidden className="size-3.5" />
                         {verified ? "تتطلب توثيقاً" : "تظهر بعد التوثيق"}
                       </span>
@@ -68,7 +68,7 @@ export default function ServicesPicker({ categories, selected, min, verified }: 
       {e.form && <ErrorText>{e.form}</ErrorText>}
       {state.saved && (
         <p role="status" className="flex items-center gap-2 text-sm text-charcoal">
-          <CheckCircle2 aria-hidden className="size-4 text-gold" /> تم حفظ الخدمات
+          <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> تم حفظ الخدمات
         </p>
       )}
       <button type="submit" disabled={pending} className={`${btn.dark} px-8 py-3`}>

@@ -40,7 +40,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
       </form>
       {!q ? null : services.length + engineers.length + companies.length === 0 ? (
         <EmptyState title={`لا نتائج لـ «${q}»`}>
-          جرّب كلمة أخرى أو <Link href="/services" className="text-gold underline">تصفح أقسام الخدمات</Link>.
+          جرّب كلمة أخرى أو <Link href="/services" className="text-gold-ink underline">تصفح أقسام الخدمات</Link>.
         </EmptyState>
       ) : (
         <>

@@ -49,7 +49,7 @@ export default function AddMemberForm({ roles }: { roles: { value: string; label
       )}
       {state.saved && (
         <p role="status" className="flex items-center gap-2 text-sm text-charcoal sm:col-span-2">
-          <CheckCircle2 aria-hidden className="size-4 text-gold" /> أُرسلت الدعوة — يُضاف العضو بعد قبوله
+          <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> أُرسلت الدعوة — يُضاف العضو بعد قبوله
         </p>
       )}
       <div className="sm:col-span-2">

@@ -56,7 +56,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
         <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white" data-testid="disputes-list">
           {rows.map(({ d, requestNumber: n, requestStatus }) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 p-4 text-sm" data-dispute-id={d.id}>
-              <Link href={`/admin/disputes/${d.id}`} className="font-semibold text-charcoal hover:text-gold">
+              <Link href={`/admin/disputes/${d.id}`} className="font-semibold text-charcoal hover:text-gold-ink">
                 <span dir="ltr">{disputeNumber(d.number)}</span> · {DISPUTE_KIND_LABELS[d.kind]} · {DISPUTE_CATEGORIES[d.category] ?? d.category}
               </Link>
               <span className="border border-charcoal/15 px-2 py-0.5 text-xs">{DISPUTE_STATUS_LABELS[d.status]}</span>

@@ -15,15 +15,22 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: { default: `${brand.fullName} — ${brand.tagline}`, template: `%s | ${brand.name}` },
+  title: { default: `${brand.short} — ${brand.name} | ${brand.tagline}`, template: `%s | ${brand.short}` },
   description: brand.description,
-  openGraph: { siteName: brand.fullName, locale: "ar_IQ", type: "website" },
+  applicationName: brand.short,
+  openGraph: { siteName: `${brand.short} — ${brand.latinName}`, locale: "ar_IQ", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl" className={`${plexArabic.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-white font-sans text-charcoal antialiased">
+        <a
+          href="#main"
+          className="sr-only z-[70] bg-charcoal px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+        >
+          تخطَّ إلى المحتوى
+        </a>
         <Navbar
           account={
             <Suspense fallback={<div className="h-10 w-28 animate-pulse rounded-sm bg-sand" aria-hidden />}>
@@ -31,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           }
         />
-        <main className="flex-1">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
         <Footer />
       </body>
     </html>

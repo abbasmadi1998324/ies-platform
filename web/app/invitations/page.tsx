@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/PageHeader";
+import AccountTabs from "@/components/account/AccountTabs";
 import Loading from "@/components/ui/Loading";
 import InvitationActions from "@/components/provider/InvitationActions";
 import { requireUser } from "@/lib/auth/session";
@@ -14,6 +15,7 @@ export default function InvitationsPage() {
   return (
     <>
       <PageHeader title="دعوات الانضمام" description="دعوات الشركات للانضمام إلى فرقها. لا تُضاف إلى أي فريق إلا بعد قبولك." />
+      <AccountTabs current="invitations" />
       <div className="mx-auto max-w-3xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <List />

@@ -37,7 +37,7 @@ export default function RegisterForm({ next, initialType, otpReady }: { next?: s
             <label key={value} className="flex cursor-pointer flex-col gap-1 border border-charcoal/15 p-3 text-sm has-checked:border-gold has-checked:bg-gold/10">
               <span className="flex items-center gap-2 font-semibold text-charcoal">
                 <input type="radio" name="accountType" value={value} defaultChecked={type === value} className="accent-gold" />
-                <Icon aria-hidden className="size-4 text-gold" />
+                <Icon aria-hidden className="size-4 text-gold-ink" />
                 {label}
               </span>
               <span className="text-xs leading-5 text-muted">{desc}</span>
@@ -113,7 +113,7 @@ export default function RegisterForm({ next, initialType, otpReady }: { next?: s
       )}
       <p className="border-t border-charcoal/10 pt-5 text-center text-sm text-muted">
         لديك حساب؟{" "}
-        <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-charcoal hover:text-gold">
+        <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-charcoal hover:text-gold-ink">
           سجّل الدخول
         </Link>
       </p>

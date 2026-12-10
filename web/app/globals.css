@@ -32,7 +32,33 @@
   --color-warn-soft: #FDF3E5;
   --color-svc: #5B4791;
   --color-svc-soft: #F3F0FA;
+
+  /*
+   * نظام التصميم — إضافات المرحلة 1 (لا تُغيّر الرموز السابقة)
+   * gold-ink: الذهبي الداكن للنصوص والروابط والأيقونات على الخلفيات الفاتحة (تباين 4.87:1 على الأبيض).
+   * الذهبي الأصلي يبقى للأزرار والزخرفة والعناصر على الخلفيات الداكنة.
+   */
+  --color-gold-ink: #8A6D2F;
+  --color-gold-ink-strong: #7A5F27;
+  --color-gold-soft: #EFE6D2;
+  --color-charcoal-2: #2E2E2E;
+  --color-line: #E4DED3;
+  --color-surface-2: #FBFAF7;
+
+  --shadow-pop: 0 12px 32px -8px rgb(34 34 34 / 0.18), 0 2px 6px rgb(34 34 34 / 0.06);
+  --animate-fade-in: ies-fade-in 160ms ease-out both;
+  --animate-slide-in: ies-slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+
+@keyframes ies-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ies-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+[dir="ltr"] .animate-slide-in { animation-name: ies-fade-in; }
 
 @theme inline {
   --font-sans: var(--font-plex-arabic), Arial, Helvetica, sans-serif;
@@ -41,6 +67,14 @@
 :root {
   --background: #FFFFFF;
   --foreground: #222222;
+}
+
+/* شبكة المخططات على الأسطح الداكنة */
+@utility blueprint-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(198 164 92 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(198 164 92 / 0.09) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 /* شبكة هندسية خفيفة بلون البيج — تُستخدم كخلفية زخرفية */
@@ -78,6 +112,24 @@
 
   button {
     cursor: pointer;
+  }
+
+  /* إطار تركيز موحّد وظاهر لكل العناصر التفاعلية عند التنقل بلوحة المفاتيح */
+  :focus-visible {
+    outline: 2px solid var(--color-gold-ink);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   ::selection {

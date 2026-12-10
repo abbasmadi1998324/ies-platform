@@ -80,7 +80,7 @@ export default function ProposalForm({ requestId, initial, editing, commission }
         {Object.keys(e).length > 0 && !e.form && <ErrorText>راجع الحقول المظللة.</ErrorText>}
         {state.saved && (
           <p role="status" className="flex items-center gap-2 text-sm text-charcoal">
-            <CheckCircle2 aria-hidden className="size-4 text-gold" /> {state.saved === "revised" ? "حُفظت النسخة المعدلة وأُبلغ العميل." : "قُدّم العرض وأُبلغ العميل."}
+            <CheckCircle2 aria-hidden className="size-4 text-gold-ink" /> {state.saved === "revised" ? "حُفظت النسخة المعدلة وأُبلغ العميل." : "قُدّم العرض وأُبلغ العميل."}
           </p>
         )}
         <button type="submit" disabled={pending} className={`${btn.dark} px-8 py-3`}>

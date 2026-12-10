@@ -48,7 +48,7 @@ export default function PathCards({ headingId }: { headingId?: string }) {
                 </li>
               ))}
             </ul>
-            <span className="mt-auto flex items-center gap-2 pt-6 text-sm font-semibold text-charcoal group-hover:text-gold">
+            <span className="mt-auto flex items-center gap-2 pt-6 text-sm font-semibold text-charcoal group-hover:text-gold-ink">
               {p.cta}
               <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
             </span>

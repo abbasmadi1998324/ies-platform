@@ -64,7 +64,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           {rows.map(({ r, service, client }) => (
             <li key={r.id} className="space-y-3 p-4">
               <div className="flex flex-wrap items-center gap-3">
-                <Link href={`/my-requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold">
+                <Link href={`/my-requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold-ink">
                   {r.title}
                 </Link>
                 <RequestStatusPill status={r.status} />

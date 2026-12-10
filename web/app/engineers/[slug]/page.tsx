@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { MapPin } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
-import { Chip, initialsOf, VerifiedBadge } from "@/components/market/bits";
-import { ContactBox, Facts, Section, ServiceList } from "@/components/market/ProfileParts";
+import { Chip, initialsOf } from "@/components/market/bits";
+import { ContactBox, Facts, ProfileHero, Section, ServiceList } from "@/components/market/ProfileParts";
 import { getEngineer } from "@/lib/market/providers";
 import { fmtDate } from "@/lib/format";
 
@@ -37,45 +35,45 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
   const p = e.profile;
   return (
     <>
-      <PageHeader
+      <ProfileHero
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "المهندسون", href: "/engineers" }, { label: p.displayName }]}
-        title={
-          <span className="flex items-center gap-4">
-            <span aria-hidden className="flex size-16 items-center justify-center bg-charcoal text-xl font-bold text-gold">
-              {initialsOf(p.displayName)}
-            </span>
-            <span>
-              <span className="flex flex-wrap items-center gap-2">
-                {p.displayName} <VerifiedBadge verified={p.status === "verified"} />
-              </span>
-              <span className="mt-1 block text-base font-normal text-muted">{p.title || e.specialty || "مهندس"}</span>
-            </span>
-          </span>
-        }
-        description={
-          <span className="flex flex-wrap items-center gap-2 text-sm">
-            {p.governorate && (
-              <span className="flex items-center gap-1">
-                <MapPin aria-hidden className="size-4" /> {[p.governorate, p.city].filter(Boolean).join("، ")}
-              </span>
-            )}
+        name={p.displayName}
+        initials={initialsOf(p.displayName)}
+        subtitle={p.title || e.specialty || "مهندس"}
+        verified={p.status === "verified"}
+        place={[p.governorate, p.city].filter(Boolean).join("، ") || null}
+        chips={
+          <>
             {p.remote && <Chip>عن بُعد</Chip>}
             {p.onsite && <Chip>ميداني</Chip>}
             {p.status === "pending_verification" && <Chip tone="info">بانتظار التحقق من المؤهلات</Chip>}
-          </span>
+          </>
         }
+        stats={[
+          ["أعمال مكتملة عبر المنصة", p.completedCount ? String(p.completedCount) : "—"],
+          ["التقييم", e.ratings.count ? `${e.ratings.average} / 5` : "—"],
+          ["سنوات الخبرة", p.yearsExperience ?? "—"],
+          ["الخدمات", String(e.services.length)],
+        ]}
+        sections={[
+          ...(p.bio ? [{ id: "about", label: "نبذة" }] : []),
+          { id: "services", label: "الخدمات" },
+          { id: "qualifications", label: "المؤهلات والخبرة" },
+          { id: "record", label: "السجل على المنصة" },
+          ...(e.ratings.recent.length ? [{ id: "reviews", label: "آراء العملاء" }] : []),
+        ]}
       />
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           {p.bio && (
-            <Section title="نبذة">
+            <Section id="about" title="نبذة">
               <p className="whitespace-pre-line text-sm leading-8 text-charcoal">{p.bio}</p>
             </Section>
           )}
-          <Section title="الخدمات">
+          <Section id="services" title="الخدمات">
             <ServiceList services={e.services} />
           </Section>
-          <Section title="المؤهلات والخبرة">
+          <Section id="qualifications" title="المؤهلات والخبرة">
             <Facts
               items={[
                 ["التخصص", e.specialty],
@@ -90,7 +88,7 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
               ]}
             />
           </Section>
-          <Section title="السجل على المنصة">
+          <Section id="record" title="السجل على المنصة">
             <Facts
               items={[
                 ["أعمال مكتملة عبر المنصة", p.completedCount ? String(p.completedCount) : "لا يوجد بعد"],
@@ -101,7 +99,7 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
             />
           </Section>
           {e.ratings.recent.length > 0 && (
-            <Section title="آراء العملاء">
+            <Section id="reviews" title="آراء العملاء">
               <ul className="space-y-3 text-sm" data-testid="provider-reviews">
                 {e.ratings.recent.map(({ r, client }) => (
                   <li key={r.id} className="border-r-2 border-gold/50 pr-3">

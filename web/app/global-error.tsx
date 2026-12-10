@@ -9,7 +9,9 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
     <html lang="ar" dir="rtl">
       <body className="flex min-h-screen items-center justify-center bg-white px-6 text-center font-sans text-charcoal antialiased">
         <div>
-          <p className="text-sm font-semibold tracking-wide text-muted">{brand.name}</p>
+          <p className="text-sm font-semibold tracking-wide text-muted">
+            {brand.short} — {brand.name}
+          </p>
           <div aria-hidden className="mx-auto mt-6 h-0.5 w-16 bg-gold" />
           <h1 className="mt-6 text-2xl font-bold">حدث خطأ غير متوقع</h1>
           <p className="mx-auto mt-4 max-w-md leading-8 text-muted">تعذّر تحميل المنصة الآن. أعد المحاولة بعد قليل.</p>

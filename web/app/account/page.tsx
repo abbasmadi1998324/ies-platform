@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Building2, HardHat, KeyRound, LogOut } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
+import AccountTabs from "@/components/account/AccountTabs";
 import Loading from "@/components/ui/Loading";
 import ProfileForm from "@/components/auth/ProfileForm";
 import { and, count, eq, gt, sql } from "drizzle-orm";
@@ -22,6 +23,7 @@ export default function AccountPage() {
   return (
     <>
       <PageHeader title="حسابي" description="بيانات حسابك وكلمة المرور ونوع الحساب." />
+      <AccountTabs current="account" />
       <div className="mx-auto max-w-xl px-6 py-10">
         <Suspense fallback={<Loading />}>
           <Account />
@@ -67,7 +69,7 @@ async function Account() {
         <ul className="mt-3 divide-y divide-charcoal/10">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="flex items-center justify-between gap-3 py-3 text-sm text-charcoal hover:text-gold">
+              <Link href={l.href} className="flex items-center justify-between gap-3 py-3 text-sm text-charcoal hover:text-gold-ink">
                 {l.label}
                 {l.note && <span className="text-xs text-muted">{l.note}</span>}
               </Link>

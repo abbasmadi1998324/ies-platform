@@ -89,7 +89,7 @@ async function Content() {
             <ol className="mt-4 space-y-3">
               {steps.map((st, i) => (
                 <li key={st.label} className="flex items-start gap-3 text-sm" data-done={st.done ? "1" : "0"}>
-                  {st.done ? <CheckCircle2 aria-label="مكتمل" className="mt-0.5 size-5 shrink-0 text-gold" /> : <Circle aria-label="غير مكتمل" className="mt-0.5 size-5 shrink-0 text-charcoal/30" />}
+                  {st.done ? <CheckCircle2 aria-label="مكتمل" className="mt-0.5 size-5 shrink-0 text-gold-ink" /> : <Circle aria-label="غير مكتمل" className="mt-0.5 size-5 shrink-0 text-charcoal/30" />}
                   <span className="flex-1 text-charcoal">
                     {i + 1}. {st.label}
                   </span>
@@ -111,7 +111,7 @@ async function Content() {
           <ul className="mt-4 space-y-3">
             {p.checklist.map((c) => (
               <li key={c.key} className="flex items-start gap-3 text-sm">
-                {c.done ? <CheckCircle2 aria-label="مكتمل" className="mt-0.5 size-5 shrink-0 text-gold" /> : <Circle aria-label="غير مكتمل" className="mt-0.5 size-5 shrink-0 text-charcoal/30" />}
+                {c.done ? <CheckCircle2 aria-label="مكتمل" className="mt-0.5 size-5 shrink-0 text-gold-ink" /> : <Circle aria-label="غير مكتمل" className="mt-0.5 size-5 shrink-0 text-charcoal/30" />}
                 <span className="flex-1 text-charcoal">{c.label}</span>
                 {!c.done && (
                   <Link href={c.href} className="shrink-0 text-xs text-muted underline hover:text-charcoal">
@@ -132,7 +132,7 @@ async function Content() {
         <section className="border border-charcoal/10 bg-white p-6">
           <h2 className="font-bold text-charcoal">الطلبات والعروض</h2>
           <p className="mt-2 text-sm leading-7 text-muted">بعد تفعيل ملفك تصلك الطلبات المنشورة المطابقة لخدماتك (والطلبات الميدانية في محافظتك) فتقدّم عروضك عليها. بعد قبول عرضك يُعتمد الاتفاق وتنفّذ العمل وتسلّمه في مساحة عمل الطلب داخل المنصة. الدفع الإلكتروني عبر المنصة غير مفعّل حالياً.</p>
-          <Link href="/provider/requests" className="mt-4 inline-block text-sm font-semibold text-charcoal underline hover:text-gold">
+          <Link href="/provider/requests" className="mt-4 inline-block text-sm font-semibold text-charcoal underline hover:text-gold-ink">
             الطلبات والعروض
           </Link>
         </section>

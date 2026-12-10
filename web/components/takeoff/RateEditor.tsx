@@ -28,10 +28,10 @@ export default function RateEditor({ rate, defaults }: { rate: Rate; defaults: R
             {rate.params.length ? rate.params.map((p) => `${p.label}: ${p.value}`).join(" · ") : "بدون معاملات"} · هدر {rate.wastePct}%
           </span>
         </span>
-        <span className={`border px-2 py-0.5 text-[11px] ${rate.approved ? "border-charcoal bg-charcoal text-white" : "border-gold bg-gold/15 text-charcoal"}`}>
+        <span className={`border px-2 py-0.5 text-xs ${rate.approved ? "border-charcoal bg-charcoal text-white" : "border-gold bg-gold/15 text-charcoal"}`}>
           {rate.approved ? "معتمد" : "بانتظار الاعتماد"}
         </span>
-        <span className="text-[11px] text-muted tabular-nums">
+        <span className="text-xs text-muted tabular-nums">
           إصدار {rate.version} · {rate.updatedAt}
         </span>
       </summary>
@@ -66,7 +66,7 @@ export default function RateEditor({ rate, defaults }: { rate: Rate; defaults: R
                 onChange={(e) => setVals({ ...vals, [p.key]: e.target.value })}
                 className={inputClass()}
               />
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-xs text-muted">
                 الابتدائي: {defaults[p.key]} · المسموح {p.min}–{p.max}
               </p>
             </div>

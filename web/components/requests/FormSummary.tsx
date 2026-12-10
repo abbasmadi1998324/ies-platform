@@ -194,7 +194,7 @@ function SpecSummary({ value }: { value: unknown }) {
             ) : (
               <p className="mt-1 text-xs text-muted">لا توجد إجابات.</p>
             )}
-            {off.length > 0 && <p className="mt-2 text-[11px] text-muted">غير منطبقة أو غير مشمولة: {off.map((i) => i.title).join("، ")}</p>}
+            {off.length > 0 && <p className="mt-2 text-xs text-muted">غير منطبقة أو غير مشمولة: {off.map((i) => i.title).join("، ")}</p>}
           </div>
         );
       })}

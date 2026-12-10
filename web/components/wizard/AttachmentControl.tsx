@@ -140,9 +140,9 @@ export default function AttachmentControl(props: Props) {
               className={`flex items-center gap-3 border px-3 py-2 text-sm ${f.status === "error" ? "border-danger/30 bg-danger/5" : "border-charcoal/10 bg-white"}`}
             >
               {f.status === "uploading" ? (
-                <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-gold" />
+                <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-gold-ink" />
               ) : f.status === "ready" ? (
-                <CheckCircle2 aria-hidden className="size-4 shrink-0 text-gold" />
+                <CheckCircle2 aria-hidden className="size-4 shrink-0 text-gold-ink" />
               ) : (
                 <AlertCircle aria-hidden className="size-4 shrink-0 text-danger" />
               )}

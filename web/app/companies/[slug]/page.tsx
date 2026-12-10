@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { MapPin } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
-import { Chip, initialsOf, VerifiedBadge } from "@/components/market/bits";
-import { ContactBox, Facts, Section, ServiceList } from "@/components/market/ProfileParts";
+import { Chip, initialsOf } from "@/components/market/bits";
+import { ContactBox, Facts, ProfileHero, Section, ServiceList } from "@/components/market/ProfileParts";
 import { COMPANY_KINDS, getCompany } from "@/lib/market/providers";
 import { fmtDate } from "@/lib/format";
 
@@ -36,43 +34,39 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
   const co = c.company;
   return (
     <>
-      <PageHeader
+      <ProfileHero
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الشركات والمكاتب", href: "/companies" }, { label: co.name }]}
-        title={
-          <span className="flex items-center gap-4">
-            <span aria-hidden className="flex size-16 items-center justify-center bg-charcoal text-xl font-bold text-gold">
-              {initialsOf(co.name)}
-            </span>
-            <span>
-              <span className="flex flex-wrap items-center gap-2">
-                {co.name} <VerifiedBadge verified={co.status === "verified"} />
-              </span>
-              <span className="mt-1 block text-base font-normal text-muted">{COMPANY_KINDS[co.kind] ?? "شركة"}</span>
-            </span>
-          </span>
-        }
-        description={
-          <span className="flex flex-wrap items-center gap-2 text-sm">
-            {co.governorate && (
-              <span className="flex items-center gap-1">
-                <MapPin aria-hidden className="size-4" /> {[co.governorate, co.city].filter(Boolean).join("، ")}
-              </span>
-            )}
-            {co.status === "pending_verification" && <Chip tone="info">بانتظار التحقق من الوثائق</Chip>}
-          </span>
-        }
+        name={co.name}
+        initials={initialsOf(co.name)}
+        subtitle={COMPANY_KINDS[co.kind] ?? "شركة"}
+        verified={co.status === "verified"}
+        place={[co.governorate, co.city].filter(Boolean).join("، ") || null}
+        chips={co.status === "pending_verification" ? <Chip tone="info">بانتظار التحقق من الوثائق</Chip> : null}
+        stats={[
+          ["أعمال مكتملة عبر المنصة", co.completedCount ? String(co.completedCount) : "—"],
+          ["التقييم", c.ratings.count ? `${c.ratings.average} / 5` : "—"],
+          ["سنة التأسيس", co.foundedYear ?? "—"],
+          ["الخدمات", String(c.services.length)],
+        ]}
+        sections={[
+          ...(co.description ? [{ id: "about", label: "عن الجهة" }] : []),
+          { id: "services", label: "الخدمات" },
+          { id: "info", label: "معلومات" },
+          ...(c.ratings.recent.length ? [{ id: "reviews", label: "آراء العملاء" }] : []),
+          ...(c.team.length ? [{ id: "team", label: "فريق العمل" }] : []),
+        ]}
       />
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           {co.description && (
-            <Section title="عن الجهة">
+            <Section id="about" title="عن الجهة">
               <p className="whitespace-pre-line text-sm leading-8 text-charcoal">{co.description}</p>
             </Section>
           )}
-          <Section title="الخدمات">
+          <Section id="services" title="الخدمات">
             <ServiceList services={c.services} />
           </Section>
-          <Section title="معلومات">
+          <Section id="info" title="معلومات">
             <Facts
               items={[
                 ["التخصصات", c.specialties.join("، ")],
@@ -84,7 +78,7 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
             />
           </Section>
           {c.ratings.recent.length > 0 && (
-            <Section title="آراء العملاء">
+            <Section id="reviews" title="آراء العملاء">
               <ul className="space-y-3 text-sm" data-testid="provider-reviews">
                 {c.ratings.recent.map(({ r, client }) => (
                   <li key={r.id} className="border-r-2 border-gold/50 pr-3">
@@ -98,7 +92,7 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
             </Section>
           )}
           {c.team.length > 0 && (
-            <Section title="فريق العمل">
+            <Section id="team" title="فريق العمل">
               <ul className="grid gap-3 sm:grid-cols-2">
                 {c.team.map((m, i) => (
                   <li key={i} className="flex items-center gap-3 text-sm">
