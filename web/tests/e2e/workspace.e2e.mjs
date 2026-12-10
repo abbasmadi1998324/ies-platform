@@ -698,12 +698,24 @@ try {
     await register(PM, "مدير مشروع " + PM.slice(-4), "customer", "بغداد");
     await send("Network.clearBrowserCookies");
     await register(RO, "مسؤول طلبات " + RO.slice(-4), "customer", "بغداد");
+    // الانضمام بدعوة: المالك يدعو، والعضو لا يصل لشيء قبل قبوله، ثم يقبل من صفحة الدعوات
     for (const [ph, role] of [[PM, "project_manager"], [RO, "requests_officer"]]) {
       await as(COB, "/provider/team");
       await fill("#phone", ph);
       await fill("#role", role);
       await submitForm("#phone");
       await sleep(2500);
+    }
+    await as(COB, "/provider/team");
+    check("الدعوتان معلّقتان في صفحة الفريق", (await ev(`document.querySelectorAll("[data-testid=pending-invitations] tbody tr").length`)) === 2);
+    await as(RO, WSP);
+    check("قبل قبول الدعوة: لا وصول لمساحة عمل الشركة", !(await mainText()).includes("مساحة العمل:"));
+    for (const ph of [PM, RO]) {
+      await as(ph, "/invitations");
+      await ev(`window.confirm = () => true`);
+      await click("قبول الدعوة");
+      await waitFor(`!document.querySelector("main [data-testid=invitation] button")`, 15000);
+      await sleep(600);
     }
     await as(RO, WSP);
     t = await mainText();

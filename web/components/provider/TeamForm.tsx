@@ -49,13 +49,13 @@ export default function AddMemberForm({ roles }: { roles: { value: string; label
       )}
       {state.saved && (
         <p role="status" className="flex items-center gap-2 text-sm text-charcoal sm:col-span-2">
-          <CheckCircle2 aria-hidden className="size-4 text-gold" /> أُضيف العضو
+          <CheckCircle2 aria-hidden className="size-4 text-gold" /> أُرسلت الدعوة — يُضاف العضو بعد قبوله
         </p>
       )}
       <div className="sm:col-span-2">
         <button type="submit" disabled={pending} className={btn.dark}>
           {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <UserPlus aria-hidden className="size-4" />}
-          إضافة عضو
+          إرسال دعوة
         </button>
       </div>
     </form>

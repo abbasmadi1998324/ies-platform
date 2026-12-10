@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { CurrentUser } from "@/lib/auth/session";
 import { ActionError } from "@/lib/requests/core";
@@ -115,6 +115,44 @@ export async function loadCompany(companyId: string) {
     .orderBy(asc(schema.companyMembers.createdAt));
   const docs = await listDocs("company", companyId);
   return { company, services, members, docs };
+}
+
+/** دعوات الانضمام المعلّقة لشركة (رقم المدعو فقط — لا يظهر اسمه قبل قبوله) */
+export async function companyPendingInvitations(companyId: string) {
+  const db = await getDb();
+  return db
+    .select({
+      id: schema.companyInvitations.id,
+      role: schema.companyInvitations.role,
+      expiresAt: schema.companyInvitations.expiresAt,
+      expired: sql<boolean>`${schema.companyInvitations.expiresAt} <= now()`,
+      createdAt: schema.companyInvitations.createdAt,
+      phone: schema.users.phone,
+    })
+    .from(schema.companyInvitations)
+    .innerJoin(schema.users, eq(schema.users.id, schema.companyInvitations.inviteeId))
+    .where(and(eq(schema.companyInvitations.companyId, companyId), eq(schema.companyInvitations.status, "pending")))
+    .orderBy(asc(schema.companyInvitations.createdAt));
+}
+
+/** دعوات المستخدم الحالي (المعلّقة والأحدث) مع اسم الشركة */
+export async function myInvitations(userId: string) {
+  const db = await getDb();
+  return db
+    .select({
+      id: schema.companyInvitations.id,
+      role: schema.companyInvitations.role,
+      status: schema.companyInvitations.status,
+      expiresAt: schema.companyInvitations.expiresAt,
+      expired: sql<boolean>`${schema.companyInvitations.expiresAt} <= now()`,
+      createdAt: schema.companyInvitations.createdAt,
+      company: schema.companyProfiles.name,
+    })
+    .from(schema.companyInvitations)
+    .innerJoin(schema.companyProfiles, eq(schema.companyProfiles.id, schema.companyInvitations.companyId))
+    .where(eq(schema.companyInvitations.inviteeId, userId))
+    .orderBy(desc(schema.companyInvitations.createdAt))
+    .limit(30);
 }
 
 export async function listDocs(ownerType: "engineer" | "company", ownerId: string) {

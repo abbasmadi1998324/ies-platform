@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray, lte, ne, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { requireUser, type CurrentUser } from "@/lib/auth/session";
 import { toE164Iraq } from "@/lib/auth/phone";
@@ -10,7 +10,9 @@ import { governorates } from "@/lib/data/request-fields";
 import { ActionError } from "@/lib/requests/core";
 import { audit } from "@/lib/audit";
 import { run } from "./result";
+import { notifyMarket } from "@/lib/market/requests";
 import {
+  COMPANY_ROLE_LABELS,
   companyChecklist,
   engineerChecklist,
   ensureEngineerProfile,
@@ -243,39 +245,227 @@ export async function submitForReview() {
 /* ───────────── فريق الشركة ───────────── */
 
 const ROLES = ["manager", "project_manager", "engineer", "requests_officer", "accountant"] as const;
+type MemberRole = (typeof ROLES)[number];
 
+/** مدة صلاحية دعوة الانضمام */
+const INVITE_DAYS = 7;
+/** حد الدعوات المعلّقة لكل شركة (منع إغراق المستخدمين بالدعوات) */
+const MAX_PENDING_INVITES = 30;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** المالك وحده يدير المديرين (دعوة أو تغيير دور أو تعطيل) */
+const canManageRole = (actor: string, role: string) => actor === "owner" || role !== "manager";
+
+/** يسمح لمشغّل القاعدة بتغيير الدور أو إنشاء العضوية داخل هذه المعاملة فقط (ies_company_member_guard) */
+async function allowMemberChange(tx: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> }, actorId: string) {
+  await tx.execute(sql`select set_config('ies.company_member_change', ${actorId}, true)`);
+}
+
+const pgCode = (e: unknown): string | undefined => {
+  const x = e as { code?: string; cause?: { code?: string } };
+  return x?.code ?? x?.cause?.code;
+};
+
+/**
+ * إرسال دعوة انضمام (كان سابقاً إضافة مباشرة). العضو لا يُضاف إلا بعد قبوله.
+ * إعادة دعوة عضو فعّال لا تغيّر دوره — تغيير الدور من «تغيير الدور» فقط.
+ */
 export async function addMember(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser(undefined, "/provider/team");
   const ctx = await providerContext(user);
   if (ctx.kind !== "company" || !ctx.canEdit) return { errors: { form: "إدارة الفريق لمالك الحساب أو مدير الشركة فقط." } };
   const phone = toE164Iraq(str(fd, "phone"));
-  const role = str(fd, "role") as (typeof ROLES)[number];
+  const role = str(fd, "role") as MemberRole;
   if (!phone) return { errors: { phone: "رقم موبايل عراقي غير صحيح." } };
   if (!ROLES.includes(role)) return { errors: { role: "اختر الدور." } };
-  if (role === "manager" && ctx.role !== "owner") return { errors: { role: "مالك الحساب فقط يضيف مديراً." } };
+  if (!canManageRole(ctx.role, role)) return { errors: { role: "مالك الحساب فقط يدعو مديراً." } };
   const db = await getDb();
   const [member] = await db.select().from(schema.users).where(eq(schema.users.phone, phone)).limit(1);
   // لا ننشئ حسابات باسم الآخرين: يجب أن يكون للعضو حساب بكلمة مرور
-  if (!member || !member.passwordHash || !member.isActive) return { errors: { phone: "لا يوجد حساب فعال بهذا الرقم. اطلب من الشخص إنشاء حساب أولاً ثم أضفه." } };
+  if (!member || !member.passwordHash || !member.isActive) return { errors: { phone: "لا يوجد حساب فعال بهذا الرقم. اطلب من الشخص إنشاء حساب أولاً ثم ادعُه." } };
+  if (member.id === user.id) return { errors: { phone: "لا يمكنك دعوة نفسك." } };
   if (member.role !== "client") return { errors: { phone: "لا يمكن إضافة حساب من فريق المنصة." } };
-  const [other] = await db
-    .select({ companyId: schema.companyMembers.companyId })
+  const memberships = await db
+    .select({ companyId: schema.companyMembers.companyId, active: schema.companyMembers.active })
     .from(schema.companyMembers)
-    .where(and(eq(schema.companyMembers.userId, member.id), eq(schema.companyMembers.active, true)));
-  if (other && other.companyId !== ctx.companyId) return { errors: { phone: "هذا الحساب عضو في شركة أخرى." } };
+    .where(eq(schema.companyMembers.userId, member.id));
+  if (memberships.some((m) => m.active && m.companyId === ctx.companyId)) return { errors: { phone: "هذا الشخص عضو في الفريق بالفعل. لتغيير دوره استخدم «تغيير الدور» في جدول الفريق." } };
+  if (memberships.some((m) => m.active && m.companyId !== ctx.companyId)) return { errors: { phone: "هذا الحساب عضو في شركة أخرى." } };
   if (member.accountType === "engineer") {
     const [ep] = await db.select({ s: schema.engineerProfiles.status }).from(schema.engineerProfiles).where(eq(schema.engineerProfiles.userId, member.id));
     if (ep) return { errors: { phone: "هذا الحساب مهندس مستقل بملف خاص. لا يُضاف لشركة في هذه المرحلة." } };
   }
-  await db
-    .insert(schema.companyMembers)
-    .values({ companyId: ctx.companyId, userId: member.id, role, publicTitle: str(fd, "publicTitle", 80) || null, isPublic: fd.get("isPublic") === "on" })
-    .onConflictDoUpdate({
-      target: [schema.companyMembers.companyId, schema.companyMembers.userId],
-      set: { role, active: true, publicTitle: str(fd, "publicTitle", 80) || null, isPublic: fd.get("isPublic") === "on" },
-    });
-  await audit(user.id, "company.member_added", "company_profile", ctx.companyId, { member: member.id, role });
+  await expireInvitations(and(eq(schema.companyInvitations.companyId, ctx.companyId), eq(schema.companyInvitations.inviteeId, member.id)));
+  const [pending] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.companyInvitations)
+    .where(and(eq(schema.companyInvitations.companyId, ctx.companyId), eq(schema.companyInvitations.status, "pending")));
+  if (pending.n >= MAX_PENDING_INVITES) return { errors: { form: `وصلت إلى حد ${MAX_PENDING_INVITES} دعوة معلّقة. ألغِ بعضها أو انتظر الردود.` } };
+  const [co] = await db.select({ name: schema.companyProfiles.name }).from(schema.companyProfiles).where(eq(schema.companyProfiles.id, ctx.companyId));
+  let inv: { id: string } | undefined;
+  try {
+    [inv] = await db
+      .insert(schema.companyInvitations)
+      .values({
+        companyId: ctx.companyId,
+        inviteeId: member.id,
+        role,
+        publicTitle: str(fd, "publicTitle", 80) || null,
+        isPublic: fd.get("isPublic") === "on",
+        invitedBy: user.id,
+        expiresAt: new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000),
+      })
+      .returning({ id: schema.companyInvitations.id });
+  } catch (e) {
+    if (pgCode(e) === "23505") return { errors: { phone: "توجد دعوة قائمة لهذا الرقم بانتظار الرد." } };
+    throw e;
+  }
+  await notifyMarket([member.id], {
+    type: "company_invitation",
+    title: `دعوة للانضمام إلى فريق ${co?.name ?? "شركة"}`,
+    body: `الدور: ${COMPANY_ROLE_LABELS[role]}. لا تُضاف إلى الفريق إلا بعد قبولك. تنتهي الدعوة بعد ${INVITE_DAYS} أيام.`,
+    link: "/invitations",
+  });
+  await audit(user.id, "company.invitation_sent", "company_profile", ctx.companyId, { invitation: inv?.id, invitee: member.id, role });
+  refresh();
   return { saved: true };
+}
+
+/** تعليم الدعوات المعلّقة التي انتهت مدتها بـ«منتهية» (لا حذف) */
+async function expireInvitations(where: ReturnType<typeof and>) {
+  const db = await getDb();
+  await db
+    .update(schema.companyInvitations)
+    .set({ status: "expired" })
+    .where(and(where, eq(schema.companyInvitations.status, "pending"), lte(schema.companyInvitations.expiresAt, sql`now()`)));
+}
+
+/** إلغاء دعوة معلّقة (المالك أو المدير؛ دعوات المديرين للمالك فقط) */
+export async function cancelInvitation(fd: FormData) {
+  const user = await requireUser(undefined, "/provider/team");
+  const ctx = await providerContext(user);
+  if (ctx.kind !== "company" || !ctx.canEdit) return;
+  const id = str(fd, "invitationId", 40);
+  if (!UUID_RE.test(id)) return;
+  const db = await getDb();
+  const [inv] = await db
+    .select()
+    .from(schema.companyInvitations)
+    .where(and(eq(schema.companyInvitations.id, id), eq(schema.companyInvitations.companyId, ctx.companyId)));
+  if (!inv || inv.status !== "pending" || !canManageRole(ctx.role, inv.role)) return;
+  const done = await db
+    .update(schema.companyInvitations)
+    .set({ status: "cancelled", respondedAt: new Date(), cancelledBy: user.id })
+    .where(and(eq(schema.companyInvitations.id, id), eq(schema.companyInvitations.status, "pending")))
+    .returning({ id: schema.companyInvitations.id });
+  if (!done.length) return;
+  await audit(user.id, "company.invitation_cancelled", "company_profile", ctx.companyId, { invitation: id, invitee: inv.inviteeId });
+  refresh();
+}
+
+/** رد المدعو على الدعوة: قبول (ينشئ العضوية) أو رفض */
+export async function respondInvitation(input: { invitationId: string; accept: boolean }) {
+  return run(async () => {
+    const user = await requireUser(undefined, "/invitations");
+    const id = String(input?.invitationId ?? "");
+    const accept = input?.accept === true;
+    const db = await getDb();
+    const [inv] = UUID_RE.test(id)
+      ? await db
+          .select()
+          .from(schema.companyInvitations)
+          .where(and(eq(schema.companyInvitations.id, id), eq(schema.companyInvitations.inviteeId, user.id)))
+      : [];
+    // دعوة شخص آخر تُعامل كأنها غير موجودة
+    if (!inv) throw new ActionError("الدعوة غير موجودة.");
+    if (inv.status === "cancelled") throw new ActionError("ألغت الشركة هذه الدعوة.");
+    if (inv.status === "accepted" || inv.status === "declined") throw new ActionError("سبق الرد على هذه الدعوة.");
+    if (inv.status === "expired" || inv.expiresAt.getTime() <= Date.now()) {
+      await expireInvitations(eq(schema.companyInvitations.id, inv.id));
+      throw new ActionError("انتهت صلاحية الدعوة. اطلب من الشركة دعوة جديدة.");
+    }
+    const [co] = await db.select({ name: schema.companyProfiles.name }).from(schema.companyProfiles).where(eq(schema.companyProfiles.id, inv.companyId));
+
+    if (!accept) {
+      const done = await db
+        .update(schema.companyInvitations)
+        .set({ status: "declined", respondedAt: new Date() })
+        .where(and(eq(schema.companyInvitations.id, inv.id), eq(schema.companyInvitations.status, "pending")))
+        .returning({ id: schema.companyInvitations.id });
+      if (!done.length) throw new ActionError("سبق الرد على هذه الدعوة.");
+      await notifyMarket([inv.invitedBy], { type: "company_invitation_declined", title: `رُفضت دعوة الانضمام إلى ${co?.name ?? "الشركة"}`, link: "/provider/team" });
+      await audit(user.id, "company.invitation_declined", "company_profile", inv.companyId, { invitation: inv.id });
+      refresh();
+      return { joined: false };
+    }
+
+    // شروط الانضمام (نفس سياسة الإضافة السابقة) — يُعاد فحصها وقت القبول
+    if (user.role !== "client") throw new ActionError("لا يمكن لحساب من فريق المنصة الانضمام إلى شركة.");
+    if (user.accountType === "engineer") {
+      const [ep] = await db.select({ s: schema.engineerProfiles.status }).from(schema.engineerProfiles).where(eq(schema.engineerProfiles.userId, user.id));
+      if (ep) throw new ActionError("حسابك مهندس مستقل بملف خاص، ولا يُضاف لشركة في هذه المرحلة.");
+    }
+    const memberships = await db
+      .select({ companyId: schema.companyMembers.companyId, active: schema.companyMembers.active })
+      .from(schema.companyMembers)
+      .where(eq(schema.companyMembers.userId, user.id));
+    if (memberships.some((m) => m.active && m.companyId !== inv.companyId)) throw new ActionError("أنت عضو في شركة أخرى. لا يمكن الانضمام إلى شركتين.");
+    if (memberships.some((m) => m.active && m.companyId === inv.companyId)) throw new ActionError("أنت عضو في هذه الشركة بالفعل.");
+    const existing = memberships.some((m) => m.companyId === inv.companyId);
+
+    try {
+      await db.transaction(async (tx) => {
+        await allowMemberChange(tx, user.id);
+        const done = await tx
+          .update(schema.companyInvitations)
+          .set({ status: "accepted", respondedAt: new Date() })
+          .where(and(eq(schema.companyInvitations.id, inv.id), eq(schema.companyInvitations.status, "pending")))
+          .returning({ id: schema.companyInvitations.id });
+        if (!done.length) throw new ActionError("سبق الرد على هذه الدعوة.");
+        const row = { role: inv.role, active: true, publicTitle: inv.publicTitle, isPublic: inv.isPublic };
+        if (existing)
+          // عضو سابق معطّل في الشركة نفسها: يعود بالدور الذي قبله في الدعوة
+          await tx.update(schema.companyMembers).set(row).where(and(eq(schema.companyMembers.companyId, inv.companyId), eq(schema.companyMembers.userId, user.id)));
+        else await tx.insert(schema.companyMembers).values({ companyId: inv.companyId, userId: user.id, ...row });
+      });
+    } catch (e) {
+      if (e instanceof ActionError) throw e;
+      if (pgCode(e) === "23505") throw new ActionError("أنت عضو في شركة أخرى. لا يمكن الانضمام إلى شركتين.");
+      const msg = String((e as { message?: string })?.message ?? "") + String((e as { cause?: { message?: string } })?.cause?.message ?? "");
+      if (msg.includes("invitation expired")) throw new ActionError("انتهت صلاحية الدعوة. اطلب من الشركة دعوة جديدة.");
+      throw e;
+    }
+    await notifyMarket([inv.invitedBy], { type: "company_invitation_accepted", title: `قُبلت دعوة الانضمام إلى ${co?.name ?? "الشركة"}`, body: `الدور: ${COMPANY_ROLE_LABELS[inv.role]}`, link: "/provider/team" });
+    await audit(user.id, "company.invitation_accepted", "company_profile", inv.companyId, { invitation: inv.id, role: inv.role });
+    refresh();
+    return { joined: true };
+  });
+}
+
+/**
+ * الإجراء الوحيد لتغيير دور عضو. لا يمس المالك، ولا يغيّر المدير دور مدير آخر أو دوره هو،
+ * والترقية إلى مدير للمالك فقط. محمي أيضاً في القاعدة.
+ */
+export async function changeMemberRole(fd: FormData) {
+  const user = await requireUser(undefined, "/provider/team");
+  const ctx = await providerContext(user);
+  if (ctx.kind !== "company" || !ctx.canEdit) return;
+  const memberId = str(fd, "userId", 40);
+  const role = str(fd, "role") as MemberRole;
+  if (!UUID_RE.test(memberId) || !ROLES.includes(role) || memberId === user.id) return;
+  const db = await getDb();
+  const [m] = await db.select().from(schema.companyMembers).where(and(eq(schema.companyMembers.companyId, ctx.companyId), eq(schema.companyMembers.userId, memberId)));
+  if (!m || m.role === "owner" || m.role === role) return;
+  if (!canManageRole(ctx.role, m.role) || !canManageRole(ctx.role, role)) return;
+  await db.transaction(async (tx) => {
+    await allowMemberChange(tx, user.id);
+    await tx
+      .update(schema.companyMembers)
+      .set({ role })
+      .where(and(eq(schema.companyMembers.companyId, ctx.companyId), eq(schema.companyMembers.userId, memberId), eq(schema.companyMembers.role, m.role)));
+  });
+  await audit(user.id, "company.member_role_changed", "company_profile", ctx.companyId, { member: memberId, from: m.role, to: role });
+  refresh();
 }
 
 export async function updateMember(fd: FormData) {
@@ -289,8 +479,20 @@ export async function updateMember(fd: FormData) {
   if (m.role === "manager" && ctx.role !== "owner") return;
   const op = str(fd, "op");
   if (op === "deactivate") await db.update(schema.companyMembers).set({ active: false, isPublic: false }).where(and(eq(schema.companyMembers.companyId, ctx.companyId), eq(schema.companyMembers.userId, memberId)));
-  else if (op === "activate") await db.update(schema.companyMembers).set({ active: true }).where(and(eq(schema.companyMembers.companyId, ctx.companyId), eq(schema.companyMembers.userId, memberId)));
-  else if (op === "togglePublic") await db.update(schema.companyMembers).set({ isPublic: !m.isPublic }).where(and(eq(schema.companyMembers.companyId, ctx.companyId), eq(schema.companyMembers.userId, memberId)));
+  else if (op === "activate") {
+    // لا عضوية فعّالة في شركتين (محمي أيضاً بقيد فريد في القاعدة)
+    const [other] = await db
+      .select({ c: schema.companyMembers.companyId })
+      .from(schema.companyMembers)
+      .where(and(eq(schema.companyMembers.userId, memberId), eq(schema.companyMembers.active, true), ne(schema.companyMembers.companyId, ctx.companyId)));
+    if (other) return;
+    try {
+      await db.update(schema.companyMembers).set({ active: true }).where(and(eq(schema.companyMembers.companyId, ctx.companyId), eq(schema.companyMembers.userId, memberId)));
+    } catch (e) {
+      if (pgCode(e) === "23505") return;
+      throw e;
+    }
+  } else if (op === "togglePublic") await db.update(schema.companyMembers).set({ isPublic: !m.isPublic }).where(and(eq(schema.companyMembers.companyId, ctx.companyId), eq(schema.companyMembers.userId, memberId)));
   else return;
   await audit(user.id, `company.member_${op}`, "company_profile", ctx.companyId, { member: memberId });
   refresh();

@@ -1,4 +1,5 @@
-import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./schema";
 
 /**
@@ -177,7 +178,51 @@ export const companyMembers = pgTable(
     active: boolean("active").notNull().default(true),
     createdAt,
   },
-  (t) => [primaryKey({ columns: [t.companyId, t.userId] }), index("company_members_user_idx").on(t.userId)],
+  (t) => [
+    primaryKey({ columns: [t.companyId, t.userId] }),
+    index("company_members_user_idx").on(t.userId),
+    // مالك واحد لكل شركة، وعضوية فعّالة واحدة لكل مستخدم (سياسة: لا عضوية في شركتين)
+    uniqueIndex("company_members_one_owner_uq").on(t.companyId).where(sql`role = 'owner'`),
+    uniqueIndex("company_members_one_active_uq").on(t.userId).where(sql`active`),
+  ],
+);
+
+/**
+ * دعوات الانضمام إلى فريق الشركة: المالك أو المدير يدعو، والعضو يقبل أو يرفض.
+ * لا تُنشأ العضوية إلا بقبول المدعو قبل انتهاء الدعوة. لا تُحذف الدعوات (سجل) — مشغّل في القاعدة.
+ * تغيير الأدوار وإنشاء العضويات محميّان في القاعدة (مشغّل ies_company_member_guard في 0014).
+ */
+export const companyInvitationStatus = pgEnum("company_invitation_status", ["pending", "accepted", "declined", "cancelled", "expired"]);
+
+export const companyInvitations = pgTable(
+  "company_invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companyProfiles.id, { onDelete: "cascade" }),
+    inviteeId: uuid("invitee_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: companyRole("role").notNull(),
+    publicTitle: text("public_title"),
+    isPublic: boolean("is_public").notNull().default(false),
+    invitedBy: uuid("invited_by")
+      .notNull()
+      .references(() => users.id),
+    status: companyInvitationStatus("status").notNull().default("pending"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    /** من ألغى الدعوة (المالك أو المدير) */
+    cancelledBy: uuid("cancelled_by").references(() => users.id),
+    createdAt,
+  },
+  (t) => [
+    index("company_invitations_invitee_idx").on(t.inviteeId, t.status),
+    index("company_invitations_company_idx").on(t.companyId, t.status),
+    uniqueIndex("company_invitations_pending_uq").on(t.companyId, t.inviteeId).where(sql`status = 'pending'`),
+    check("company_invitations_role_ck", sql`${t.role} <> 'owner'`),
+  ],
 );
 
 export const companyServices = pgTable(
