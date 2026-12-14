@@ -1,0 +1,1002 @@
+[
+ {
+  "tool": "materials",
+  "function": "wall",
+  "input": {
+   "length": 10,
+   "height": 3,
+   "thickness_cm": 24,
+   "openings_m2": 2.4
+  },
+  "expected": {
+   "area_m2": 27.6,
+   "volume_m3": 6.62,
+   "bricks_per_m3": 376.47,
+   "bricks": 2619,
+   "mortar_wet_m3": 1.54,
+   "cement_kg": 734.98,
+   "cement_bags": 15,
+   "sand_m3": 1.53
+  },
+  "note": "جدار 24 مع شباك 2×1.2"
+ },
+ {
+  "tool": "materials",
+  "function": "wall",
+  "input": {
+   "length": 6,
+   "height": 3,
+   "thickness_cm": 12
+  },
+  "expected": {
+   "area_m2": 18.0,
+   "volume_m3": 2.16,
+   "bricks_per_m3": 376.47,
+   "bricks": 854,
+   "mortar_wet_m3": 0.5,
+   "cement_kg": 239.67,
+   "cement_bags": 5,
+   "sand_m3": 0.5
+  },
+  "note": "قاطع 12 بدون فتحات"
+ },
+ {
+  "tool": "materials",
+  "function": "block_wall",
+  "input": {
+   "length": 10,
+   "height": 3,
+   "openings_m2": 2.4
+  },
+  "expected": {
+   "area_m2": 27.6,
+   "blocks_per_m2": 11.61,
+   "blocks": 337,
+   "mortar_wet_m3": 0.42,
+   "cement_kg": 199.83,
+   "cement_bags": 4,
+   "sand_m3": 0.42
+  },
+  "note": "جدار بلوك 40×20×20"
+ },
+ {
+  "tool": "materials",
+  "function": "concrete",
+  "input": {
+   "volume_m3": 12.5,
+   "grade": "C25",
+   "site_mix": true
+  },
+  "expected": {
+   "volume_m3": 12.5,
+   "with_waste_m3": 12.88,
+   "cement_kg": 5191.2,
+   "cement_bags": 104,
+   "sand_m3": 5.41,
+   "gravel_m3": 10.81
+  },
+  "note": "صبة سقف خلطة موقعية"
+ },
+ {
+  "tool": "materials",
+  "function": "concrete",
+  "input": {
+   "volume_m3": 12.5,
+   "grade": "C25",
+   "site_mix": false
+  },
+  "expected": {
+   "volume_m3": 12.5,
+   "order_m3": 13.0,
+   "grade": "C25"
+  },
+  "note": "خرسانة جاهزة: الطلب يقرب لنصف متر"
+ },
+ {
+  "tool": "materials",
+  "function": "plaster",
+  "input": {
+   "area_m2": 100,
+   "kind": "cement"
+  },
+  "expected": {
+   "area_m2": 100.0,
+   "wet_m3": 2.1,
+   "cement_kg": 1005.48,
+   "cement_bags": 21,
+   "sand_m3": 2.09
+  },
+  "note": "لبخ سمنتي 2 سم"
+ },
+ {
+  "tool": "materials",
+  "function": "plaster",
+  "input": {
+   "area_m2": 100,
+   "kind": "gypsum"
+  },
+  "expected": {
+   "area_m2": 100.0,
+   "gypsum_kg": 1650.0,
+   "gypsum_bags": 66
+  },
+  "note": "بياض جص 1.5 سم"
+ },
+ {
+  "tool": "rebar",
+  "function": "kg_per_m",
+  "input": {
+   "d": 16
+  },
+  "expected": 1.5802469135802468,
+  "note": "وزن متر قضيب 16"
+ },
+ {
+  "tool": "rebar",
+  "function": "stirrup_length",
+  "input": {
+   "b_mm": 250,
+   "h_mm": 500,
+   "cover_mm": 40,
+   "d_mm": 10
+  },
+  "expected": 1350,
+  "note": "طول أتري 25×50"
+ },
+ {
+  "tool": "rebar",
+  "function": "bbs_slab+bbs_beam+bbs_column",
+  "input": "slab 5x4 d12@150 cover20; beam 5m 25x50 3T16/4B16 st10@150; column 3.2m 30x30 6d16 tie8@150",
+  "expected": {
+   "rows": [
+    {
+     "mark": "S-X",
+     "d": 12,
+     "n": 27,
+     "len_mm": 5248
+    },
+    {
+     "mark": "S-Y",
+     "d": 12,
+     "n": 34,
+     "len_mm": 4248
+    },
+    {
+     "mark": "B-T",
+     "d": 16,
+     "n": 3,
+     "len_mm": 5904
+    },
+    {
+     "mark": "B-B",
+     "d": 16,
+     "n": 4,
+     "len_mm": 5904
+    },
+    {
+     "mark": "B-ST",
+     "d": 10,
+     "n": 34,
+     "len_mm": 1350
+    },
+    {
+     "mark": "C-V",
+     "d": 16,
+     "n": 6,
+     "len_mm": 4600
+    },
+    {
+     "mark": "C-T",
+     "d": 8,
+     "n": 22,
+     "len_mm": 1046
+    }
+   ],
+   "summary": {
+    "by_diameter": [
+     {
+      "d": 8,
+      "total_m": 23.01,
+      "kg": 9.09,
+      "stock_bars_12m": 2,
+      "cut_waste_pct": 4.12,
+      "kg_purchased": 9.48
+     },
+     {
+      "d": 10,
+      "total_m": 45.9,
+      "kg": 28.33,
+      "stock_bars_12m": 5,
+      "cut_waste_pct": 23.5,
+      "kg_purchased": 37.04
+     },
+     {
+      "d": 12,
+      "total_m": 286.13,
+      "kg": 254.34,
+      "stock_bars_12m": 31,
+      "cut_waste_pct": 23.08,
+      "kg_purchased": 330.67
+     },
+     {
+      "d": 16,
+      "total_m": 68.93,
+      "kg": 108.92,
+      "stock_bars_12m": 7,
+      "cut_waste_pct": 17.94,
+      "kg_purchased": 132.74
+     }
+    ],
+    "net_kg": 400.68,
+    "binding_wire_kg": 4.01
+   }
+  },
+  "note": "جدول تفريد مع خطة قص 12 م"
+ },
+ {
+  "tool": "rebar",
+  "function": "cutting_plan",
+  "input": {
+   "pieces_mm": [
+    5000,
+    5000,
+    4000,
+    4000,
+    3000,
+    2500,
+    2500,
+    2000
+   ],
+   "stock_mm": 12000
+  },
+  "expected": {
+   "bars": 3,
+   "waste_pct": 22.22
+  },
+  "note": ""
+ },
+ {
+  "tool": "finishes",
+  "function": "room_finishes",
+  "input": {
+   "L": 4,
+   "W": 5,
+   "H": 3,
+   "doors": [
+    [
+     0.9,
+     2.1
+    ]
+   ],
+   "windows": [
+    [
+     1.5,
+     1.2
+    ]
+   ],
+   "floor_tile": [
+    0.6,
+    0.6
+   ],
+   "pattern": "straight"
+  },
+  "expected": {
+   "floor_m2": 20.0,
+   "floor_tiles_m2": 21.4,
+   "floor_tiles_pcs": 60,
+   "floor_tile_boxes": 15,
+   "adhesive_kg": 100.0,
+   "grout_kg": 8.0,
+   "walls_net_m2": 50.31,
+   "wall_tiles_m2": 0.0,
+   "plaster_m2": 70.31,
+   "paint_m2": 70.31,
+   "paint_l": 13.42,
+   "primer_l": 7.03,
+   "skirting_m": 18.3
+  },
+  "note": "غرفة نوم 4×5"
+ },
+ {
+  "tool": "finishes",
+  "function": "room_finishes",
+  "input": {
+   "L": 2.5,
+   "W": 2,
+   "H": 3,
+   "doors": [
+    [
+     0.8,
+     2.1
+    ]
+   ],
+   "windows": [
+    [
+     0.6,
+     0.6
+    ]
+   ],
+   "floor_tile": [
+    0.3,
+    0.3
+   ],
+   "wall_tile_h": 2.4,
+   "tile_box_m2": 1.08
+  },
+  "expected": {
+   "floor_m2": 5.0,
+   "floor_tiles_m2": 5.35,
+   "floor_tiles_pcs": 60,
+   "floor_tile_boxes": 5,
+   "adhesive_kg": 25.0,
+   "grout_kg": 2.0,
+   "walls_net_m2": 24.96,
+   "wall_tiles_m2": 21.31,
+   "plaster_m2": 29.96,
+   "paint_m2": 10.04,
+   "paint_l": 1.92,
+   "primer_l": 1.0,
+   "skirting_m": 8.77
+  },
+  "note": "حمام بكاشي 2.4 م"
+ },
+ {
+  "tool": "stairs",
+  "function": "stairs",
+  "input": {
+   "floor_to_floor_m": 3.3,
+   "width_m": 1.2,
+   "kind": "U"
+  },
+  "expected": {
+   "risers": 20,
+   "riser_m": 0.165,
+   "tread_m": 0.28,
+   "treads": 18,
+   "risers_per_flight": [
+    10,
+    10
+   ],
+   "blondel_m": 0.61,
+   "plan_length_m": 3.72,
+   "waist_m": 0.15,
+   "concrete_m3": 2.02,
+   "checks": {
+    "riser_ok": true,
+    "blondel_ok": true,
+    "max_risers_per_flight_ok": true
+   }
+  },
+  "note": "درج U لطابق 3.3"
+ },
+ {
+  "tool": "stairs",
+  "function": "stairs",
+  "input": {
+   "floor_to_floor_m": 3.0,
+   "width_m": 1.0,
+   "kind": "straight"
+  },
+  "expected": {
+   "risers": 18,
+   "riser_m": 0.1667,
+   "tread_m": 0.28,
+   "treads": 17,
+   "risers_per_flight": [
+    18
+   ],
+   "blondel_m": 0.613,
+   "plan_length_m": 4.76,
+   "waist_m": 0.26,
+   "concrete_m3": 1.86,
+   "checks": {
+    "riser_ok": true,
+    "blondel_ok": true,
+    "max_risers_per_flight_ok": false
+   }
+  },
+  "note": "درج مستقيم 3.0"
+ },
+ {
+  "tool": "cooling",
+  "function": "cooling_room",
+  "input": {
+   "city": "basra",
+   "L": 4,
+   "W": 5,
+   "H": 3,
+   "ext_walls": [
+    {
+     "length": 5,
+     "orient": "W"
+    }
+   ],
+   "windows": [
+    {
+     "w": 1.5,
+     "h": 1.2,
+     "orient": "W"
+    }
+   ],
+   "roof_exposed": true
+  },
+  "expected": {
+   "components_w": {
+    "walls": 897.6,
+    "roof": 1886.0,
+    "glass": 765.76,
+    "people": 260.0,
+    "lights": 160.0,
+    "equipment": 150.0,
+    "infiltration": 360.36
+   },
+   "total_w": 5519.02,
+   "btu_h": 18831,
+   "tons": 1.57,
+   "recommend_t3_ton": 2,
+   "recommend_standard_ton": 2,
+   "w_per_m2": 275.95
+  },
+  "note": "غرفة سطح غربية بالبصرة"
+ },
+ {
+  "tool": "cooling",
+  "function": "cooling_room",
+  "input": {
+   "city": "baghdad",
+   "L": 4,
+   "W": 4,
+   "H": 3,
+   "ext_walls": [
+    {
+     "length": 4,
+     "orient": "N"
+    }
+   ],
+   "windows": [
+    {
+     "w": 1.2,
+     "h": 1.2,
+     "orient": "N"
+    }
+   ],
+   "roof_exposed": false
+  },
+  "expected": {
+   "components_w": {
+    "walls": 506.88,
+    "roof": 0.0,
+    "glass": 279.54,
+    "people": 260.0,
+    "lights": 128.0,
+    "equipment": 150.0,
+    "infiltration": 266.11
+   },
+   "total_w": 1837.06,
+   "btu_h": 6268,
+   "tons": 0.52,
+   "recommend_t3_ton": 1,
+   "recommend_standard_ton": 1,
+   "w_per_m2": 114.82
+  },
+  "note": "غرفة شمالية طابق أرضي ببغداد"
+ },
+ {
+  "tool": "cooling",
+  "function": "cooling_room",
+  "input": {
+   "city": "basra",
+   "L": 6,
+   "W": 5,
+   "H": 3.2,
+   "ext_walls": [
+    {
+     "length": 6,
+     "orient": "S"
+    },
+    {
+     "length": 5,
+     "orient": "W"
+    }
+   ],
+   "windows": [
+    {
+     "w": 2,
+     "h": 1.5,
+     "orient": "S"
+    }
+   ],
+   "roof_exposed": true,
+   "people": 5,
+   "insulated_roof": true,
+   "glass": "double_clear"
+  },
+  "expected": {
+   "components_w": {
+    "walls": 2027.6,
+    "roof": 676.5,
+    "glass": 527.87,
+    "people": 650.0,
+    "lights": 240.0,
+    "equipment": 150.0,
+    "infiltration": 576.58
+   },
+   "total_w": 5973.4,
+   "btu_h": 20381,
+   "tons": 1.7,
+   "recommend_t3_ton": 2,
+   "recommend_standard_ton": 2,
+   "w_per_m2": 199.11
+  },
+  "note": "صالة سطح بعزل سقف وزجاج مزدوج"
+ },
+ {
+  "tool": "power",
+  "function": "generator_amps",
+  "input": {
+   "items": [
+    {
+     "key": "ac_inverter_1_5t",
+     "qty": 2,
+     "hours_day": 8,
+     "hours_night": 6
+    },
+    {
+     "key": "fridge",
+     "qty": 1,
+     "hours_day": 12,
+     "hours_night": 12
+    },
+    {
+     "key": "air_cooler",
+     "qty": 1,
+     "hours_day": 6,
+     "hours_night": 0
+    },
+    {
+     "key": "lights_led_10",
+     "qty": 1,
+     "hours_day": 0,
+     "hours_night": 6
+    },
+    {
+     "key": "tv",
+     "qty": 1,
+     "hours_day": 3,
+     "hours_night": 3
+    },
+    {
+     "key": "water_pump_1hp",
+     "qty": 1,
+     "hours_day": 1,
+     "hours_night": 0,
+     "simultaneous": false
+    },
+    {
+     "key": "router_chargers",
+     "qty": 1,
+     "hours_day": 12,
+     "hours_night": 12
+    }
+   ]
+  },
+  "expected": {
+   "peak_w": 3940.0,
+   "running_amps": 19.9,
+   "start_amps": 21.92,
+   "subscribe_amps": 20
+  },
+  "note": "بيت: سبلتين إنفرتر 1.5 + ثلاجة + مبردة"
+ },
+ {
+  "tool": "power",
+  "function": "solar",
+  "input": {
+   "items": [
+    {
+     "key": "ac_inverter_1_5t",
+     "qty": 2,
+     "hours_day": 8,
+     "hours_night": 6
+    },
+    {
+     "key": "fridge",
+     "qty": 1,
+     "hours_day": 12,
+     "hours_night": 12
+    },
+    {
+     "key": "air_cooler",
+     "qty": 1,
+     "hours_day": 6,
+     "hours_night": 0
+    },
+    {
+     "key": "lights_led_10",
+     "qty": 1,
+     "hours_day": 0,
+     "hours_night": 6
+    },
+    {
+     "key": "tv",
+     "qty": 1,
+     "hours_day": 3,
+     "hours_night": 3
+    },
+    {
+     "key": "water_pump_1hp",
+     "qty": 1,
+     "hours_day": 1,
+     "hours_night": 0,
+     "simultaneous": false
+    },
+    {
+     "key": "router_chargers",
+     "qty": 1,
+     "hours_day": 12,
+     "hours_night": 12
+    }
+   ],
+   "city": "basra",
+   "battery": "lithium",
+   "design": "summer"
+  },
+  "expected": {
+   "daily_energy_kwh": 37.61,
+   "night_energy_kwh": 16.08,
+   "pv_kwp": 5.25,
+   "panels": 10,
+   "panel_w": 580,
+   "roof_area_m2": 36.0,
+   "battery_kwh": 19.21,
+   "battery_ah_at_v": 401,
+   "system_v": 48,
+   "inverter_kw": 5,
+   "design_yield_kwh_per_kwp": 8.41
+  },
+  "note": "منظومة شمسية صيفية بالبصرة"
+ },
+ {
+  "tool": "water",
+  "function": "water_system",
+  "input": {
+   "persons": 6,
+   "static_head_m": 9
+  },
+  "expected": {
+   "need_l": 1200,
+   "tanks": 1,
+   "tank_l": 1500,
+   "storage_l": 1500,
+   "flow_l_min": 25.0,
+   "head_m": 15.8,
+   "pump_kw": 0.144,
+   "pump_hp": 0.5
+  },
+  "note": "عائلة 6 أشخاص، خزان على سطح طابقين"
+ },
+ {
+  "tool": "water",
+  "function": "septic",
+  "input": {
+   "persons": 6
+  },
+  "expected": {
+   "liquid_m3": 1.35,
+   "sludge_m3": 0.48,
+   "volume_m3": 2.0,
+   "liquid_depth_m": 1.5,
+   "inner_L_m": 1.48,
+   "inner_W_m": 0.9,
+   "total_depth_m": 1.8,
+   "chamber1_L_m": 0.99,
+   "chamber2_L_m": 0.49
+  },
+  "note": "سبتتنك 6 أشخاص"
+ },
+ {
+  "tool": "bids",
+  "function": "compare_bids",
+  "input": {
+   "items": [
+    {
+     "id": "1",
+     "desc": "حفر",
+     "unit": "م3",
+     "qty": 100
+    },
+    {
+     "id": "2",
+     "desc": "خرسانة",
+     "unit": "م3",
+     "qty": 50
+    },
+    {
+     "id": "3",
+     "desc": "طابوق",
+     "unit": "م3",
+     "qty": 80
+    }
+   ],
+   "bids": {
+    "أ": {
+     "1": {
+      "rate": 8000
+     },
+     "2": {
+      "rate": 210000
+     },
+     "3": {
+      "rate": 160000,
+      "amount": 12000000
+     }
+    },
+    "ب": {
+     "1": {
+      "rate": 7000
+     },
+     "2": {
+      "rate": 190000
+     },
+     "3": {
+      "rate": 150000
+     }
+    },
+    "ج": {
+     "1": {
+      "rate": 12000
+     },
+     "2": {
+      "rate": 140000
+     }
+    }
+   }
+  },
+  "expected": {
+   "bidders": {
+    "أ": {
+     "corrected_total": 24100000.0,
+     "arithmetic_corrections": 1,
+     "missing_items": 0,
+     "evaluated_total": 24100000.0,
+     "complete": true,
+     "rank": 3,
+     "vs_lowest_pct": 14.76
+    },
+    "ب": {
+     "corrected_total": 22200000.0,
+     "arithmetic_corrections": 0,
+     "missing_items": 0,
+     "evaluated_total": 22200000.0,
+     "complete": true,
+     "rank": 2,
+     "vs_lowest_pct": 5.71
+    },
+    "ج": {
+     "corrected_total": 8200000.0,
+     "arithmetic_corrections": 0,
+     "missing_items": 1,
+     "evaluated_total": 21000000.0,
+     "complete": false,
+     "rank": 1,
+     "vs_lowest_pct": 0.0
+    }
+   },
+   "flags": [
+    {
+     "bidder": "أ",
+     "item": "3",
+     "type": "arithmetic",
+     "stated": 12000000,
+     "corrected": 12800000
+    },
+    {
+     "bidder": "ج",
+     "item": "3",
+     "type": "missing"
+    },
+    {
+     "bidder": "ج",
+     "item": "1",
+     "type": "high",
+     "deviation_pct": 50.0
+    },
+    {
+     "bidder": "ج",
+     "item": "2",
+     "type": "low",
+     "deviation_pct": -26.32
+    }
+   ]
+  },
+  "note": "3 عروض: خطأ حسابي، بند ناقص، أسعار شاذة"
+ },
+ {
+  "tool": "payment",
+  "function": "payment_certificate",
+  "input": {
+   "boq": [
+    {
+     "id": "1",
+     "qty": 100,
+     "rate": 8000
+    },
+    {
+     "id": "2",
+     "qty": 50,
+     "rate": 200000
+    },
+    {
+     "id": "3",
+     "qty": 80,
+     "rate": 150000
+    }
+   ],
+   "progress_prev": {
+    "1": 100,
+    "2": 20
+   },
+   "progress_now": {
+    "1": 100,
+    "2": 45,
+    "3": 30
+   },
+   "advance_pct": 0.1
+  },
+  "expected": {
+   "rows": [
+    {
+     "id": "1",
+     "prev_amt": 800000.0,
+     "cum_amt": 800000.0,
+     "this_amt": 0.0,
+     "cum_pct_of_item": 100.0
+    },
+    {
+     "id": "2",
+     "prev_amt": 4000000.0,
+     "cum_amt": 9000000.0,
+     "this_amt": 5000000.0,
+     "cum_pct_of_item": 90.0
+    },
+    {
+     "id": "3",
+     "prev_amt": 0.0,
+     "cum_amt": 4500000.0,
+     "this_amt": 4500000.0,
+     "cum_pct_of_item": 37.5
+    }
+   ],
+   "cumulative_gross": 14300000.0,
+   "previous_gross": 4800000.0,
+   "this_gross": 9500000.0,
+   "retention_this": 660000.0,
+   "retention_cum": 1140000.0,
+   "advance_recovery_this": 950000.0,
+   "tax_this": 0.0,
+   "other_deductions": 0.0,
+   "net_payable": 7890000.0,
+   "net_in_words": "فقط سبعة ملايين وثمانمائة وتسعون ألف دينار عراقي لا غير",
+   "progress_pct": 62.72
+  },
+  "note": "المستخلص الثاني"
+ },
+ {
+  "tool": "payment",
+  "function": "tafqeet",
+  "input": {
+   "amount": 12345000
+  },
+  "expected": "فقط اثنا عشر مليون وثلاثمائة وخمسة وأربعون ألف دينار عراقي لا غير",
+  "note": ""
+ },
+ {
+  "tool": "payment",
+  "function": "tafqeet",
+  "input": {
+   "amount": 2002500
+  },
+  "expected": "فقط مليونان وألفان وخمسمائة دينار عراقي لا غير",
+  "note": ""
+ },
+ {
+  "tool": "payment",
+  "function": "tafqeet",
+  "input": {
+   "amount": 1000000
+  },
+  "expected": "فقط مليون دينار عراقي لا غير",
+  "note": ""
+ },
+ {
+  "tool": "cost",
+  "function": "built_area",
+  "input": {
+   "floors": 2,
+   "floor_area": 160,
+   "balconies_m2": 12,
+   "fence_m": 52,
+   "parapet_m": 52
+  },
+  "expected": 352.0,
+  "note": ""
+ },
+ {
+  "tool": "cost",
+  "function": "cost_estimate",
+  "input": {
+   "floors": 2,
+   "floor_area": 180,
+   "finish": "medium",
+   "soil": "normal",
+   "fence_m": 56
+  },
+  "expected": {
+   "ziraa_m2": 388.0,
+   "quantities": {
+    "concrete_m3": 135.0,
+    "blinding_m3": 19.8,
+    "steel_t": 13.25,
+    "masonry_m3": 158.23,
+    "bricks": 62548,
+    "cement_t": 79.53,
+    "sand_m3": 107.28,
+    "gravel_m3": 135.64,
+    "steel_kg_per_m2": 36.8,
+    "concrete_m3_per_m2": 0.375
+   },
+   "cost": {
+    "skeleton_materials": 57325080,
+    "skeleton_labor": 38800000,
+    "contractor_overhead_profit": 14418762,
+    "skeleton_per_m2_ziraa": 284907,
+    "finishing": 126000000,
+    "contingency": 23654384,
+    "total": 260198226,
+    "low": 234178404,
+    "high": 286218049,
+    "per_m2_ziraa": 670614
+   }
+  },
+  "note": "بيت 10×18 طابقين — بأسعار اختبار فقط"
+ },
+ {
+  "tool": "cost",
+  "function": "cost_estimate",
+  "input": {
+   "floors": 2,
+   "floor_area": 180,
+   "finish": "medium",
+   "soil": "weak",
+   "fence_m": 56
+  },
+  "expected": {
+   "ziraa_m2": 388.0,
+   "quantities": {
+    "concrete_m3": 171.0,
+    "blinding_m3": 19.8,
+    "steel_t": 16.94,
+    "masonry_m3": 158.23,
+    "bricks": 62548,
+    "cement_t": 94.48,
+    "sand_m3": 122.85,
+    "gravel_m3": 166.79,
+    "steel_kg_per_m2": 47.05,
+    "concrete_m3_per_m2": 0.475
+   },
+   "cost": {
+    "skeleton_materials": 65588199,
+    "skeleton_labor": 38800000,
+    "contractor_overhead_profit": 15658230,
+    "skeleton_per_m2_ziraa": 309398,
+    "finishing": 126000000,
+    "contingency": 24604643,
+    "total": 270651072,
+    "low": 243585965,
+    "high": 297716179,
+    "per_m2_ziraa": 697554
+   }
+  },
+  "note": "نفس البيت على تربة ضعيفة (حصيرة)"
+ }
+]

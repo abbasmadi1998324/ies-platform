@@ -22,6 +22,9 @@ const GROUPS = [
     items: [
       { href: "/admin/settings", label: "الإعدادات", icon: "Settings" },
       { href: "/admin/takeoff-rates", label: "مكتبة حصر الكميات", icon: "Calculator" },
+      { href: "/admin/tools-settings", label: "إعدادات الأدوات", icon: "Settings" },
+      { href: "/admin/prices", label: "مؤشر الأسعار", icon: "ListChecks" },
+      { href: "/admin/tools-access", label: "صلاحيات الأدوات", icon: "BadgeCheck" },
     ],
   },
   {

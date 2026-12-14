@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const fx = JSON.parse(readFileSync(resolve(process.argv[2]), "utf8"));
 const OUT = process.argv[3] ? resolve(process.argv[3]) : null;
 const WEB = process.env.E2E_WEB_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const BASE = "http://localhost:3000";
+const BASE = process.env.E2E_BASE ?? "http://localhost:3000";
 const A = fx.accounts;
 const log = [];
 const check = (name, ok, extra) => { log.push({ name, ok: !!ok }); console.log(ok ? "✓" : "✗", name, ok ? "" : JSON.stringify(extra ?? "").slice(0, 300)); };
@@ -27,7 +27,7 @@ await html(null, "/login");
 await html("LEGACY", `/requests/new/quantities?id=${fx.legacyDraft}`);
 const man = JSON.parse(readFileSync(join(WEB, ".next", "dev", "server", "server-reference-manifest.json"), "utf8"));
 const ACT = {};
-for (const [id, v] of Object.entries(man.node)) if (["lib/actions/account.ts", "lib/actions/wizard.ts"].includes(v.filename)) ACT[v.exportedName] = id;
+for (const [id, v] of Object.entries(man.node)) if (["lib/actions/account.ts", "lib/actions/wizard.ts"].some((f) => (v.filename || "").replaceAll("\\", "/").endsWith(f))) ACT[v.exportedName] = id;
 check("معرّفات الإجراءات متاحة (الدخول والمسودة)", !!(ACT.passwordLogin && ACT.saveDraft), Object.keys(ACT));
 const parse = (t) => { const l = t.split("\n").find((x) => x.startsWith("1:{")); try { return l ? JSON.parse(l.slice(2)) : { raw: t.slice(-200) }; } catch { return { raw: l?.slice(0, 200) }; } };
 

@@ -10,6 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:security": "node tests/run.mjs",
     "test:quantities": "tsx --test tests/quantities/*.test.mts",
+    "test:tools": "tsx --test tests/tools/*.test.mts",
+    "e2e:fresh": "node scripts/e2e-fresh.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
   },

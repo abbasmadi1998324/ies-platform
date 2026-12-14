@@ -1,0 +1,33 @@
+{
+ "$warning": "للاختبارات فقط (مبنية على 900$/طن حديد × 1690، سمنت شفق 120 ألف/طن، والباقي افتراض). لا تُستعمل في الإنتاج.",
+ "rebar_ton": {
+  "value": 1521000
+ },
+ "cement_ton": {
+  "value": 120000
+ },
+ "sand_m3": {
+  "value": 15000
+ },
+ "gravel_m3": {
+  "value": 20000
+ },
+ "brick_1000": {
+  "value": 200000
+ },
+ "formwork_misc_unit": {
+  "value": 30000
+ },
+ "labor_skeleton_m2": {
+  "value": 100000
+ },
+ "finish_economic_m2": {
+  "value": 250000
+ },
+ "finish_medium_m2": {
+  "value": 350000
+ },
+ "finish_luxury_m2": {
+  "value": 600000
+ }
+}

@@ -1,0 +1,751 @@
+{
+ "$version": "1.0",
+ "$date": "2026-12-14",
+ "currency": "IQD",
+ "$note": "كل القيم قابلة للتعديل من لوحة الإدارة. الأسعار value=null عمداً: تُعبّأ من السوق المحلي قبل إطلاق أدوات الكلفة، وتُحدَّث أسبوعياً عبر مؤشر الأسعار.",
+ "sources": {
+  "shafaq_2026_09": "https://shafaq.com/ar/كوردســتانيات/بال-رقام-ارتفاع-سعار-ال-سمنت-والحديد-في-العراق",
+  "kulfa_2026_06": "https://kulfa.app/blog_post.php?slug=house-building-cost-iraq-2026",
+  "bunyan_2026": "https://bunyaniraq.com/guides/building-cost-per-meter",
+  "aljazeera_2026_11": "https://www.aljazeera.net/misc/2026/11/27/درسنا-20-عاما-لتنتهي-بالعمالة-خريجوا",
+  "profilesolar_basra": "https://profilesolar.com/locations/Iraq/Basra/",
+  "aci318_19": "ACI 318-19 (cover Table 20.5.1.3.1, hooks 25.3, test frequency 26.12.2)",
+  "cosit": "https://cosit.gov.iq — نشرة أسعار المواد الإنشائية وأجور العاملين (رسمية، سنوية)"
+ },
+ "usd_iqd": {
+  "value": 1690,
+  "note": "السوق الموازي ديسمبر 2026 (166–171 ألف لكل 100 دولار). يُحدَّث يومياً/أسبوعياً.",
+  "source": "964media.com"
+ },
+ "prices": {
+  "rebar_ton": {
+   "value": null,
+   "unit": "دينار/طن",
+   "reference_range": "800–1000 دولار/طن (كلفة، حزيران 2026)؛ 520→550 دولار/طن سعر معمل (شفق، أيلول 2026)",
+   "source": [
+    "kulfa_2026_06",
+    "shafaq_2026_09"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "cement_ton": {
+   "value": null,
+   "unit": "دينار/طن",
+   "reference_range": "معبأ 80→120 ألف دينار/طن (شفق، أيلول 2026)؛ 90–130 دولار/طن (كلفة)",
+   "source": [
+    "shafaq_2026_09",
+    "kulfa_2026_06"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "brick_1000": {
+   "value": null,
+   "unit": "دينار/1000 طابوقة",
+   "reference_range": "غير متوفر بمصدر منشور حديث — يُؤخذ من المعامل/الموردين",
+   "source": [
+    "cosit"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "block_1000": {
+   "value": null,
+   "unit": "دينار/1000 بلوكة",
+   "reference_range": "يُؤخذ من الموردين",
+   "source": [
+    "cosit"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "sand_m3": {
+   "value": null,
+   "unit": "دينار/م³",
+   "reference_range": "يُؤخذ من الموردين (عادةً بالسيارة)",
+   "source": [
+    "cosit"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "gravel_m3": {
+   "value": null,
+   "unit": "دينار/م³",
+   "reference_range": "يُؤخذ من الموردين",
+   "source": [
+    "cosit"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "readymix_c25_m3": {
+   "value": null,
+   "unit": "دينار/م³",
+   "reference_range": "يُؤخذ من معامل الخرسانة الجاهزة",
+   "source": [
+    "cosit"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "formwork_misc_unit": {
+   "value": null,
+   "unit": "دينار/م² سقف",
+   "reference_range": "قالب، مسامير، ماء، نقل، مواد مساعدة",
+   "source": [],
+   "confidence": "must_confirm_locally"
+  },
+  "labor_skeleton_m2": {
+   "value": null,
+   "unit": "دينار/م² ذرعة",
+   "reference_range": "حوالي 100 ألف/م² عمل فقط للهيكل (كلفة، حزيران 2026)",
+   "source": [
+    "kulfa_2026_06"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "labor_worker_day": {
+   "value": null,
+   "unit": "دينار/يوم",
+   "reference_range": "25–35 ألف للعامل (الجزيرة، تشرين الثاني 2026)",
+   "source": [
+    "aljazeera_2026_11"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "labor_mason_day": {
+   "value": null,
+   "unit": "دينار/يوم",
+   "reference_range": "يُؤخذ من السوق",
+   "source": [],
+   "confidence": "must_confirm_locally"
+  },
+  "finish_economic_m2": {
+   "value": null,
+   "unit": "دينار/م²",
+   "reference_range": "تسليم مفتاح اقتصادي 420–700 ألف/م² ناقص الهيكل 350–500 ألف",
+   "source": [
+    "bunyan_2026",
+    "kulfa_2026_06"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "finish_medium_m2": {
+   "value": null,
+   "unit": "دينار/م²",
+   "reference_range": "تسليم مفتاح متوسط 560–850 ألف/م² ناقص الهيكل",
+   "source": [
+    "bunyan_2026",
+    "kulfa_2026_06"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "finish_luxury_m2": {
+   "value": null,
+   "unit": "دينار/م²",
+   "reference_range": "فاخر 850 ألف – أكثر من مليون/م² ناقص الهيكل",
+   "source": [
+    "bunyan_2026",
+    "kulfa_2026_06"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "tile_porcelain_m2": {
+   "value": null,
+   "unit": "دينار/م²",
+   "reference_range": "هندي 10–16$، تركي 15–22$ (كلفة)",
+   "source": [
+    "kulfa_2026_06"
+   ],
+   "confidence": "must_confirm_locally"
+  },
+  "paint_l": {
+   "value": null,
+   "unit": "دينار/لتر",
+   "reference_range": "يُؤخذ من السوق",
+   "source": [],
+   "confidence": "must_confirm_locally"
+  },
+  "gypsum_bag": {
+   "value": null,
+   "unit": "دينار/كيس",
+   "reference_range": "يُؤخذ من السوق",
+   "source": [],
+   "confidence": "must_confirm_locally"
+  }
+ },
+ "market_check_per_m2": {
+  "skeleton_materials_and_labor": [
+   350000,
+   500000
+  ],
+  "turnkey_economic": [
+   420000,
+   700000
+  ],
+  "turnkey_medium": [
+   560000,
+   850000
+  ],
+  "turnkey_luxury": [
+   850000,
+   1100000
+  ],
+  "by_city_medium": {
+   "baghdad": [
+    650000,
+    950000
+   ],
+   "basra": [
+    580000,
+    850000
+   ],
+   "mosul": [
+    600000,
+    880000
+   ],
+   "erbil": [
+    750000,
+    1100000
+   ]
+  },
+  "source": [
+   "kulfa_2026_06",
+   "bunyan_2026"
+  ],
+  "use": "فحص معقولية فقط — إذا خرجت نتيجة الأداة عن المدى يظهر تنبيه للإدارة"
+ },
+ "governorates": {
+  "baghdad": {
+   "price_factor": 1
+  },
+  "basra": {
+   "price_factor": 1
+  },
+  "nineveh": {
+   "price_factor": 1
+  },
+  "erbil": {
+   "price_factor": 1
+  },
+  "najaf": {
+   "price_factor": 1
+  },
+  "karbala": {
+   "price_factor": 1
+  },
+  "dhiqar": {
+   "price_factor": 1
+  },
+  "maysan": {
+   "price_factor": 1
+  },
+  "babil": {
+   "price_factor": 1
+  },
+  "kirkuk": {
+   "price_factor": 1
+  },
+  "anbar": {
+   "price_factor": 1
+  },
+  "diyala": {
+   "price_factor": 1
+  },
+  "wasit": {
+   "price_factor": 1
+  },
+  "qadisiyah": {
+   "price_factor": 1
+  },
+  "muthanna": {
+   "price_factor": 1
+  },
+  "salahaddin": {
+   "price_factor": 1
+  },
+  "duhok": {
+   "price_factor": 1
+  },
+  "sulaymaniyah": {
+   "price_factor": 1
+  }
+ },
+ "cities": {
+  "basra": {
+   "design_db_c": 50,
+   "latent_factor": 0.12,
+   "pv_kwh_per_kwp_day": {
+    "winter": 4.2,
+    "spring": 7.26,
+    "summer": 8.41,
+    "autumn": 5.68
+   },
+   "pv_source": "profilesolar_basra"
+  },
+  "baghdad": {
+   "design_db_c": 48,
+   "latent_factor": 0.05,
+   "pv_kwh_per_kwp_day": {
+    "winter": 4,
+    "spring": 7,
+    "summer": 8,
+    "autumn": 5.5
+   },
+   "pv_source": "to_confirm"
+  },
+  "nasiriyah": {
+   "design_db_c": 49,
+   "latent_factor": 0.07,
+   "pv_kwh_per_kwp_day": {
+    "winter": 4.2,
+    "spring": 7.2,
+    "summer": 8.3,
+    "autumn": 5.6
+   },
+   "pv_source": "to_confirm"
+  },
+  "najaf": {
+   "design_db_c": 48,
+   "latent_factor": 0.05,
+   "pv_kwh_per_kwp_day": {
+    "winter": 4.1,
+    "spring": 7.1,
+    "summer": 8.2,
+    "autumn": 5.6
+   },
+   "pv_source": "to_confirm"
+  },
+  "mosul": {
+   "design_db_c": 45,
+   "latent_factor": 0.04,
+   "pv_kwh_per_kwp_day": {
+    "winter": 3.4,
+    "spring": 6.6,
+    "summer": 8,
+    "autumn": 5.2
+   },
+   "pv_source": "to_confirm"
+  },
+  "erbil": {
+   "design_db_c": 44,
+   "latent_factor": 0.04,
+   "pv_kwh_per_kwp_day": {
+    "winter": 3.4,
+    "spring": 6.6,
+    "summer": 8,
+    "autumn": 5.2
+   },
+   "pv_source": "to_confirm"
+  },
+  "kirkuk": {
+   "design_db_c": 46,
+   "latent_factor": 0.04,
+   "pv_kwh_per_kwp_day": {
+    "winter": 3.6,
+    "spring": 6.8,
+    "summer": 8,
+    "autumn": 5.3
+   },
+   "pv_source": "to_confirm"
+  },
+  "$note": "درجات التصميم تقريبية (قريبة من قيم 0.4% لـ ASHRAE). أرقام الطاقة الشمسية للبصرة من profilesolar، والبقية تقديرية تُؤكَّد من PVGIS أو Global Solar Atlas قبل الإطلاق."
+ },
+ "ziraa": {
+  "balcony_factor": 0.5,
+  "fence_m_per_m2": 4,
+  "parapet_m_per_m2": 4,
+  "courtyard_free_m2": 6,
+  "$note": "طريقة الذرعة الشائعة بالعراق: الطوابق كاملة، البلكونات نصف، كل 4 م من السياج أو ستارة السطح = 1 م² (بعض المقاولين 2 م). تُكتب طريقة القياس في العقد.",
+  "source": "kulfa_2026_06"
+ },
+ "appliances": {
+  "ac_inverter_1t": {
+   "ar": "سبلت إنفرتر 1 طن",
+   "w": 1100,
+   "duty": 0.7,
+   "surge": 1
+  },
+  "ac_inverter_1_5t": {
+   "ar": "سبلت إنفرتر 1.5 طن",
+   "w": 1600,
+   "duty": 0.7,
+   "surge": 1
+  },
+  "ac_inverter_2t": {
+   "ar": "سبلت إنفرتر 2 طن",
+   "w": 2100,
+   "duty": 0.7,
+   "surge": 1
+  },
+  "ac_standard_1_5t": {
+   "ar": "سبلت عادي 1.5 طن",
+   "w": 1900,
+   "duty": 0.8,
+   "surge": 3
+  },
+  "ac_standard_2t": {
+   "ar": "سبلت عادي 2 طن",
+   "w": 2500,
+   "duty": 0.8,
+   "surge": 3
+  },
+  "air_cooler": {
+   "ar": "مبردة هواء",
+   "w": 250,
+   "duty": 1,
+   "surge": 2
+  },
+  "fridge": {
+   "ar": "ثلاجة",
+   "w": 200,
+   "duty": 0.4,
+   "surge": 3
+  },
+  "freezer": {
+   "ar": "مجمدة",
+   "w": 250,
+   "duty": 0.5,
+   "surge": 3
+  },
+  "washer": {
+   "ar": "غسالة",
+   "w": 500,
+   "duty": 0.5,
+   "surge": 2
+  },
+  "water_pump_1hp": {
+   "ar": "ماطور ماء 1 حصان",
+   "w": 750,
+   "duty": 0.25,
+   "surge": 3
+  },
+  "water_heater": {
+   "ar": "سخان ماء كهربائي",
+   "w": 2000,
+   "duty": 0.5,
+   "surge": 1
+  },
+  "lights_led_10": {
+   "ar": "إنارة LED (10 نقاط)",
+   "w": 120,
+   "duty": 1,
+   "surge": 1
+  },
+  "tv": {
+   "ar": "تلفزيون",
+   "w": 120,
+   "duty": 1,
+   "surge": 1
+  },
+  "fan": {
+   "ar": "مروحة",
+   "w": 70,
+   "duty": 1,
+   "surge": 1.5
+  },
+  "microwave": {
+   "ar": "مايكرويف",
+   "w": 1200,
+   "duty": 1,
+   "surge": 1
+  },
+  "router_chargers": {
+   "ar": "راوتر وشواحن",
+   "w": 50,
+   "duty": 1,
+   "surge": 1
+  },
+  "$note": "قدرة السبلت عند حرارة خارجية 46–50 م°. duty = نسبة التشغيل الفعلي. القيم الافتراضية تُعدَّل من المستخدم إذا عنده لوحة الجهاز."
+ },
+ "coefficients": {
+  "cement_density_kg_m3": 1440,
+  "cement_bag_kg": 50,
+  "brick_iraqi_cm": [
+   24,
+   11.5,
+   7.5
+  ],
+  "block_cm": [
+   40,
+   20,
+   20
+  ],
+  "mortar_joint_cm": 1,
+  "brick_hole_ratio": 0,
+  "waste_brick": 0.05,
+  "waste_mortar": 0.05,
+  "waste_concrete": 0.03,
+  "waste_gypsum": 0.1,
+  "waste_paint": 0.05,
+  "mix_mortar": [
+   1,
+   3
+  ],
+  "mix_plaster": [
+   1,
+   3
+  ],
+  "dry_factor_mortar": 1.33,
+  "dry_factor_concrete": 1.54,
+  "concrete_mixes": {
+   "C15": [
+    1,
+    3,
+    6
+   ],
+   "C20": [
+    1,
+    2,
+    4
+   ],
+   "C25": [
+    1,
+    1.5,
+    3
+   ]
+  },
+  "plaster_cement_mm": 20,
+  "plaster_gypsum_mm": 15,
+  "gypsum_kg_per_m2_mm": 1,
+  "gypsum_bag_kg": 25,
+  "tile_waste": {
+   "straight": 0.07,
+   "diagonal": 0.15,
+   "large_format": 0.1
+  },
+  "tile_adhesive_kg_m2": 5,
+  "grout_kg_m2": 0.4,
+  "paint_coverage_m2_l": 11,
+  "primer_coverage_m2_l": 10,
+  "truck_m3": {
+   "sand": 12,
+   "gravel": 12
+  },
+  "stock_length_m": 12,
+  "lap_factor_d": 50,
+  "binding_wire_kg_per_t": 10,
+  "cover_mm": {
+   "cast_against_earth": 75,
+   "exposed_ge16": 50,
+   "exposed_lt16": 40,
+   "slab_interior": 20,
+   "beam_column_interior": 40
+  },
+  "stair": {
+   "riser_min": 0.15,
+   "riser_max": 0.18,
+   "tread_min": 0.27,
+   "tread_max": 0.3,
+   "blondel_min": 0.6,
+   "blondel_max": 0.65,
+   "max_risers_per_flight": 16,
+   "headroom_min_m": 2.05
+  },
+  "voltage": 220,
+  "pf": 0.9,
+  "generator_amp_steps": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12,
+   15,
+   20,
+   25,
+   30,
+   40
+  ],
+  "cooling": {
+   "indoor_c": 24,
+   "U": {
+    "wall_brick24_plastered": 2,
+    "wall_insulated": 0.6,
+    "roof_slab_tiled": 2.3,
+    "roof_insulated": 0.55
+   },
+   "etd_add": {
+    "N": 0,
+    "NE": 3,
+    "E": 5,
+    "SE": 4,
+    "S": 3,
+    "SW": 6,
+    "W": 8,
+    "NW": 4,
+    "roof": 15
+   },
+   "shgf": {
+    "N": 130,
+    "NE": 450,
+    "E": 650,
+    "SE": 450,
+    "S": 280,
+    "SW": 520,
+    "W": 650,
+    "NW": 450,
+    "H": 800
+   },
+   "glass": {
+    "single_clear": {
+     "U": 5.8,
+     "sc": 1
+    },
+    "double_clear": {
+     "U": 2.9,
+     "sc": 0.85
+    },
+    "reflective": {
+     "U": 5.6,
+     "sc": 0.5
+    },
+    "double_lowe": {
+     "U": 1.8,
+     "sc": 0.5
+    }
+   },
+   "shade": {
+    "none": 1,
+    "curtain": 0.65,
+    "external": 0.3
+   },
+   "clf": 0.65,
+   "person_w": 130,
+   "light_w_m2": 8,
+   "kitchen_w": 1200,
+   "air_w_per_m3K": 0.33,
+   "ach": 0.7,
+   "safety": 0.1,
+   "non_t3_derate": 0.85,
+   "unit_sizes_ton": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4,
+    5
+   ]
+  },
+  "solar": {
+   "panel_w": 580,
+   "m2_per_panel": 3.6,
+   "inverter_eff": 0.93,
+   "extra_losses": 0.9,
+   "inverter_margin": 1.25,
+   "inverter_surge_factor": 2,
+   "inverter_sizes_kw": [
+    3,
+    5,
+    6,
+    8,
+    10,
+    12,
+    15,
+    20
+   ],
+   "battery": {
+    "lithium": {
+     "dod": 0.9,
+     "round_trip": 0.95
+    },
+    "lead_acid": {
+     "dod": 0.5,
+     "round_trip": 0.8
+    }
+   }
+  },
+  "water": {
+   "lpcd": 200,
+   "storage_days": 1,
+   "tank_sizes_l": [
+    500,
+    1000,
+    1500,
+    2000,
+    3000,
+    5000
+   ],
+   "friction_ratio": 0.2,
+   "residual_head_m": 5,
+   "pump_eff": 0.45,
+   "pump_hp_steps": [
+    0.5,
+    0.75,
+    1,
+    1.5,
+    2,
+    3
+   ]
+  },
+  "septic": {
+   "sewage_lpcd": 150,
+   "retention_days": 1.5,
+   "sludge_l_person_year": 40,
+   "desludge_years": 2,
+   "min_volume_m3": 2,
+   "liquid_depth_m": 1.5,
+   "freeboard_m": 0.3,
+   "length_to_width": 3,
+   "min_width_m": 0.9
+  },
+  "bid_outlier_band": 0.25,
+  "retention_pct": 0.1,
+  "retention_cap_pct": 0.05,
+  "contingency": 0.1,
+  "cost_band": 0.1,
+  "model": {
+   "slab_beam_m3_per_m2": 0.22,
+   "column_m3_per_m2": 0.03,
+   "foundation_m3_per_m2_footprint": {
+    "normal": 0.25,
+    "weak": 0.45
+   },
+   "steel_kg_m3": {
+    "slab_beam": 100,
+    "column": 160,
+    "foundation": {
+     "normal": 80,
+     "weak": 90
+    }
+   },
+   "floor_height_m": 3.2,
+   "slab_t_m": 0.15,
+   "ext_opening_ratio": 0.15,
+   "int_opening_ratio": 0.1,
+   "int_wall_m_per_m2": 0.35,
+   "parapet_h_m": 1,
+   "fence_h_m": 2.5,
+   "formwork_misc_per_m2": 1
+  },
+  "productivity": {
+   "brick_24_m3_per_team_day": 2.5,
+   "plaster_m2_per_team_day": 30,
+   "tiling_m2_per_team_day": 18,
+   "formwork_slab_m2_per_team_day": 40,
+   "rebar_t_per_team_day": 1,
+   "slab_props_days": 14,
+   "column_formwork_days": 1,
+   "pour_cure_min_days": 7,
+   "$note": "فريق = خلفة + عاملين. تُعايَر من بيانات المنصة الفعلية بعد أول 20 مشروع."
+  },
+  "concrete_tests": {
+   "$source": "ACI 318-19 26.12.2.1",
+   "per_day": 1,
+   "per_m3": 110,
+   "per_m2_slab": 460,
+   "cubes_per_set": 3
+  },
+  "contractor_overhead_profit": 0.15
+ },
+ "price_index": {
+  "window_days": 14,
+  "fresh_days": 14,
+  "stale_days": 30,
+  "iqr_k": 1.5,
+  "verified_min_reports": 3,
+  "verified_min_suppliers": 1,
+  "trend_window_days": 14,
+  "allow_governorate_fallback": false,
+  "fallback_base": "baghdad",
+  "$note": "مؤشر الأسعار (الأداة 14): الوسيط لآخر window_days بعد إزالة الشاذ (Q1−k×IQR، Q3+k×IQR بأرباع خطية مثل QUARTILE.INC). «موثّق» ≥ verified_min_reports منها ≥ verified_min_suppliers مورد، «قديم» بعد stale_days ولا يُستعمل في الكلفة. الرجوع لسعر محافظة أخرى معطّل إلا بتفعيل صريح من الإدارة."
+ }
+}
