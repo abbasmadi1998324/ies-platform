@@ -1,0 +1,65 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FileUp, Loader2 } from "lucide-react";
+import { btn } from "@/components/ui/controls";
+import { directUpload } from "@/components/uploads/directUpload";
+import { finishPlanUpload, startPlanUpload } from "@/lib/actions/uploads";
+
+/** رفع المخطط عبر مسار الرفع المباشر الموجود (نفس الحدود اليومية لأداة الحصر الحالية) */
+export default function PlanUpload({ maxMb, perDay }: { maxMb: number; perDay: number }) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+
+  async function upload(file: File) {
+    setError(null);
+    setBusy(true);
+    setProgress(0);
+    try {
+      const r = await directUpload(file, () => startPlanUpload({ name: file.name, size: file.size }), finishPlanUpload, setProgress);
+      router.push(`/quantities/plan/${r.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "تعذّر رفع المخطط. حاول مجدداً.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="ies-card space-y-4 p-5" aria-labelledby="upload-title">
+      <h2 id="upload-title" className="text-base font-semibold text-primary">
+        رفع المخطط
+      </h2>
+      <ul className="list-disc space-y-1 ps-5 text-sm text-muted">
+        <li>أفضل النتائج: ملف DWG أو DXF، أو PDF مصدَّر مباشرة من برنامج الرسم.</li>
+        <li>الـ PDF الممسوح ضوئياً يُعرض ويُعايَر يدوياً، لكن لا تُقرأ منه الأبعاد آلياً.</li>
+        <li>
+          الحد الأقصى {maxMb} ميغابايت للملف، و{perDay} ملفاً في اليوم.
+        </li>
+      </ul>
+      <input
+        ref={input}
+        type="file"
+        accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png,.webp"
+        className="sr-only"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void upload(f);
+          e.target.value = "";
+        }}
+      />
+      <button type="button" className={btn.primary} disabled={busy} onClick={() => input.current?.click()}>
+        {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <FileUp aria-hidden className="size-4" />}
+        {busy ? `جارٍ الرفع ${progress}%` : "اختر ملف المخطط"}
+      </button>
+      {error && (
+        <p role="alert" className="rounded-sm bg-danger-soft px-3 py-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}

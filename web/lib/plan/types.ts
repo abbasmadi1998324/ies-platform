@@ -39,6 +39,9 @@ export type Drawing = {
   bbox: { x0: number; y0: number; x1: number; y1: number };
   /** للصور والـ PDF المصوّر: أبعاد الصورة بالبكسل */
   raster?: { width: number; height: number };
+  /** عدد صفحات الملف (PDF) ورقم الصفحة المقروءة */
+  pages?: number;
+  page?: number;
   warnings: string[];
 };
 

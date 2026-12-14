@@ -6,7 +6,8 @@ import { cleanText } from "../text";
  * قارئ PDF عبر pdf.js (Apache-2.0):
  * - PDF متجهي: يستخرج الخطوط والأقواس (المنحنيات الدائرية) والنصوص بمواقعها، بإحداثيات الصفحة (نقطة، y للأسفل).
  * - PDF مصوّر (مسح ضوئي أو صورة مُدرجة): لا خطوط متجهة ⇐ يُعاد نوع pdf-raster مع صورة الصفحة للمعايرة والتتبع اليدوي.
- * يقرأ الصفحة الأولى فقط (يُطلب رفع صفحة المسقط وحدها عند تعدد الصفحات).
+ * يقرأ صفحة واحدة في كل مرة (opts.page، الافتراضي 1) ويعيد عدد صفحات الملف.
+ * opts.minVectorSegs: أقل عدد خطوط ليُعتبر الملف متجهياً (من الإعدادات؛ الافتراضي 40 كما كان).
  */
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -45,14 +46,17 @@ const norm = (a: number) => {
   return x;
 };
 
-export async function readPdf(bytes: Uint8Array): Promise<{ drawing: Drawing; pageImage?: { width: number; height: number; rgba: Uint8Array } }> {
+export async function readPdf(
+  bytes: Uint8Array,
+  opts: { page?: number; minVectorSegs?: number } = {},
+): Promise<{ drawing: Drawing; pageImage?: { width: number; height: number; rgba: Uint8Array } }> {
   const pdfjs = (await import("pdfjs-dist/legacy/build/pdf.mjs")) as Any;
   const { OPS } = pdfjs;
   const task = pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 });
   const doc = await task.promise;
   const warnings: string[] = [];
-  if (doc.numPages > 1) warnings.push(`الملف يحوي ${doc.numPages} صفحات: حُلّلت الصفحة الأولى فقط. ارفع صفحة كل مسقط منفصلة إن احتجت.`);
-  const page = await doc.getPage(1);
+  const pageNo = Math.min(Math.max(1, Math.floor(opts.page ?? 1)), doc.numPages);
+  const page = await doc.getPage(pageNo);
   const vp = page.getViewport({ scale: 1 });
   const V = vp.transform as M;
   const ops = await page.getOperatorList();
@@ -178,7 +182,7 @@ export async function readPdf(bytes: Uint8Array): Promise<{ drawing: Drawing; pa
   }
 
   const pts = [...segs.flatMap((s) => [s.a, s.b]), ...texts.map((t) => t.p)];
-  const vectorRich = segs.length >= 40;
+  const vectorRich = segs.length >= (opts.minVectorSegs ?? 40);
   const isRaster = !vectorRich && images > 0;
   const drawing: Drawing = {
     kind: isRaster ? "pdf-raster" : "pdf-vector",
@@ -190,6 +194,8 @@ export async function readPdf(bytes: Uint8Array): Promise<{ drawing: Drawing; pa
     blocks: [],
     bbox: pts.length && !isRaster ? bboxOf(pts) : { x0: 0, y0: 0, x1: vp.width, y1: vp.height },
     warnings,
+    pages: doc.numPages,
+    page: pageNo,
   };
 
   // PDF مصوّر: نستخرج أكبر صورة كخلفية للمعايرة والتتبع اليدوي

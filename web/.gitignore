@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test plans for the plan takeoff service (local only, never committed)
+/test-plans/
