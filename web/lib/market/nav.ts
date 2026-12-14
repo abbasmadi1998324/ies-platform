@@ -24,17 +24,31 @@ export const footerLinks = {
 } as const;
 
 /**
- * القائمة الرئيسية المجمّعة (المرحلة 1 — واجهة فقط). الأدوات والسوق هما الأساس التشغيلي فيظهران أولاً.
- * العناصر ذات status "soon" تُعرض «قريباً» ولا تحتوي نماذج أو تسجيلاً.
+ * القائمة الرئيسية (إعادة التصميم — ديسمبر 2026):
+ * الرئيسية · أدوات IES · السوق الهندسي · المهندسون والشركات · الأكاديمية · الوظائف · الموارد
+ * المجموعة بلا عناصر (items فارغة) تُعرض رابطاً مباشراً. العناصر ذات status "soon" تُعرض «قريباً» ولا تحتوي نماذج أو تسجيلاً.
  */
 export type NavItem = { label: string; href: string; description?: string; icon?: string; status?: "soon" | "partial" };
-export type NavGroup = { key: string; label: string; href: string; items: NavItem[]; footer?: NavItem };
+export type NavGroup = {
+  key: string;
+  label: string;
+  href: string;
+  items: NavItem[];
+  /** سطر تعريفي يظهر في عمود القائمة الكبيرة */
+  description?: string;
+  icon?: string;
+  status?: "soon" | "partial";
+  footer?: NavItem;
+};
 
 export const mainNav: NavGroup[] = [
+  { key: "home", label: "الرئيسية", href: "/", items: [], icon: "Home" },
   {
     key: "tools",
     label: "أدوات IES",
     href: "/tools",
+    icon: "Calculator",
+    description: "أدوات هندسية رقمية تعمل مباشرة من المتصفح، بلا تسجيل.",
     items: [
       { label: "حصر الكميات", href: "/quantities", description: "حصر تقديري من المخطط المعماري وفضاءاته", icon: "Calculator" },
       { label: "منشئ العقود", href: "/contracts", description: "مواصفات عقد مقاولة بصيغة عراقية وملف PDF", icon: "FileSignature" },
@@ -46,6 +60,8 @@ export const mainNav: NavGroup[] = [
     key: "market",
     label: "السوق الهندسي",
     href: "/services",
+    icon: "LayoutGrid",
+    description: "اطلب خدمة هندسية، قارن العروض، ووقّع اتفاقاً مكتوباً وتابع التنفيذ.",
     items: [
       { label: "جميع الخدمات", href: "/services", description: "عشرة أقسام من التصميم حتى الإشراف والمقاولات", icon: "LayoutGrid" },
       { label: "التخصصات الهندسية", href: "/specialties", description: "تصفح المهندسين والشركات حسب التخصص", icon: "Compass" },
@@ -58,19 +74,16 @@ export const mainNav: NavGroup[] = [
     key: "network",
     label: "المهندسون والشركات",
     href: "/engineers",
+    icon: "UserRound",
+    description: "ملفات مهنية بالتخصصات والخدمات والتقييمات وحالة التوثيق.",
     items: [
       { label: "المهندسون", href: "/engineers", description: "ملفات مهنية بالتخصصات والخدمات والتوثيق", icon: "UserRound" },
       { label: "الشركات والمكاتب", href: "/companies", description: "مكاتب هندسية وشركات تصميم ومقاولات", icon: "Building2" },
+      { label: "ابحث عن مهندس أو شركة", href: "/discover", description: "بحث وتصفية موحّدة بالتخصص والمحافظة والخبرة والتوثيق", icon: "Compass" },
     ],
+    footer: { label: "ابحث عن مهندس أو شركة", href: "/discover" },
   },
-  {
-    key: "grow",
-    label: "التعلّم والمهن",
-    href: "/academy",
-    items: [
-      { label: "الأكاديمية", href: "/academy", description: "دورات وورش وتطوير مهني", icon: "GraduationCap", status: "soon" },
-      { label: "الوظائف والتدريب", href: "/careers", description: "فرص عمل وتدريب للمهندسين والطلاب", icon: "Briefcase", status: "soon" },
-      { label: "الموارد والمنتجات", href: "/resources", description: "موارد مجانية اليوم، ومنتجات رقمية لاحقاً", icon: "Library", status: "partial" },
-    ],
-  },
+  { key: "academy", label: "الأكاديمية", href: "/academy", items: [], icon: "GraduationCap", status: "soon", description: "دورات وورش وتطوير مهني" },
+  { key: "careers", label: "الوظائف", href: "/careers", items: [], icon: "Briefcase", status: "soon", description: "فرص عمل وتدريب للمهندسين والطلاب" },
+  { key: "resources", label: "الموارد", href: "/resources", items: [], icon: "Library", status: "partial", description: "موارد مجانية اليوم، ومنتجات رقمية لاحقاً" },
 ];

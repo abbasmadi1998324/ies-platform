@@ -37,10 +37,10 @@ export default function ContractSpecControl({
         <StepType data={data} update={update} />
         {data.type && (
           <>
-            <div className="border-t border-charcoal/10 pt-8">
+            <div className="border-t border-line pt-8">
               <StepScope data={data} update={update} show={show} />
             </div>
-            <div className="border-t border-charcoal/10 pt-8">
+            <div className="border-t border-line pt-8">
               <StepItems data={data} update={update} show={show} showMissing={showMissing} />
             </div>
           </>

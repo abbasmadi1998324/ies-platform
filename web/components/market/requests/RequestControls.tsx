@@ -134,7 +134,7 @@ export function CancelRequest({ requestId, draft }: { requestId: string; draft: 
       </button>
     );
   return (
-    <div className="space-y-3 border border-danger/25 bg-danger/5 p-4">
+    <div className="space-y-3 border border-danger/25 bg-danger-soft p-4 rounded-lg">
       <label htmlFor="cancel-reason" className={labelClass}>
         سبب الإلغاء {draft ? "(اختياري)" : ""}
       </label>
@@ -190,7 +190,7 @@ export function ProposalDecision({ proposalId, canAccept, canRevise }: { proposa
         </button>
       </div>
       {mode && (
-        <div className="space-y-3 border border-charcoal/10 bg-sand p-4">
+        <div className="space-y-3 border border-line bg-sand p-4 rounded-lg">
           {mode === "accept" ? (
             <p className="text-sm leading-7 text-charcoal">بقبول هذا العرض تتوقف بقية العروض ويُبلَّغ أصحابها. الخطوة التالية إعداد الاتفاق وموافقة الطرفين عليه قبل الدفع والتنفيذ.</p>
           ) : null}

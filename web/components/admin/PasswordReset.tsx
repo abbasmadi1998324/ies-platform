@@ -29,7 +29,7 @@ export default function PasswordReset({ userId, disabled }: { userId: string; di
         كلمة مرور مؤقتة
       </button>
       {temp && (
-        <p role="status" className="mt-1 border border-dashed border-gold bg-gold/10 p-2 text-charcoal">
+        <p role="status" className="mt-1 border border-dashed border-ies-gold bg-ies-gold/10 p-2 text-charcoal">
           الكلمة المؤقتة (لن تظهر مجدداً): <strong dir="ltr" className="select-all font-mono">{temp}</strong>
         </p>
       )}

@@ -60,17 +60,17 @@ async function ClientRequests() {
     <div className="space-y-10">
       {needsMe.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-bold text-charcoal">بانتظار إجراء منك ({needsMe.length})</h2>
+          <h2 className="mb-3 text-sm font-semibold text-primary">بانتظار إجراء منك ({needsMe.length})</h2>
           <RequestsTable rows={needsMe} viewer="client" empty="" />
         </section>
       )}
       <section>
-        <h2 className="mb-3 text-sm font-bold text-charcoal">قيد المعالجة ({active.length})</h2>
+        <h2 className="mb-3 text-sm font-semibold text-primary">قيد المعالجة ({active.length})</h2>
         <RequestsTable rows={active} viewer="client" empty="لا توجد طلبات قيد المعالجة." />
       </section>
       {closed.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-bold text-charcoal">المغلقة ({closed.length})</h2>
+          <h2 className="mb-3 text-sm font-semibold text-primary">المغلقة ({closed.length})</h2>
           <RequestsTable rows={closed} viewer="client" empty="" />
         </section>
       )}

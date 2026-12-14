@@ -33,21 +33,21 @@ async function Content() {
   return (
     <ProviderShell title="وثائق التحقق" current="/provider/verification" company={p.kind === "company"}>
       <div className="space-y-6">
-        <p className="flex gap-2 border border-charcoal/10 bg-sand p-4 text-sm leading-7 text-charcoal">
+        <p className="flex gap-2 border border-line bg-sand p-4 text-sm leading-7 text-charcoal rounded-lg">
           <Lock aria-hidden className="mt-1 size-4 shrink-0 text-gold-ink" />
           الوثائق خاصة: يطّلع عليها فريق التحقق في المنصة فقط ولا تظهر في صفحتك العامة. ارفع نسخاً واضحة. التوثيق يعني أن المنصة اطّلعت على الوثائق، ولا يغني عن المسؤولية المهنية والموافقات الرسمية.
         </p>
         {canEdit && storageDriver() !== "none" && (
-          <section className="border border-charcoal/10 bg-white p-6">
+          <section className="ies-card p-6">
             <DocUploader kinds={kinds} />
           </section>
         )}
         {storageDriver() === "none" && <p className="text-sm text-warn">خدمة تخزين الملفات غير مفعّلة حالياً.</p>}
-        <section className="border border-charcoal/10 bg-white">
+        <section className="ies-card">
           {docs.length === 0 ? (
             <p className="p-6 text-sm text-muted">لم تُرفع وثائق بعد.</p>
           ) : (
-            <ul className="divide-y divide-charcoal/10">
+            <ul className="divide-y divide-line">
               {docs.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                   <div>

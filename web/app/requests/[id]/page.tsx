@@ -156,7 +156,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
         title: "مطلوب منك استكمال بيانات",
         body: (
           <div>
-            {lastInfoEvent?.e.message && <p className="mb-4 whitespace-pre-line border-s-2 border-gold bg-sand p-4 text-sm leading-7">{lastInfoEvent.e.message}</p>}
+            {lastInfoEvent?.e.message && <p className="mb-4 whitespace-pre-line border-s-2 border-ies-gold bg-sand p-4 text-sm leading-7">{lastInfoEvent.e.message}</p>}
             <Link href={`/requests/new/${req.serviceCode}?id=${req.id}`} className={btn.primary}>
               <Pencil aria-hidden className="size-4" /> استكمال البيانات وإعادة الإرسال
             </Link>
@@ -226,7 +226,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
         title: `مراجعة الجودة — الإصدار ${pendingQa.version}`,
         body: (
           <div>
-            {pendingQa.note && <p className="mb-4 border-s-2 border-gold bg-sand p-3 text-sm">ملاحظة المهندس: {pendingQa.note}</p>}
+            {pendingQa.note && <p className="mb-4 border-s-2 border-ies-gold bg-sand p-3 text-sm">ملاحظة المهندس: {pendingQa.note}</p>}
             <p className="mb-4 text-sm text-muted">راجع ملفات الإصدار والبنود/الملاحظات في قسم المخرجات أدناه قبل القرار.</p>
             <QaForm deliverableId={pendingQa.id} />
           </div>
@@ -294,7 +294,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
       <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-8">
           {sp.sent === "1" && req.number && (
-            <div role="status" className="flex items-start gap-3 border border-gold/50 bg-gold/10 p-5">
+            <div role="status" className="flex items-start gap-3 border border-ies-gold/50 bg-ies-gold/10 p-5 rounded-lg">
               <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-ink" />
               <div className="text-sm leading-7">
                 <p className="font-bold text-charcoal">تم استلام طلبك برقم {req.number}</p>
@@ -336,7 +336,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
               <div className="space-y-8">
                 {req.serviceCode === "quantities" && (
                   <div>
-                    <h3 className="mb-3 text-sm font-bold text-charcoal">جدول الكميات</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-charcoal">جدول الكميات</h3>
                     <BoqEditor
                       requestId={req.id}
                       editable={canEditOutputs}
@@ -359,18 +359,18 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
                 )}
                 {req.serviceCode === "design-review" && (
                   <div>
-                    <h3 className="mb-3 text-sm font-bold text-charcoal">ملاحظات المراجعة</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-charcoal">ملاحظات المراجعة</h3>
                     <ReviewCommentsEditor requestId={req.id} editable={canEditOutputs} rows={comments} />
                   </div>
                 )}
                 {visibleDeliverables.length > 0 && (
                   <div>
-                    <h3 className="mb-3 text-sm font-bold text-charcoal">إصدارات المخرجات</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-charcoal">إصدارات المخرجات</h3>
                     <ul className="space-y-3">
                       {visibleDeliverables.map((d) => {
                         const df = filesOf(d.id);
                         return (
-                          <li key={d.id} className="border border-charcoal/10 p-4">
+                          <li key={d.id} className="border border-line p-4 rounded-lg">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                               <span className="font-bold text-charcoal">الإصدار {d.version}</span>
                               <span className="text-xs text-muted">{deliverableStatusLabel(d.status, d.qaAt)}</span>
@@ -400,7 +400,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
                   </div>
                 )}
               </div>
-              <p className="mt-6 border-t border-charcoal/10 pt-4 text-xs leading-6 text-muted">
+              <p className="mt-6 border-t border-line pt-4 text-xs leading-6 text-muted">
                 المخرجات مُعدّة وفق المعلومات والمخططات المقدّمة؛ الكميات والملاحظات تقديرية هندسياً ولا تُغني عن التحقق الميداني والمطابقة مع المخططات المعتمدة.
               </p>
             </Panel>
@@ -450,7 +450,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
               {req.cancelledReason && <Row label="سبب الإلغاء" value={req.cancelledReason} />}
             </dl>
             {canCancel && (
-              <div className="mt-5 border-t border-charcoal/10 pt-4">
+              <div className="mt-5 border-t border-line pt-4">
                 <CancelRequest requestId={req.id} requireReason={user.role === "admin"} />
               </div>
             )}
@@ -460,7 +460,7 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
             <Panel title="سجل عروض الأسعار">
               <ul className="space-y-3 text-sm">
                 {quotes.map((q) => (
-                  <li key={q.id} className="border-b border-charcoal/5 pb-3 last:border-0">
+                  <li key={q.id} className="border-b border-line pb-3 last:border-0">
                     <p className="font-semibold text-charcoal">{fmtIqd(q.amountIqd)}</p>
                     <p className="text-xs text-muted">
                       {q.durationDays} يوم · {{ sent: "مرسل", accepted: "مقبول", rejected: "مرفوض", withdrawn: "مسحوب" }[q.status]} · {fmtDate(q.createdAt)}
@@ -476,10 +476,10 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
             {timeline.length === 0 ? (
               <p className="text-sm text-muted">لا أحداث بعد.</p>
             ) : (
-              <ol className="relative space-y-5 border-s border-charcoal/10 ps-5">
+              <ol className="relative space-y-5 border-s border-line ps-5">
                 {timeline.map((t) => (
                   <li key={t.e.id} className="relative">
-                    <span aria-hidden className={`absolute -start-[25px] top-1.5 size-2 ${t.e.visibleToClient ? "bg-gold" : "bg-charcoal/30"}`} />
+                    <span aria-hidden className={`absolute -start-[25px] top-1.5 size-2 ${t.e.visibleToClient ? "bg-ies-gold" : "bg-primary/30"}`} />
                     <p className="text-sm font-semibold text-charcoal">
                       {t.e.toStatus
                         ? isDesign && t.e.toStatus !== "submitted" && designStageOf(t.e.toStatus, false)
@@ -511,8 +511,8 @@ async function RequestContent({ params, searchParams }: PageProps<"/requests/[id
 function Panel({ title, children, highlight, actions }: { title: string; children: ReactNode; highlight?: boolean; actions?: ReactNode }) {
   return (
     <section className={`${card} ${highlight ? "border-t-2 border-t-gold" : ""}`}>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-charcoal/10 px-5 py-3.5">
-        <h2 className="text-sm font-bold text-charcoal">{title}</h2>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+        <h2 className="text-sm font-semibold text-primary">{title}</h2>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </header>
       <div className="p-5">{children}</div>
@@ -531,7 +531,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function QuoteCard({ quote }: { quote: { amountIqd: number; durationDays: number; note: string | null; validUntil: Date | null } }) {
   return (
-    <div className="grid gap-4 border border-charcoal/10 bg-sand/50 p-5 sm:grid-cols-3">
+    <div className="grid gap-4 border border-line bg-sand/50 p-5 sm:grid-cols-3 rounded-lg">
       <div>
         <p className="text-xs text-muted">المبلغ</p>
         <p className="mt-1 text-xl font-bold text-charcoal">{fmtIqd(quote.amountIqd)}</p>

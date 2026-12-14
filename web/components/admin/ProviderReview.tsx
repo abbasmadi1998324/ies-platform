@@ -60,7 +60,7 @@ export function DocActions({ id, status }: { id: string; status: "pending" | "ac
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
       {status !== "accepted" && (
-        <button type="button" disabled={a.pending} onClick={() => a.run(() => adminReviewDocument({ id, status: "accepted" }))} className="border border-charcoal/20 px-2.5 py-1 hover:border-charcoal">
+        <button type="button" disabled={a.pending} onClick={() => a.run(() => adminReviewDocument({ id, status: "accepted" }))} className="border border-line px-2.5 py-1 hover:border-primary">
           قبول
         </button>
       )}

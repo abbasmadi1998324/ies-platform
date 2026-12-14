@@ -114,7 +114,7 @@ export function CancelRequest({ requestId, requireReason }: { requestId: string;
       </button>
     );
   return (
-    <div className="border border-danger/30 bg-danger/5 p-4">
+    <div className="border border-danger/30 bg-danger-soft p-4 rounded-lg">
       <label htmlFor="cancel-reason" className={labelClass}>
         سبب الإلغاء {requireReason ? "" : <span className="text-xs font-normal text-muted">(اختياري)</span>}
       </label>

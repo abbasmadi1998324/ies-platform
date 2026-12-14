@@ -7,7 +7,7 @@ import Loading from "@/components/ui/Loading";
 import { MODE_LABELS } from "@/components/market/bits";
 import ProposalForm from "@/components/market/requests/ProposalForm";
 import { ProposalMessageForm, WithdrawProposal } from "@/components/market/requests/RequestControls";
-import { budgetText, DefList, FileList, ProposalStatusPill, RequestStatusPill, Section, TermsView, Thread } from "@/components/market/requests/RequestViews";
+import { budgetText, DefList, FileList, ProposalStatusPill, RequestJourney, RequestStatusPill, Section, TermsView, Thread } from "@/components/market/requests/RequestViews";
 import { loadMyProvider } from "@/lib/market/provider-page";
 import { answerRows, firstName, getRequestForm, providerRequestAccess, proposalThread, requestFiles, requestNumber } from "@/lib/market/requests";
 import { bpToPercent, getCommissionRateBp } from "@/lib/market/settings";
@@ -58,6 +58,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       }
     >
       <div className="space-y-6">
+        <RequestJourney status={r.status} />
         <Section title="تفاصيل الطلب" id="details-h">
           <DefList
             rows={[
@@ -80,11 +81,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         {proposal && (
           <Section title={`عرضك${proposal.version > 1 ? ` — النسخة ${proposal.version}` : ""}`} id="mine-h" actions={<ProposalStatusPill status={proposal.status} />}>
             <div className="space-y-4">
-              {proposal.status === "revision_requested" && proposal.clientNote && <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn">طلب العميل تعديل العرض: {proposal.clientNote}</p>}
-              {proposal.status === "rejected" && <p className="border border-danger/30 bg-danger/5 p-4 text-sm text-danger">رفض العميل العرض{proposal.clientNote ? `: ${proposal.clientNote}` : "."}</p>}
-              {proposal.status === "not_selected" && <p className="border border-charcoal/15 bg-sand p-4 text-sm text-muted">{r.status === "cancelled" ? "أُلغي الطلب." : "اختار العميل عرضاً آخر."}</p>}
+              {proposal.status === "revision_requested" && proposal.clientNote && <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn rounded-lg">طلب العميل تعديل العرض: {proposal.clientNote}</p>}
+              {proposal.status === "rejected" && <p className="border border-danger/30 bg-danger-soft p-4 text-sm text-danger rounded-lg">رفض العميل العرض{proposal.clientNote ? `: ${proposal.clientNote}` : "."}</p>}
+              {proposal.status === "not_selected" && <p className="border border-line bg-sand p-4 text-sm text-muted rounded-lg">{r.status === "cancelled" ? "أُلغي الطلب." : "اختار العميل عرضاً آخر."}</p>}
               {proposal.status === "accepted" && (
-                <p className="border border-ok/30 bg-ok-soft p-4 text-sm leading-7 text-ok">
+                <p className="border border-ok/30 bg-ok-soft p-4 text-sm leading-7 text-ok rounded-lg">
                   قبل العميل عرضك. الخطوة التالية مراجعة الاتفاق والموافقة عليه من الطرفين.{" "}
                   <Link href={`/provider/requests/${r.id}/agreement`} className="font-semibold underline">
                     فتح الاتفاق
@@ -105,7 +106,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             <ProposalForm requestId={r.id} editing={!!proposal} commission={bpToPercent(proposal?.commissionBp ?? commissionBp)} initial={proposal ?? {}} />
           </Section>
         ) : !proposal ? (
-          <p className="border border-warn/30 bg-warn-soft p-4 text-sm text-warn">
+          <p className="border border-warn/30 bg-warn-soft p-4 text-sm text-warn rounded-lg">
             {!provider.canPropose ? "صلاحيتك في الشركة لا تسمح بتقديم العروض." : !provider.live ? "حسابك لا يستقبل طلبات حالياً." : "الطلب لا يستقبل عروضاً حالياً."}
           </p>
         ) : null}

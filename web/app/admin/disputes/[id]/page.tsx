@@ -67,7 +67,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       title={label}
       description={
         <span className="flex flex-wrap items-center gap-3">
-          <span className="border border-charcoal/15 px-2 py-0.5 text-xs" data-testid="dispute-status">
+          <span className="border border-line px-2 py-0.5 text-xs rounded-full" data-testid="dispute-status">
             {DISPUTE_STATUS_LABELS[d.status]}
           </span>
           <RequestStatusPill status={r.status} />
@@ -127,7 +127,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {header}
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-6" data-testid="dispute-evidence">
-          <p className="border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info">
+          <p className="border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info rounded-lg">
             اطلاع استثنائي للقراءة فقط — السبب: {grant.reason} · ينتهي {fmtDateTime(expires)}. كل عرض وتنزيل وإجراء يُسجَّل. لا يمكن تعديل أي دليل أو حذفه.
           </p>
 
@@ -144,9 +144,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 <AdminFiles disputeId={d.id} list={linkFiles((f) => f.disputeId === d.id)} />
               </div>
               {msgs.length > 0 && (
-                <ol className="space-y-2 border-t border-charcoal/10 pt-3" data-testid="dispute-statements">
+                <ol className="space-y-2 border-t border-line pt-3" data-testid="dispute-statements">
                   {msgs.map(({ m, author }) => (
-                    <li key={m.id} className="border-r-2 border-gold/50 pr-3">
+                    <li key={m.id} className="border-r-2 border-ies-gold/50 pr-3">
                       <p className="text-xs text-muted">
                         {SIDE_NAMES[m.side] ?? m.side} ({author}) · {fmtDateTime(m.createdAt)}
                       </p>
@@ -156,7 +156,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 </ol>
               )}
               {d.resolvedAt && (
-                <p className="border-t border-charcoal/10 pt-3">
+                <p className="border-t border-line pt-3">
                   {d.status === "withdrawn" ? `سُحب في ${fmtDateTime(d.resolvedAt)}` : `القرار (${fmtDateTime(d.resolvedAt)}): ${RESOLUTION_LABELS[d.resolution ?? ""] ?? d.resolution}`}
                   {d.resolutionNote && <span className="block whitespace-pre-line text-muted">{d.resolutionNote}</span>}
                 </p>
@@ -196,14 +196,14 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <Section title="المراحل والتسليمات" id="st-h">
             <ol className="space-y-3 text-sm">
               {stages.map((s) => (
-                <li key={s.id} className="border border-charcoal/10 p-3">
+                <li key={s.id} className="border border-line p-3 rounded-lg">
                   <p className="font-semibold">
                     {s.position + 1}. {s.title} — {s.percent}% · {STAGE_STATUS_LABELS[s.status]}
                   </p>
                   {submissions
                     .filter((b) => b.stageId === s.id)
                     .map((b) => (
-                      <div key={b.id} className="mt-2 border-t border-charcoal/10 pt-2">
+                      <div key={b.id} className="mt-2 border-t border-line pt-2">
                         <p>
                           تسليم {fmtDateTime(b.createdAt)} — {SUB_LABELS[b.status]}
                         </p>
@@ -217,7 +217,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               {submissions
                 .filter((b) => b.kind === "final")
                 .map((b) => (
-                  <li key={b.id} className="border border-gold/30 p-3">
+                  <li key={b.id} className="border border-ies-gold/30 p-3 rounded-lg">
                     <p className="font-semibold">
                       تسليم نهائي {fmtDateTime(b.createdAt)} — {SUB_LABELS[b.status]}
                     </p>
@@ -232,7 +232,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <Section title="طلبات التوضيح والتعديل" id="it-h">
             <ul className="space-y-3 text-sm">
               {items.map((it) => (
-                <li key={it.id} className="border border-charcoal/10 p-3">
+                <li key={it.id} className="border border-line p-3 rounded-lg">
                   <p className="font-semibold">
                     {ITEM_KIND_LABELS[it.kind]} · {ITEM_STATUS_LABELS[it.status]} · {fmtDateTime(it.createdAt)}
                   </p>
@@ -248,7 +248,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <Section title="المحادثة" id="th-h">
             <ol className="max-h-[32rem] space-y-2 overflow-y-auto text-sm">
               {thread.map(({ msg, sender }) => (
-                <li key={msg.id} className="border border-charcoal/10 p-2">
+                <li key={msg.id} className="border border-line p-2">
                   <p className="text-xs text-muted">
                     {SIDE_NAMES[msg.side]} ({sender}) · {fmtDateTime(msg.createdAt)}
                   </p>
@@ -261,7 +261,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </Section>
 
           <Section title={`كل الملفات (${files.length})`} id="fl-h">
-            <ul className="divide-y divide-charcoal/10 text-sm" data-testid="admin-files">
+            <ul className="divide-y divide-line text-sm" data-testid="admin-files">
               {files.map(({ f, uploader }) => (
                 <li key={f.id} className="flex flex-wrap items-center gap-3 py-2" data-file-id={f.id}>
                   <a href={fileUrl(f.id)} className="font-medium underline">
@@ -279,11 +279,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="max-h-[40vh] overflow-y-auto border border-charcoal/10 bg-white p-5">
+          <div className="max-h-[40vh] overflow-y-auto ies-card p-5">
             <p className="mb-3 text-sm font-bold text-charcoal">سجل اطلاع الإدارة</p>
             <ol className="space-y-2 text-xs" data-testid="access-log">
               {log.map(({ g, admin }) => (
-                <li key={g.id} className="border-r-2 border-gold/50 pr-3" data-action={g.action}>
+                <li key={g.id} className="border-r-2 border-ies-gold/50 pr-3" data-action={g.action}>
                   <p className="font-medium text-charcoal">
                     {ACCESS_ACTION_LABELS[g.action] ?? g.action} — {admin}
                   </p>
@@ -296,11 +296,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               ))}
             </ol>
           </div>
-          <div className="max-h-[40vh] overflow-y-auto border border-charcoal/10 bg-white p-5">
+          <div className="max-h-[40vh] overflow-y-auto ies-card p-5">
             <p className="mb-3 text-sm font-bold text-charcoal">السجل الزمني لمساحة العمل</p>
             <ol className="space-y-2 text-xs">
               {events.map(({ e, actor }) => (
-                <li key={e.id} className="border-r-2 border-gold/50 pr-3">
+                <li key={e.id} className="border-r-2 border-ies-gold/50 pr-3">
                   <p className="font-medium text-charcoal">{WS_EVENT_LABELS[e.action] ?? e.action}</p>
                   <p className="text-muted">
                     {SIDE_NAMES[e.side] ?? e.side}
@@ -325,7 +325,7 @@ function AdminFiles({ list, disputeId }: { list: AdminFile[]; disputeId: string 
     <ul className="mt-1 flex flex-wrap gap-2">
       {list.map(({ f }) => (
         <li key={f.id}>
-          <a href={`/api/admin/disputes/${disputeId}/files/${f.id}`} className="inline-flex items-center gap-1 border border-charcoal/15 bg-white px-2 py-0.5 text-xs text-charcoal hover:border-charcoal">
+          <a href={`/api/admin/disputes/${disputeId}/files/${f.id}`} className="inline-flex items-center gap-1 border border-line bg-white px-2 py-0.5 text-xs text-charcoal hover:border-primary rounded-full">
             <Download aria-hidden className="size-3" /> {f.fileName}
           </a>
         </li>

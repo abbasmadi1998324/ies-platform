@@ -13,6 +13,7 @@ import { getDb, schema } from "@/lib/db";
 import { CANCELLABLE_STATUSES, REQUEST_STATUS_LABELS, requestNumber, type RequestStatus } from "@/lib/market/requests";
 import { fmtDate } from "@/lib/format";
 import { one } from "@/lib/market/params";
+import { chip } from "@/components/ui/controls";
 
 export const metadata: Metadata = { title: "طلبات السوق | لوحة الإدارة", robots: { index: false } };
 
@@ -48,11 +49,11 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   return (
     <div className="space-y-6">
       <nav aria-label="تصفية حسب الحالة" className="flex flex-wrap gap-2 text-sm">
-        <Link href="/admin/market-requests" className={`border px-3 py-1.5 ${!status ? "border-gold bg-gold/10" : "border-charcoal/15"}`}>
+        <Link href="/admin/market-requests" className={chip(!status)}>
           الكل ({counts.reduce((a, c) => a + Number(c.n), 0)})
         </Link>
         {counts.map((c) => (
-          <Link key={c.status} href={`/admin/market-requests?status=${c.status}`} className={`border px-3 py-1.5 ${status === c.status ? "border-gold bg-gold/10" : "border-charcoal/15"}`}>
+          <Link key={c.status} href={`/admin/market-requests?status=${c.status}`} className={chip(status === c.status)}>
             {REQUEST_STATUS_LABELS[c.status]} ({Number(c.n)})
           </Link>
         ))}
@@ -60,7 +61,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       {!rows.length ? (
         <EmptyState title="لا توجد طلبات" />
       ) : (
-        <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+        <ul className="divide-y divide-line ies-card">
           {rows.map(({ r, service, client }) => (
             <li key={r.id} className="space-y-3 p-4">
               <div className="flex flex-wrap items-center gap-3">

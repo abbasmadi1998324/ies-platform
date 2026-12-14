@@ -67,12 +67,12 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
       </div>
 
       <article className="bg-white text-charcoal">
-        <header className="flex items-start justify-between gap-6 border-b-2 border-gold pb-6">
+        <header className="flex items-start justify-between gap-6 border-b-2 border-ies-gold pb-6">
           <div>
             <p className="text-xs font-semibold tracking-wide text-gold-ink">
               <span dir="ltr">{brand.short}</span> — {brand.fullName}
             </p>
-            <h1 className="mt-2 text-2xl font-bold">{isBoq ? "جدول الكميات" : "تقرير مراجعة التصاميم"}</h1>
+            <h1 className="mt-2 text-2xl font-semibold">{isBoq ? "جدول الكميات" : "تقرير مراجعة التصاميم"}</h1>
             <p className="mt-1 text-sm text-muted">
               {service.title}
               {req.title ? ` — ${req.title}` : ""}
@@ -103,39 +103,39 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
         {isBoq ? (
           <table className="mt-8 w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-charcoal text-white">
-                <th className="border border-charcoal px-2 py-2 text-start">رقم</th>
-                <th className="border border-charcoal px-2 py-2 text-start">الوصف</th>
-                <th className="border border-charcoal px-2 py-2">الوحدة</th>
-                <th className="border border-charcoal px-2 py-2">الكمية</th>
-                <th className="border border-charcoal px-2 py-2">الهدر %</th>
-                {withPrice && <th className="border border-charcoal px-2 py-2">سعر الوحدة</th>}
-                {withPrice && <th className="border border-charcoal px-2 py-2">المبلغ</th>}
+              <tr className="bg-primary text-white">
+                <th className="border border-primary px-2 py-2 text-start">رقم</th>
+                <th className="border border-primary px-2 py-2 text-start">الوصف</th>
+                <th className="border border-primary px-2 py-2">الوحدة</th>
+                <th className="border border-primary px-2 py-2">الكمية</th>
+                <th className="border border-primary px-2 py-2">الهدر %</th>
+                {withPrice && <th className="border border-primary px-2 py-2">سعر الوحدة</th>}
+                {withPrice && <th className="border border-primary px-2 py-2">المبلغ</th>}
               </tr>
             </thead>
             <tbody>
               {items.map((i) => (
                 <tr key={i.id} className="break-inside-avoid align-top">
-                  <td className="border border-charcoal/20 px-2 py-1.5 font-mono text-xs">{i.itemNo}</td>
-                  <td className="border border-charcoal/20 px-2 py-1.5">
+                  <td className="border border-line px-2 py-1.5 font-mono text-xs">{i.itemNo}</td>
+                  <td className="border border-line px-2 py-1.5">
                     {i.description}
                     {(i.location || i.drawingRef) && <div className="text-xs text-muted">{[i.location, i.drawingRef].filter(Boolean).join(" — ")}</div>}
                     {i.measurementBasis && <div className="text-xs text-muted">أساس القياس: {i.measurementBasis}</div>}
                   </td>
-                  <td className="border border-charcoal/20 px-2 py-1.5 text-center">{i.unit}</td>
-                  <td className="border border-charcoal/20 px-2 py-1.5 text-center font-mono" dir="ltr">
+                  <td className="border border-line px-2 py-1.5 text-center">{i.unit}</td>
+                  <td className="border border-line px-2 py-1.5 text-center font-mono" dir="ltr">
                     {n(i.quantity)}
                   </td>
-                  <td className="border border-charcoal/20 px-2 py-1.5 text-center font-mono" dir="ltr">
+                  <td className="border border-line px-2 py-1.5 text-center font-mono" dir="ltr">
                     {n(i.wastePct)}
                   </td>
                   {withPrice && (
-                    <td className="border border-charcoal/20 px-2 py-1.5 text-center font-mono" dir="ltr">
+                    <td className="border border-line px-2 py-1.5 text-center font-mono" dir="ltr">
                       {n(i.unitPrice)}
                     </td>
                   )}
                   {withPrice && (
-                    <td className="border border-charcoal/20 px-2 py-1.5 text-center font-mono" dir="ltr">
+                    <td className="border border-line px-2 py-1.5 text-center font-mono" dir="ltr">
                       {i.unitPrice ? (Number(i.quantity) * Number(i.unitPrice)).toLocaleString("en-US", { maximumFractionDigits: 0 }) : ""}
                     </td>
                   )}
@@ -143,7 +143,7 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
               ))}
               {items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="border border-charcoal/20 px-2 py-6 text-center text-muted">
+                  <td colSpan={7} className="border border-line px-2 py-6 text-center text-muted">
                     لا توجد بنود.
                   </td>
                 </tr>
@@ -152,10 +152,10 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
             {withPrice && (
               <tfoot>
                 <tr className="bg-sand font-bold">
-                  <td colSpan={6} className="border border-charcoal/20 px-2 py-2 text-end">
+                  <td colSpan={6} className="border border-line px-2 py-2 text-end">
                     الإجمالي (دينار عراقي)
                   </td>
-                  <td className="border border-charcoal/20 px-2 py-2 text-center font-mono" dir="ltr">
+                  <td className="border border-line px-2 py-2 text-center font-mono" dir="ltr">
                     {total.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                   </td>
                 </tr>
@@ -166,7 +166,7 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
           <>
             <section className="mt-8 grid grid-cols-4 gap-3">
               {bySeverity.map((s) => (
-                <div key={s.k} className="border border-charcoal/15 p-3 text-center">
+                <div key={s.k} className="border border-line p-3 text-center rounded-lg">
                   <p className="text-2xl font-bold">{s.count}</p>
                   <p className="text-xs text-muted">ملاحظات {severityLabels[s.k]}</p>
                 </div>
@@ -174,7 +174,7 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
             </section>
             <ol className="mt-8 space-y-4">
               {comments.map((c) => (
-                <li key={c.id} className="break-inside-avoid border border-charcoal/15 p-4">
+                <li key={c.id} className="break-inside-avoid border border-line p-4 rounded-lg">
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                     <span className="font-mono font-bold">#{c.commentNo}</span>
                     <span>التخصص: {c.discipline}</span>
@@ -192,7 +192,7 @@ async function Report({ params }: { params: PageProps<"/requests/[id]/report">["
           </>
         )}
 
-        <footer className="mt-10 border-t border-charcoal/15 pt-4 text-xs leading-6 text-muted">
+        <footer className="mt-10 border-t border-line pt-4 text-xs leading-6 text-muted">
           هذا المستند مُعدّ وفق المعلومات والمخططات المقدّمة من العميل حتى تاريخه. الكميات والملاحظات تقديرية هندسياً ولا تُغني عن التحقق الميداني والمطابقة مع
           المخططات المعتمدة والمواصفات النافذة.
         </footer>

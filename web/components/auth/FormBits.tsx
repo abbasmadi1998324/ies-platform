@@ -6,7 +6,7 @@ import { inputClass, labelClass } from "@/components/ui/controls";
 
 export function ErrorText({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <p id={id} role="alert" className="flex items-start gap-2 border-s-2 border-danger bg-danger/5 p-3 text-sm text-danger">
+    <p id={id} role="alert" className="flex items-start gap-2 border-s-2 border-danger bg-danger-soft p-3 text-sm text-danger">
       <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
       {children}
     </p>
@@ -87,7 +87,7 @@ export function PasswordInput({ id, name, error, autoComplete, autoFocus }: { id
 export function DevCodeNote({ code }: { code?: string }) {
   if (!code) return null;
   return (
-    <p className="border border-dashed border-gold bg-gold/10 p-3 text-xs leading-6 text-charcoal" data-testid="dev-otp">
+    <p className="border border-dashed border-ies-gold bg-ies-gold/10 p-3 text-xs leading-6 text-charcoal rounded-lg" data-testid="dev-otp">
       بيئة التطوير فقط — لا يوجد مزوّد رسائل مفعّل. الرمز: <strong dir="ltr">{code}</strong>
     </p>
   );

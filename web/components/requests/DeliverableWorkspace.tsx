@@ -52,7 +52,7 @@ export default function DeliverableWorkspace({ requestId, open, files: initial, 
   return (
     <div className="space-y-5">
       {open.status === "returned" && open.qaNote && (
-        <div className="border-s-2 border-danger bg-danger/5 p-4 text-sm leading-7">
+        <div className="border-s-2 border-danger bg-danger-soft p-4 text-sm leading-7">
           <p className="font-semibold text-danger">ملاحظات الجودة على الإصدار {open.version}</p>
           <p className="mt-1 whitespace-pre-line text-charcoal">{open.qaNote}</p>
         </div>

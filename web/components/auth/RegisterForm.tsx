@@ -34,7 +34,7 @@ export default function RegisterForm({ next, initialType, otpReady }: { next?: s
         <legend className="mb-2 text-sm font-medium text-charcoal">نوع الحساب</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {TYPES.map(({ value, label, desc, Icon }) => (
-            <label key={value} className="flex cursor-pointer flex-col gap-1 border border-charcoal/15 p-3 text-sm has-checked:border-gold has-checked:bg-gold/10">
+            <label key={value} className="relative flex cursor-pointer flex-col gap-1.5 rounded-lg border border-line bg-white p-3.5 text-sm transition-colors hover:border-khaki has-checked:border-olive has-checked:bg-gold-soft has-checked:ring-2 has-checked:ring-olive/15">
               <span className="flex items-center gap-2 font-semibold text-charcoal">
                 <input type="radio" name="accountType" value={value} defaultChecked={type === value} className="accent-gold" />
                 <Icon aria-hidden className="size-4 text-gold-ink" />
@@ -93,7 +93,7 @@ export default function RegisterForm({ next, initialType, otpReady }: { next?: s
         {e.acceptTerms && <p className="mt-1.5 text-xs text-danger">{e.acceptTerms}</p>}
       </div>
       {codeStep && (
-        <div className="space-y-3 border border-gold/40 bg-gold/5 p-4">
+        <div className="space-y-3 rounded-lg border border-khaki bg-gold-soft p-4">
           {state.info && <p className="text-sm text-charcoal">{state.info}</p>}
           <DevCodeNote code={state.devCode} />
           <Field id="code" label="رمز التحقق" error={e.code} hint="صالح 10 دقائق. إن غيّرت الرقم يُرسل رمز جديد.">
@@ -111,7 +111,7 @@ export default function RegisterForm({ next, initialType, otpReady }: { next?: s
           إعادة إرسال الرمز
         </button>
       )}
-      <p className="border-t border-charcoal/10 pt-5 text-center text-sm text-muted">
+      <p className="border-t border-line pt-5 text-center text-sm text-muted">
         لديك حساب؟{" "}
         <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-charcoal hover:text-gold-ink">
           سجّل الدخول

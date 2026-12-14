@@ -242,7 +242,7 @@ export default function Wizard(props: Props) {
           <div id={id}>
             <ContractSpecControl fieldKey={field.key} value={data[field.key]} onChange={(v) => update(field.key, v)} errors={errors} />
             {errors[field.key] && (
-              <p role="alert" className="mt-4 border border-danger/30 bg-danger/5 p-3 text-xs font-medium leading-6 text-danger">
+              <p role="alert" className="mt-4 border border-danger/30 bg-danger-soft p-3 text-xs font-medium leading-6 text-danger rounded-lg">
                 {errors[field.key]}
               </p>
             )}
@@ -272,7 +272,7 @@ export default function Wizard(props: Props) {
       case "consent":
         control = (
           <label
-            className={`flex cursor-pointer items-start gap-3 border p-4 text-sm leading-7 ${errors[field.key] ? "border-danger bg-danger/5" : "border-charcoal/15 bg-white"}`}
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-sm leading-7 ${errors[field.key] ? "border-danger bg-danger-soft" : "border-line bg-white"}`}
           >
             <input
               id={id}
@@ -310,8 +310,8 @@ export default function Wizard(props: Props) {
   const contactStep = steps.find((x) => x.contact)?.key ?? "review";
   const contactHere = (st: { key: string }) => st.key === contactStep;
   const contactBlock = (
-              <section aria-labelledby="contact-title" className="border border-gold/50 bg-sand/60 p-5">
-                <h3 id="contact-title" className="text-base font-bold text-charcoal">
+              <section aria-labelledby="contact-title" className="border border-ies-gold/50 bg-sand/60 p-5 rounded-lg">
+                <h3 id="contact-title" className="text-base font-semibold text-charcoal">
                   بيانات التواصل
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-muted">
@@ -366,9 +366,9 @@ export default function Wizard(props: Props) {
   );
 
   const renderStep = (st: (typeof steps)[number], n: number) => (
-        <div key={st.key} id={`step-${st.key}`} className="relative scroll-mt-24 border border-charcoal/10 bg-white p-5 md:p-8">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
-          <h2 className="text-xl font-bold text-charcoal">{single && <span className="me-2 text-beige tabular-nums">{String(n + 1).padStart(2, "0")}</span>}{st.title}</h2>
+        <div key={st.key} id={`step-${st.key}`} className="relative scroll-mt-24 ies-card p-5 md:p-8">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold" />
+          <h2 className="text-xl font-semibold text-primary">{single && <span className="me-2 text-khaki tabular-nums">{String(n + 1).padStart(2, "0")}</span>}{st.title}</h2>
           {st.description && <p className="mt-2 text-sm leading-7 text-muted">{st.description}</p>}
           {st.key !== "review" && contactHere(st) && <div className="mt-6">{contactBlock}</div>}
   
@@ -392,8 +392,8 @@ export default function Wizard(props: Props) {
             .map((sec) => (
               <section key={sec.key} className="mt-8 first:mt-6">
                 {sec.title && (
-                  <h3 className="mb-5 flex items-center gap-3 text-base font-bold text-charcoal">
-                    <span aria-hidden className="h-4 w-0.5 bg-gold" />
+                  <h3 className="mb-5 flex items-center gap-3 text-base font-semibold text-charcoal">
+                    <span aria-hidden className="h-4 w-0.5 bg-ies-gold" />
                     {sec.title}
                   </h3>
                 )}
@@ -410,8 +410,8 @@ export default function Wizard(props: Props) {
       {single && (
         <nav aria-label="أقسام الطلب" className="mb-6 flex flex-wrap gap-2">
           {steps.map((st, n) => (
-            <a key={st.key} href={`#step-${st.key}`} className="rounded-sm border border-charcoal/15 bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-charcoal hover:text-charcoal">
-              <span className="me-1 tabular-nums text-beige">{String(n + 1).padStart(2, "0")}</span>
+            <a key={st.key} href={`#step-${st.key}`} className="rounded-sm border border-line bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary hover:text-charcoal">
+              <span className="me-1 tabular-nums text-khaki">{String(n + 1).padStart(2, "0")}</span>
               {st.title}
             </a>
           ))}
@@ -428,7 +428,7 @@ export default function Wizard(props: Props) {
                 disabled={i > stepIndex}
                 onClick={() => i < stepIndex && setStepKey(s.key)}
                 className={`w-full border-t-2 pt-3 text-start text-xs transition-colors ${
-                  current ? "border-gold font-semibold text-charcoal" : done ? "border-charcoal text-charcoal hover:text-gold-ink" : "border-charcoal/10 text-muted"
+                  current ? "border-ies-gold font-semibold text-charcoal" : done ? "border-primary text-charcoal hover:text-gold-ink" : "border-line text-muted"
                 }`}
                 aria-current={current ? "step" : undefined}
               >
@@ -447,18 +447,18 @@ export default function Wizard(props: Props) {
           المرحلة {stepIndex + 1} من {steps.length}
         </span>
       </div>
-      <div className={`mb-8 h-0.5 bg-charcoal/10 md:hidden ${single ? "hidden" : ""}`}>
-        <div className="h-full bg-gold transition-all" style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} />
+      <div className={`mb-8 h-0.5 bg-primary/10 md:hidden ${single ? "hidden" : ""}`}>
+        <div className="h-full bg-ies-gold transition-all" style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} />
       </div>
 
       {props.mode === "info_required" && (
-        <p className="mb-6 border-s-2 border-gold bg-gold/10 p-4 text-sm leading-7 text-charcoal">
+        <p className="mb-6 border-s-2 border-ies-gold bg-ies-gold/10 p-4 text-sm leading-7 text-charcoal">
           طلب فريق المنصة استكمال بعض البيانات. راجع الملاحظات في صفحة الطلب، ثم عدّل وأعد الإرسال.
         </p>
       )}
 
       {banner && (
-        <div role="alert" className="mb-6 flex items-start gap-3 border-s-2 border-danger bg-danger/5 p-4 text-sm text-danger">
+        <div role="alert" className="mb-6 flex items-start gap-3 border-s-2 border-danger bg-danger-soft p-4 text-sm text-danger">
           <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
           {banner}
         </div>
@@ -467,7 +467,7 @@ export default function Wizard(props: Props) {
       {single ? <div className="space-y-6">{steps.map((st, n) => renderStep(st, n))}</div> : renderStep(step, stepIndex)}
 
       {/* أزرار التنقل */}
-      <div className="sticky bottom-0 z-10 -mx-6 mt-6 border-t border-charcoal/10 bg-white/95 px-6 py-4 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
+      <div className="sticky bottom-0 z-10 -mx-6 mt-6 border-t border-line bg-white/95 px-6 py-4 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-muted" aria-live="polite">
             {saveState.status === "saving" && (

@@ -3,9 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import FilterBar from "@/components/market/FilterBar";
-import { EmptyState, initialsOf, ProviderCard } from "@/components/market/bits";
+import { EmptyState, ProviderCard } from "@/components/market/bits";
+import { engineerCard } from "@/components/market/providerCards";
 import { listSpecialties } from "@/lib/market/catalog";
-import { searchEngineers } from "@/lib/market/providers";
+import { EXPERIENCE_RANGES, MIN_RATINGS_FOR_FILTER, parseExperience, ratingFilterAvailable, searchEngineers } from "@/lib/market/providers";
 import { one, type SP } from "@/lib/market/params";
 import { governorates } from "@/lib/data/request-fields";
 
@@ -41,8 +42,11 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
     governorate: one(sp, "governorate"),
     mode: (["remote", "onsite"] as const).find((m) => m === one(sp, "mode")),
     verified: one(sp, "verified") === "1",
+    experience: parseExperience(one(sp, "experience")),
+    accepting: one(sp, "accepting") === "1",
+    rated: one(sp, "rated") === "1",
   };
-  const [specialties, rows] = await Promise.all([listSpecialties(), searchEngineers(f)]);
+  const [specialties, rows, ratingFilter] = await Promise.all([listSpecialties(), searchEngineers(f), ratingFilterAvailable("engineer")]);
   const filtered = Object.values(f).some(Boolean);
   return (
     <div className="space-y-8">
@@ -54,14 +58,22 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
           { name: "specialty", label: "التخصص", value: f.specialty, options: specialties.map((s) => ({ value: s.slug, label: s.name })) },
           { name: "governorate", label: "المحافظة", value: f.governorate, options: governorates },
           { name: "mode", label: "طريقة العمل", value: f.mode, options: [{ value: "remote", label: "عن بُعد" }, { value: "onsite", label: "ميداني" }] },
+          { name: "experience", label: "الخبرة", value: f.experience, options: EXPERIENCE_RANGES.map((r) => ({ value: r.value, label: r.label })) },
         ]}
         checkbox={{ name: "verified", label: "موثّق فقط", checked: f.verified }}
+        checks={[
+          { name: "accepting", label: "يستقبل الطلبات الآن", checked: f.accepting },
+          // يظهر فقط حين يوجد مقدم خدمة له تقييمات كافية؛ أو إن كان مفعّلاً في الرابط
+          ...(ratingFilter || f.rated ? [{ name: "rated", label: `تقييم 4 فأكثر (${MIN_RATINGS_FOR_FILTER} تقييمات على الأقل)`, checked: f.rated }] : []),
+        ]}
+        hidden={{ service: f.service }}
+        resetHref={filtered ? "/engineers" : undefined}
       />
       {rows.length === 0 ? (
         <EmptyState
           title={filtered ? "لا نتائج مطابقة" : "لا يوجد مهندسون مسجلون بعد"}
           action={
-            <Link href="/join#engineer" className="inline-flex bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
+            <Link href="/join#engineer" className="inline-flex rounded-sm bg-ies-gold px-5 py-2.5 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
               انضم كمهندس
             </Link>
           }
@@ -73,19 +85,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
           <p className="text-sm text-muted">{rows.length} مهندس</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((e) => (
-              <ProviderCard
-                key={e.slug}
-                p={{
-                  href: `/engineers/${e.slug}`,
-                  name: e.name,
-                  subtitle: e.title || e.specialty || "مهندس",
-                  place: [e.governorate, e.city].filter(Boolean).join("، ") || null,
-                  verified: e.status === "verified",
-                  completed: e.completed,
-                  initials: initialsOf(e.name),
-                  tags: [e.specialty ?? "", e.remote ? "عن بُعد" : "", e.onsite ? "ميداني" : ""].filter(Boolean),
-                }}
-              />
+              <ProviderCard key={e.slug} p={engineerCard(e)} />
             ))}
           </div>
         </>

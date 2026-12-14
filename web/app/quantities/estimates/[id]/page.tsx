@@ -66,13 +66,13 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
       />
       <div className="mx-auto max-w-6xl space-y-12 px-6 py-10">
         {pending > 0 && (
-          <p role="note" className="border border-gold/60 bg-sand/70 p-4 text-sm leading-7 text-charcoal">
+          <p role="note" className="border border-ies-gold/60 bg-sand/70 p-4 text-sm leading-7 text-charcoal rounded-lg">
             {pending} من المعدلات المستخدمة قيم ابتدائية لم يعتمدها مهندس المنصة بعد. الكميات المعتمدة عليها للتقدير الأولي فقط، ولا تصلح للتعاقد أو الشراء قبل مراجعتها.
           </p>
         )}
 
         <Block n={1} title="معلومات المشروع">
-          <dl className="grid gap-px border border-charcoal/10 bg-charcoal/10 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line text-sm sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["اسم المشروع", d.project.name],
               ["صاحب المشروع", d.project.owner],
@@ -105,7 +105,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
         </Block>
 
         <Block n={2} title={v2 ? "الطوابق وفضاءات المخطط المعماري" : "مساحات الطوابق"}>
-          <div className="overflow-x-auto border border-charcoal/10">
+          <div className="overflow-x-auto border border-line">
             <table className="w-full min-w-[420px] text-sm">
               <thead className="bg-sand text-xs text-charcoal">
                 <tr>
@@ -114,7 +114,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
                   <th className="px-4 py-2.5 text-start font-semibold">الارتفاع (م)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-charcoal/10">
+              <tbody className="divide-y divide-line">
                 {d.floors.map((f) => (
                   <tr key={f.id}>
                     <td className="px-4 py-2.5">{f.name}</td>
@@ -150,7 +150,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
                       <th className="px-3 py-2 text-start font-semibold">المصدر</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-charcoal/10">
+                  <tbody className="divide-y divide-line">
                     {d.spaces.map((x) => (
                       <tr key={x.id}>
                         <td className="px-3 py-2">{d.floors.find((f) => f.id === x.floorId)?.name}</td>
@@ -198,7 +198,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
 
         <Block n={6} title="معدلات الاستهلاك المستخدمة">
           <p className="mb-3 text-xs leading-6 text-muted">لقطة من مكتبة المعدلات لحظة إصدار التقرير — لا تتغير بتعديل المكتبة لاحقاً.</p>
-          <div className="overflow-x-auto border border-charcoal/10">
+          <div className="overflow-x-auto border border-line">
             <table className="w-full min-w-[760px] text-xs">
               <thead className="bg-sand text-charcoal">
                 <tr>
@@ -209,7 +209,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
                   <th className="px-3 py-2.5 text-start font-semibold">الحالة</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-charcoal/10 align-top">
+              <tbody className="divide-y divide-line align-top">
                 {e.rates.map((x) => (
                   <tr key={x.key}>
                     <td className="px-3 py-2.5">
@@ -237,7 +237,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
           </p>
         </Block>
 
-        <section className="flex flex-col items-start gap-4 border border-charcoal/10 bg-sand/50 p-6 md:flex-row md:items-center md:justify-between">
+        <section className="flex flex-col items-start gap-4 border border-line bg-sand/50 p-6 md:flex-row md:items-center md:justify-between rounded-lg">
           <div>
             <p className="font-bold text-charcoal">تحتاج كميات دقيقة للتعاقد أو الشراء؟</p>
             <p className="mt-1 text-sm leading-7 text-muted">إن توفرت لديك المخططات كاملة (إنشائي، كهربائي، صحي)، اطلب الحصر من مهندس أو شركة في المنصة وفق الأبعاد والتفاصيل الفعلية، وقارن بين العروض.</p>
@@ -257,8 +257,8 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
 function Block({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`b-${n}`}>
-      <h2 id={`b-${n}`} className="mb-4 flex items-center gap-3 text-lg font-bold text-charcoal">
-        <span aria-hidden className="flex size-7 items-center justify-center bg-charcoal text-xs text-white tabular-nums">
+      <h2 id={`b-${n}`} className="mb-4 flex items-center gap-3 text-lg font-semibold text-primary">
+        <span aria-hidden className="flex size-7 items-center justify-center bg-primary text-xs text-white tabular-nums">
           {n}
         </span>
         {title}

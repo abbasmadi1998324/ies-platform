@@ -18,7 +18,7 @@ export default function PasswordLoginForm({ next }: { next?: string }) {
   if (state.step === "manual") {
     return (
       <div className="space-y-4">
-        <p className="border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info">
+        <p className="border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info rounded-lg">
           الرقم{" "}
           <bdi dir="ltr" className="font-semibold">
             {state.phone?.replace(/^\+964/, "0")}
@@ -39,7 +39,7 @@ export default function PasswordLoginForm({ next }: { next?: string }) {
     return (
       <form action={action} className="space-y-5">
         <input type="hidden" name="next" value={next ?? ""} />
-        <p className="border border-info/25 bg-info-soft p-3 text-sm leading-7 text-info">
+        <p className="border border-info/25 bg-info-soft p-3 text-sm leading-7 text-info rounded-lg">
           حسابك برقم{" "}
           <bdi dir="ltr" className="font-semibold">
             {state.phone?.replace(/^\+964/, "0")}
@@ -84,7 +84,7 @@ export default function PasswordLoginForm({ next }: { next?: string }) {
         {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <LogIn aria-hidden className="size-4 ltr:rotate-180" />}
         دخول
       </button>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-charcoal/10 pt-5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-sm">
         <Link href="/forgot-password" className="text-muted hover:text-charcoal">
           نسيت كلمة المرور؟
         </Link>

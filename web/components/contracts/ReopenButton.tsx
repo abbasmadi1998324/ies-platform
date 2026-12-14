@@ -18,7 +18,7 @@ export default function ReopenButton({ id }: { id: string }) {
     );
   }
   return (
-    <div className="flex flex-col gap-2 border border-charcoal/15 bg-white p-3 text-sm">
+    <div className="flex flex-col gap-2 border border-line bg-white p-3 text-sm rounded-lg">
       <p className="text-muted">سيُفتح العقد للتعديل، وعند إصداره مجدداً تُحفظ نسخة جديدة. النسخ السابقة تبقى كما هي.</p>
       <div className="flex gap-2">
         <button

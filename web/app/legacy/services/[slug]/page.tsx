@@ -44,7 +44,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
   return (
     <>
       {/* رأس الصفحة */}
-      <section className="blueprint-grid border-b border-charcoal/10">
+      <section className="blueprint-grid border-b border-line">
         <div className="mx-auto max-w-7xl px-6 pb-16 pt-10 md:pb-20">
           <nav aria-label="مسار التنقل" className="flex items-center gap-1.5 text-xs text-muted">
             <Link href="/" className="hover:text-charcoal">
@@ -60,7 +60,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
             </span>
           </nav>
           {!legacyAcceptsNew(service.slug) && (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info" data-testid="legacy-closed-banner">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info rounded-lg" data-testid="legacy-closed-banner">
               <p>هذه صفحة المسار السابق عبر فريق المنصة، ولم يعد يستقبل طلبات جديدة. الطلبات القائمة تبقى متاحة لأصحابها.</p>
               <Link href={legacyReplacement(service.slug).href} className="font-semibold underline">
                 اطلب الخدمة من السوق: {legacyReplacement(service.slug).label}
@@ -69,20 +69,20 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
           )}
 
           <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-start">
-            <div className="flex size-20 shrink-0 items-center justify-center bg-charcoal text-gold">
+            <div className="flex size-20 shrink-0 items-center justify-center bg-primary text-khaki">
               <Icon aria-hidden className="size-9" strokeWidth={1.25} />
             </div>
             <div className="max-w-3xl">
               <div className="flex items-center gap-3 text-sm text-muted">
                 <span aria-hidden className="text-beige">{service.number}</span>
-                <span aria-hidden className="h-px w-6 bg-gold" />
+                <span aria-hidden className="h-px w-6 bg-ies-gold" />
                 {service.tag}
               </div>
-              <h1 className="mt-3 text-3xl font-bold leading-snug text-charcoal md:text-5xl">{service.title}</h1>
+              <h1 className="mt-3 text-3xl font-semibold leading-snug text-primary md:text-5xl">{service.title}</h1>
               <p className="mt-6 text-base leading-9 text-muted md:text-lg">{service.intro}</p>
               <Link
                 href={service.slug === "design-review" ? "#review-types" : service.slug === "design-request" ? "#design-types" : service.slug === "quantities" ? "#takeoff-paths" : `/requests/new/${service.slug}`}
-                className="group mt-8 inline-flex items-center gap-3 rounded-sm bg-gold px-7 py-3.5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white"
+                className="group mt-8 inline-flex items-center gap-3 rounded-sm bg-ies-gold px-7 py-3.5 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600 hover:text-ies-charcoal"
               >
                 اطلب الخدمة الآن
                 <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -90,7 +90,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
               {service.slug === "tenders" && (
                 <Link
                   href="/contracts/new"
-                  className="mt-8 inline-flex items-center gap-3 rounded-sm border border-charcoal/20 bg-white px-7 py-3.5 text-sm font-semibold text-charcoal transition-colors hover:border-charcoal sm:ms-3"
+                  className="mt-8 inline-flex items-center gap-3 rounded-sm border border-line bg-white px-7 py-3.5 text-sm font-semibold text-charcoal transition-colors hover:border-primary sm:ms-3"
                 >
                   أنشئ عقد مقاولة بنفسك
                 </Link>
@@ -102,9 +102,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
 
       {/* مسارا حصر الكميات */}
       {service.slug === "quantities" && (
-        <section id="takeoff-paths" aria-labelledby="takeoff-paths-title" className="scroll-mt-24 border-b border-charcoal/10 bg-sand/50">
+        <section id="takeoff-paths" aria-labelledby="takeoff-paths-title" className="scroll-mt-24 border-b border-line bg-sand/50">
           <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
-            <h2 id="takeoff-paths-title" className="text-2xl font-bold text-charcoal">
+            <h2 id="takeoff-paths-title" className="text-2xl font-semibold text-primary">
               اختر مسار الحصر
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">اختر حسب المخططات المتوفرة لديك. المخطط المعماري شرط أساسي في المسارين.</p>
@@ -117,9 +117,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
 
       {/* أنواع مراجعة التصاميم */}
       {service.slug === "design-review" && (
-        <section id="review-types" aria-labelledby="review-types-title" className="scroll-mt-24 border-b border-charcoal/10 bg-sand/50">
+        <section id="review-types" aria-labelledby="review-types-title" className="scroll-mt-24 border-b border-line bg-sand/50">
           <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
-            <h2 id="review-types-title" className="text-2xl font-bold text-charcoal">
+            <h2 id="review-types-title" className="text-2xl font-semibold text-primary">
               اختر نوع المراجعة
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">اختر البطاقة المناسبة، ثم اكتب بياناتك وأرفق التصميم — ونتواصل معك بعدها.</p>
@@ -130,10 +130,10 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
                   <li key={t.value}>
                     <Link
                       href={`/requests/new/design-review?type=${t.value}`}
-                      className="group relative flex h-full flex-col border border-charcoal/10 bg-white p-6 transition-colors hover:border-gold"
+                      className="group relative flex h-full flex-col ies-card p-6 transition-colors hover:border-ies-gold"
                     >
-                      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold opacity-0 transition-opacity group-hover:opacity-100" />
-                      <span className="flex size-12 items-center justify-center bg-sand text-charcoal transition-colors group-hover:bg-gold">
+                      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold opacity-0 transition-opacity group-hover:opacity-100" />
+                      <span className="flex size-12 items-center justify-center bg-sand text-charcoal transition-colors group-hover:bg-primary-strong group-hover:text-white">
                         <TIcon aria-hidden className="size-6" strokeWidth={1.5} />
                       </span>
                       <span className="mt-5 text-base font-bold text-charcoal">{t.label}</span>
@@ -146,7 +146,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
                           </li>
                         ))}
                       </ul>
-                      <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-charcoal group-hover:text-gold">
+                      <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-charcoal group-hover:text-gold-ink">
                         اطلب هذه المراجعة
                         <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
                       </span>
@@ -161,9 +161,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
 
       {/* أنواع تصاميم الخدمة */}
       {service.slug === "design-request" && (
-        <section id="design-types" aria-labelledby="design-types-title" className="scroll-mt-24 border-b border-charcoal/10 bg-sand/50">
+        <section id="design-types" aria-labelledby="design-types-title" className="scroll-mt-24 border-b border-line bg-sand/50">
           <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
-            <h2 id="design-types-title" className="text-2xl font-bold text-charcoal">
+            <h2 id="design-types-title" className="text-2xl font-semibold text-primary">
               اختر نوع التصميم
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">اختر الخدمة، واكتب متطلباتك بكلماتك — فريق المنصة يتواصل معك وينفّذ التصميم.</p>
@@ -172,9 +172,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
                 <li key={t.value}>
                   <Link
                     href={`/requests/new/design-request?type=${t.value}`}
-                    className="group relative flex h-full flex-col overflow-hidden border border-charcoal/10 bg-white transition-colors hover:border-gold"
+                    className="group relative flex h-full flex-col overflow-hidden ies-card transition-colors hover:border-ies-gold"
                   >
-                    <span className="relative block aspect-[16/10] overflow-hidden border-b border-charcoal/10 bg-sand">
+                    <span className="relative block aspect-[16/10] overflow-hidden border-b border-line bg-sand">
                       <Image src={t.image} alt="" fill unoptimized sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                     </span>
                     <span className="flex flex-1 flex-col p-6">
@@ -188,7 +188,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
                           </li>
                         ))}
                       </ul>
-                      <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-charcoal group-hover:text-gold">
+                      <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-charcoal group-hover:text-gold-ink">
                         اطلب هذا التصميم
                         <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
                       </span>
@@ -205,7 +205,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
         {/* معلومات الخدمة */}
         <aside className="space-y-12 lg:col-span-5">
           <div>
-            <h2 className="text-xl font-bold text-charcoal">ماذا تحصل عليه</h2>
+            <h2 className="text-xl font-semibold text-primary">ماذا تحصل عليه</h2>
             <ul className="mt-6 space-y-4">
               {service.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-3 text-sm leading-7 text-charcoal">
@@ -219,14 +219,14 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
           </div>
 
           <div>
-            <h2 className="text-xl font-bold text-charcoal">كيف تتم الخدمة</h2>
+            <h2 className="text-xl font-semibold text-primary">كيف تتم الخدمة</h2>
             <ol className="mt-6">
               {service.process.map((step, i) => (
                 <li key={step.title} className="relative flex gap-5 pb-7 last:pb-0">
                   {i < service.process.length - 1 && (
                     <span aria-hidden className="absolute start-[15px] top-9 bottom-0 w-px bg-beige/50" />
                   )}
-                  <span className="relative flex size-8 shrink-0 items-center justify-center border border-gold bg-white text-xs font-semibold text-charcoal">
+                  <span className="relative flex size-8 shrink-0 items-center justify-center border border-ies-gold bg-white text-xs font-semibold text-charcoal">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div className="pt-1">
@@ -238,9 +238,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
             </ol>
           </div>
 
-          <div className="border border-charcoal/10 p-6">
-            <h2 className="flex items-center gap-2.5 text-base font-bold text-charcoal">
-              <Users aria-hidden className="size-5 text-gold" strokeWidth={1.5} />
+          <div className="border border-line p-6 rounded-lg">
+            <h2 className="flex items-center gap-2.5 text-base font-semibold text-primary">
+              <Users aria-hidden className="size-5 text-gold-ink" strokeWidth={1.5} />
               لمن هذه الخدمة؟
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
@@ -256,9 +256,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
 
         {/* بدء الطلب */}
         <section id="request" aria-labelledby="request-title" className="lg:col-span-7">
-          <div className="relative border border-charcoal/10 bg-white p-6 shadow-[0_30px_60px_-40px_rgb(34_34_34/0.3)] md:p-10">
-            <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
-            <h2 id="request-title" className="text-2xl font-bold text-charcoal">
+          <div className="relative ies-card p-6 shadow-lg md:p-10">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold" />
+            <h2 id="request-title" className="text-2xl font-semibold text-primary">
               اطلب الخدمة
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">
@@ -295,7 +295,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
             </ol>
             <Link
               href={`/requests/new/${service.slug}`}
-              className="mt-10 inline-flex w-full items-center justify-center gap-3 rounded-sm bg-gold px-7 py-4 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white sm:w-auto"
+              className="mt-10 inline-flex w-full items-center justify-center gap-3 rounded-sm bg-gold px-7 py-4 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white sm:w-auto"
             >
               {service.slug === "quantities" ? "حصر كميات بمخططات كاملة" : `ابدأ طلب ${service.title}`}
               <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -303,7 +303,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
             {service.slug === "quantities" && (
               <Link
                 href="/quantities/estimate"
-                className="mt-3 inline-flex w-full items-center justify-center gap-3 rounded-sm border border-charcoal/20 bg-white px-7 py-4 text-sm font-semibold text-charcoal transition-colors hover:border-charcoal sm:ms-3 sm:mt-10 sm:w-auto"
+                className="mt-3 inline-flex w-full items-center justify-center gap-3 rounded-sm border border-line bg-white px-7 py-4 text-sm font-semibold text-charcoal transition-colors hover:border-primary sm:ms-3 sm:mt-10 sm:w-auto"
               >
                 أو حصر كميات بمخططات محدودة
               </Link>
@@ -313,9 +313,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
       </div>
 
       {/* خدمات أخرى */}
-      <section className="border-t border-charcoal/10 bg-sand">
+      <section className="border-t border-line bg-sand">
         <div className="mx-auto max-w-7xl px-6 py-16">
-          <h2 className="text-xl font-bold text-charcoal">خدمات أخرى قد تحتاجها</h2>
+          <h2 className="text-xl font-semibold text-primary">خدمات أخرى قد تحتاجها</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {others.map((other) => {
               const OtherIcon = other.icon;
@@ -323,9 +323,9 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
                 <Link
                   key={other.slug}
                   href={serviceHref(other.slug)}
-                  className="group flex items-center gap-4 border border-charcoal/10 bg-white p-5 transition-colors hover:border-gold"
+                  className="group flex items-center gap-4 ies-card p-5 transition-colors hover:border-ies-gold"
                 >
-                  <span className="flex size-11 shrink-0 items-center justify-center bg-sand text-charcoal transition-colors group-hover:bg-gold">
+                  <span className="flex size-11 shrink-0 items-center justify-center bg-sand text-charcoal transition-colors group-hover:bg-primary-strong group-hover:text-white">
                     <OtherIcon aria-hidden className="size-5" strokeWidth={1.5} />
                   </span>
                   <span className="flex-1">

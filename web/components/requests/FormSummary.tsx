@@ -34,9 +34,9 @@ export default function FormSummary({
         const fields = visibleFields(step, data).filter((f) => f.type !== "consent" && f.type !== "takeoff-coverage");
         if (!fields.length) return null;
         return (
-          <section key={step.key} className="border border-charcoal/10">
-            <header className="flex items-center justify-between border-b border-charcoal/10 bg-sand/60 px-5 py-3">
-              <h3 className="text-sm font-bold text-charcoal">{step.title}</h3>
+          <section key={step.key} className="border border-line">
+            <header className="flex items-center justify-between border-b border-line bg-sand/60 px-5 py-3">
+              <h3 className="text-sm font-semibold text-charcoal">{step.title}</h3>
               {onEditStep && (
                 <button type="button" onClick={() => onEditStep(step.key)} className="text-xs font-semibold text-charcoal underline decoration-gold underline-offset-4">
                   تعديل
@@ -89,7 +89,7 @@ function SummaryItem({ field, data, files, downloadable }: { field: Field; data:
       <div className="overflow-x-auto">
         <table className="w-full min-w-96 text-sm">
           <thead>
-            <tr className="border-b border-charcoal/10 text-xs text-muted">
+            <tr className="border-b border-line text-xs text-muted">
               {field.fields.map((f) => (
                 <th key={f.key} className="px-2 py-1.5 text-start font-medium">
                   {f.label}
@@ -99,7 +99,7 @@ function SummaryItem({ field, data, files, downloadable }: { field: Field; data:
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i} className="border-b border-charcoal/5">
+              <tr key={i} className="border-b border-line">
                 {field.fields.map((f) => (
                   <td key={f.key} className="px-2 py-1.5">
                     {optionLabel(f, r[f.key])}
@@ -121,7 +121,7 @@ function SummaryItem({ field, data, files, downloadable }: { field: Field; data:
           const template = tenderTemplates.find((t) => t.key === it.template);
           const attrs = (it.attributes ?? {}) as FormData;
           return (
-            <li key={i} className="border border-charcoal/10 p-3 text-sm">
+            <li key={i} className="border border-line p-3 text-sm rounded-lg">
               <div className="font-semibold text-charcoal">
                 {i + 1}. {String(it.name ?? "")}
               </div>
@@ -172,7 +172,7 @@ function SpecSummary({ value }: { value: unknown }) {
         const off = g.items.filter((i) => i.status === "na" || i.status === "excluded");
         const gs = d.groups[g.key];
         return (
-          <div key={g.key} className="border border-charcoal/10 p-3">
+          <div key={g.key} className="border border-line p-3 rounded-lg">
             <p className="text-sm font-semibold text-charcoal">
               {gi + 1}. {g.label}
             </p>

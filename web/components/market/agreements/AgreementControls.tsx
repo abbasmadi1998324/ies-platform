@@ -52,7 +52,7 @@ export function VersionDecision({ agreementId, version, termsHash, approvedByMe 
         </div>
       )}
       {mode === "approve" && (
-        <div className="space-y-3 border border-charcoal/15 bg-sand p-4">
+        <div className="space-y-3 border border-line bg-sand p-4 rounded-lg">
           <label className="flex items-start gap-3 text-sm leading-7 text-charcoal">
             <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} className="mt-1.5 size-4 accent-gold" />
             <span>قرأت النسخة {version} كاملة وأوافق على نطاق العمل والسعر والمدة والمخرجات المذكورة فيها. تُسجَّل موافقتي مع وقتها على هذا النص تحديداً.</span>
@@ -69,7 +69,7 @@ export function VersionDecision({ agreementId, version, termsHash, approvedByMe 
         </div>
       )}
       {mode === "reject" && (
-        <div className="space-y-3 border border-danger/25 bg-danger/5 p-4">
+        <div className="space-y-3 border border-danger/25 bg-danger-soft p-4 rounded-lg">
           <label htmlFor="reject-reason" className={labelClass}>
             سبب الرفض وما المطلوب تعديله
           </label>

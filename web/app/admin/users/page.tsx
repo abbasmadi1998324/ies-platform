@@ -47,7 +47,7 @@ async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/use
 
   return (
     <div>
-      <form action="/admin/users" className="mb-6 flex gap-3">
+      <form action="/admin/users" role="search" className="mb-4 flex flex-wrap gap-3">
         <label htmlFor="uq" className="sr-only">
           بحث
         </label>
@@ -56,7 +56,21 @@ async function UsersList({ searchParams }: { searchParams: PageProps<"/admin/use
           <Search aria-hidden className="size-4" /> بحث
         </button>
       </form>
-      <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+      <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-live="polite">
+        <span>
+          النتائج: <strong className="text-charcoal">{users.length}</strong>
+          {users.length === 300 ? " (أول 300 — استخدم البحث للتضييق)" : ""}
+        </span>
+        <span>
+          الموقوفون: <strong className="text-charcoal">{users.filter((u) => !u.isActive).length}</strong>
+        </span>
+      </p>
+      <ul className="divide-y divide-line overflow-hidden ies-card">
+        <li aria-hidden className="hidden bg-surface-2 px-5 py-2.5 text-xs font-semibold text-muted md:grid md:grid-cols-[1fr_15rem_140px]">
+          <span>المستخدم</span>
+          <span>الدور</span>
+          <span>الحساب</span>
+        </li>
         {users.map((u) => (
           <UserRow
             key={u.id}

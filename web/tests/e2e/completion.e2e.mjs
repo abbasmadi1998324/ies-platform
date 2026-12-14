@@ -54,14 +54,18 @@ const log = []; const check = (name, ok, extra) => { log.push({ name, ok: !!ok, 
 const helpers = `
 window.__set = (el, v) => { const proto = el.tagName==='SELECT'?HTMLSelectElement.prototype: el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto,'value').set.call(el, v); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
 window.__btn = (t) => [...document.querySelectorAll('button,a,summary')].find(b => b.textContent.trim().includes(t) && !b.disabled);
-window.__click = (t) => { const b = window.__btn(t); if (!b) return false; b.click(); return true; };
+// التبويبات: يُفتح تبويب العنصر قبل استخدامه كما يفعل المستخدم
+window.__reveal = (el) => { const p = el && el.closest('[role=tabpanel][hidden]'); if (p) document.getElementById(p.getAttribute('aria-labelledby'))?.click(); return el; };
+window.__click = (t) => { const b = window.__btn(t); if (!b) return false; window.__reveal(b); b.click(); return true; };
 `;
 const h = () => ev(helpers);
 const click = async (t) => { await h(); const ok = await ev(`window.__click(${JSON.stringify(t)})`); if (!ok) throw new Error("زر غير موجود: " + t); };
 const btnExists = async (t) => { await h(); return ev(`!!window.__btn(${JSON.stringify(t)})`); };
-const fill = async (selector, v) => { await h(); await ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error("no element: " + ${JSON.stringify(selector)} + " @ " + location.pathname); window.__set(el, ${JSON.stringify(v)}); })()`); };
+const fill = async (selector, v) => { await h(); await ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error("no element: " + ${JSON.stringify(selector)} + " @ " + location.pathname); window.__reveal(el); window.__set(el, ${JSON.stringify(v)}); })()`); };
 const tick = (selector) => ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error("no element: " + ${JSON.stringify(selector)}); if (!el.checked) el.click(); return true; })()`);
-const mainText = () => ev(`document.querySelector('main').innerText`);
+// نص الصفحة بكل تبويباتها: تُظهر لوحات التبويبات المخفية لحظة القراءة ثم تُعاد كما كانت (التبويبات تنظيم عرض فقط؛ المحتوى نفسه مرسوم في الصفحة)
+const ALL_TEXT = (root) => `(() => { const ps = [...document.querySelectorAll('[role=tabpanel][hidden]')]; ps.forEach((p) => (p.hidden = false)); const t = ${root}.innerText; ps.forEach((p) => (p.hidden = true)); return t; })()`;
+const mainText = () => ev(ALL_TEXT("document.querySelector('main')"));
 const setFileOn = async (selector, files) => {
   const r = await send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(selector)})`, returnByValue: false });
   if (!r.result?.result?.objectId) throw new Error("no file input: " + selector);
@@ -242,7 +246,7 @@ try {
   check("مقدم الخدمة يرى النزاع ووصفه", (await mainText()).includes("تأخر تسليم المرحلة الثانية"));
   await fill(`#statement-${disputeId}`, "التأخير بسبب طلبات تعديل متتالية من العميل على الواجهة، وموثقة في طلبات التعديل.");
   await click("إضافة الإفادة");
-  await waitFor(`document.body.innerText.includes("طلبات تعديل متتالية")`, 15000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("طلبات تعديل متتالية")`, 15000);
   check("إفادة مقدم الخدمة محفوظة في النزاع", (await mainText()).includes("طلبات تعديل متتالية من العميل"));
 
   /* ═════════ 3) اطلاع الإدارة الاستثنائي ═════════ */
@@ -294,7 +298,7 @@ try {
   check("الإدارة لا تكتب باسم أحد الطرفين", err(r, "ليست لديك صلاحية"), r);
   await fill("#admin-statement", "نراجع جدول التسليم وطلبات التعديل الموثقة، ونطلب من الطرفين عدم إضافة أعمال حتى صدور القرار.");
   await click("إرسال الإفادة");
-  await waitFor(`document.body.innerText.includes("قيد مراجعة الإدارة")`, 15000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("قيد مراجعة الإدارة")`, 15000);
   check("إفادة الإدارة تنقل النزاع إلى «قيد المراجعة»", (await ev(`document.querySelector("[data-testid=dispute-status]").innerText`)).includes("قيد مراجعة"));
   await shot("p4c-02-admin.png");
   r = await call("ADMIN", `/admin/disputes/${disputeId}`, "resolveDispute", { disputeId, resolution: "continue", note: "قصير" });
@@ -416,7 +420,7 @@ try {
   const rival = call("PM", WSP, "openDispute", { workspaceId: wsId, kind: "dispute", category: "scope", description: "اعتراض مقدم الخدمة في لحظة قبول العميل للتسليم النهائي (اختبار التزامن)" });
   await click("قبول التسليم النهائي");
   const dup = await rival;
-  await waitFor(`!!document.querySelector("[data-testid=ws-completed]") || !!document.querySelector("[data-testid=ws-disputed]") || document.body.innerText.includes("تغيّرت حالة الطلب") || document.body.innerText.includes("سبق اتخاذ قرار")`, 15000);
+  await waitFor(`!!document.querySelector("[data-testid=ws-completed]") || !!document.querySelector("[data-testid=ws-disputed]") || ${ALL_TEXT("document.body")}.includes("تغيّرت حالة الطلب") || ${ALL_TEXT("document.body")}.includes("سبق اتخاذ قرار")`, 15000);
   await sleep(800);
   const uiWon = await ev(`!!document.querySelector("[data-testid=ws-completed]")`);
   check("قبول من الواجهة ونزاع في اللحظة نفسها: ينجح أحدهما فقط", uiWon !== !!dup.ok, { uiWon, dup });
@@ -473,7 +477,7 @@ try {
   check("تقييمان متزامنان من مقدم الخدمة (المالك ومدير المشروع): يُقبل واحد", rp.filter((x) => x.ok).length === 1 && rp.some((x) => err(x, "سبق تقييم")), rp);
   await go(W);
   check("العميل يرى تقييم مقدم الخدمة له", (await mainText()).includes("قيّمك الطرف الآخر"));
-  const provName = await ev(`(() => { const m = document.querySelector("header, main").innerText.match(/و(مكتب عرض ثانٍ \\d{4})/); return m ? m[1] : null; })()`);
+  const provName = await ev(`(() => { const m = document.querySelector("main").innerText.match(/و(مكتب عرض ثانٍ \\d{4})/); return m ? m[1] : null; })()`);
   await go(`/companies?q=${encodeURIComponent(provName ?? "")}`);
   const coHref = await ev(`[...document.querySelectorAll("main a[href^='/companies/']")].map(a => a.getAttribute("href")).find(h => h.split("/").length === 3)`);
   if (coHref) await go(coHref);

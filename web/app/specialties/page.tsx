@@ -22,7 +22,7 @@ export default function SpecialtiesPage() {
 async function List() {
   const rows = await listSpecialties();
   return (
-    <ul className="grid gap-px border border-charcoal/10 bg-charcoal/10 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((s) => (
         <li key={s.id} className="flex items-center justify-between gap-3 bg-white p-5">
           <span className="font-semibold text-charcoal">{s.name}</span>

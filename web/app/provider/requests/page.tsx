@@ -38,13 +38,13 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       ) : (
         <div className="space-y-6">
           {!identity.live && (
-            <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn">
+            <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn rounded-lg">
               {identity.accepting ? "حسابك لم يُفعَّل بعد؛ تصلك الطلبات بعد مراجعة الإدارة لملفك وتفعيله." : "استقبال الطلبات متوقف في حسابك."} <Link href="/provider" className="font-semibold underline">التفاصيل</Link>
             </p>
           )}
-          <nav aria-label="تبويبات" className="flex gap-1 border-b border-charcoal/10">
+          <nav aria-label="تبويبات" className="flex gap-1 border-b border-line">
             {TABS.map((t) => (
-              <Link key={t.key} href={`/provider/requests?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={`-mb-px border-b-2 px-4 py-2.5 text-sm ${tab === t.key ? "border-gold font-semibold text-charcoal" : "border-transparent text-muted hover:text-charcoal"}`}>
+              <Link key={t.key} href={`/provider/requests?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={`-mb-px border-b-2 px-4 py-2.5 text-sm ${tab === t.key ? "border-ies-gold font-semibold text-charcoal" : "border-transparent text-muted hover:text-charcoal"}`}>
                 {t.label}
               </Link>
             ))}
@@ -64,7 +64,7 @@ async function Matching({ identity, userId }: { identity: NonNullable<Awaited<Re
   return (
     <ul className="space-y-3">
       {rows.map(({ request: r, serviceName }) => (
-        <li key={r.id} className="border border-charcoal/10 bg-white p-5">
+        <li key={r.id} className="ies-card p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <Link href={`/provider/requests/${r.id}`} className="text-base font-semibold text-charcoal hover:text-gold-ink">
@@ -89,9 +89,9 @@ async function Mine({ identity }: { identity: NonNullable<Awaited<ReturnType<typ
   const rows = await listMyProposals(identity);
   if (!rows.length) return <EmptyState title="لم تقدّم عروضاً بعد" />;
   return (
-    <div className="overflow-x-auto border border-charcoal/10 bg-white">
-      <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-sand text-xs text-muted">
+    <div className="overflow-x-auto ies-card">
+      <table className="ies-table-stack w-full md:min-w-[640px] text-sm">
+        <thead className="border-b border-line bg-surface text-xs text-muted">
           <tr>
             <th className="px-4 py-3 text-start font-medium">الطلب</th>
             <th className="px-4 py-3 text-start font-medium">عرضي</th>
@@ -99,22 +99,22 @@ async function Mine({ identity }: { identity: NonNullable<Awaited<ReturnType<typ
             <th className="px-4 py-3 text-start font-medium">حالة الطلب</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-charcoal/10">
+        <tbody className="divide-y divide-line">
           {rows.map(({ proposal: p, request: r, serviceName }) => (
-            <tr key={p.id}>
-              <td className="px-4 py-3">
+            <tr key={p.id} className="transition-colors hover:bg-surface/70">
+              <td data-label="الطلب" className="px-4 py-3">
                 <Link href={`/provider/requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold-ink">
                   {r.title}
                 </Link>
                 <p className="text-xs text-muted">{serviceName}</p>
               </td>
-              <td className="px-4 py-3">
+              <td data-label="عرضي" className="px-4 py-3">
                 {fmtIqd(p.price)} · {p.durationDays} يوماً
               </td>
-              <td className="px-4 py-3">
+              <td data-label="حالة العرض" className="px-4 py-3">
                 <ProposalStatusPill status={p.status} />
               </td>
-              <td className="px-4 py-3">
+              <td data-label="حالة الطلب" className="px-4 py-3">
                 <RequestStatusPill status={r.status} />
               </td>
             </tr>

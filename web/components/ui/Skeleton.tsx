@@ -1,13 +1,13 @@
 /** هياكل تحميل بأشكال المحتوى الحقيقي — تظهر فوراً أثناء جلب البيانات */
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <span aria-hidden className={`block animate-pulse rounded-sm bg-charcoal/[0.06] ${className}`} />;
+  return <span aria-hidden className={`block animate-pulse rounded-sm bg-beige/60 ${className}`} />;
 }
 
 export function CardGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="border border-line bg-white p-5">
+        <div key={i} className="ies-card p-5">
           <div className="flex items-start gap-4">
             <Skeleton className="size-12" />
             <div className="flex-1 space-y-2">
@@ -28,7 +28,7 @@ export function PageSkeleton({ label = "جارٍ التحميل…", cards = 6 }
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">{label}</span>
-      <section className="blueprint-grid border-b border-charcoal/10">
+      <section className="border-b border-line bg-gradient-to-b from-sand to-ivory">
         <div className="mx-auto max-w-7xl space-y-4 px-6 pb-10 pt-8">
           <Skeleton className="h-3 w-40" />
           <Skeleton className="mt-6 h-8 w-72 max-w-full" />
@@ -47,7 +47,7 @@ export function DashboardSkeleton({ label = "جارٍ تحميل اللوحة…
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">{label}</span>
-      <section className="blueprint-grid border-b border-charcoal/10">
+      <section className="border-b border-line bg-gradient-to-b from-sand to-ivory">
         <div className="mx-auto max-w-7xl space-y-4 px-6 pb-10 pt-8">
           <Skeleton className="h-3 w-40" />
           <Skeleton className="mt-6 h-8 w-64 max-w-full" />

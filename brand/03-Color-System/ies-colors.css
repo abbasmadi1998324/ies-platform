@@ -1,0 +1,30 @@
+:root {
+  /* IES Design Tokens v1.0 — generated */
+  --ies-ink: #16181B;
+  --ies-charcoal: #222222;
+  --ies-graphite: #2E3136;
+  --ies-gray600: #5F646B;
+  --ies-gray400: #9A9EA4;
+  --ies-line: #E4E0D8;
+  --ies-ivory: #F7F4EE;
+  --ies-paper: #FBFAF7;
+  --ies-white: #FFFFFF;
+  --ies-gold: #C6A45C;
+  --ies-gold600: #A8873F;
+  --ies-gold700: #7F6427;
+  --ies-gold100: #F3EBDA;
+  --ies-gold50: #FAF6EC;
+  --ies-sand: #B5A38B;
+  --ies-steel: #2E5E7E;
+  --ies-success: #2F7A4D;
+  --ies-warning: #8F6418;
+  --ies-warningFill: #B07A1E;
+  --ies-error: #B3261E;
+  --ies-info: #2E5E7E;
+  --ies-sector-tools: #7E6230;
+  --ies-sector-marketplace: #2D6A66;
+  --ies-sector-academy: #34507F;
+  --ies-sector-careers: #A0522D;
+  --ies-sector-digital: #6A4C7D;
+  --ies-sector-business: #46586B;
+}

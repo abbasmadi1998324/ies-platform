@@ -1,0 +1,277 @@
+[
+ {
+  "name": "IES Ink",
+  "hex": "#16181B",
+  "rgb": [
+   22,
+   24,
+   27
+  ],
+  "contrast_on_white": 17.79,
+  "contrast_on_ink": 1.0
+ },
+ {
+  "name": "Charcoal",
+  "hex": "#222222",
+  "rgb": [
+   34,
+   34,
+   34
+  ],
+  "contrast_on_white": 15.91,
+  "contrast_on_ink": 1.12
+ },
+ {
+  "name": "Graphite",
+  "hex": "#2E3136",
+  "rgb": [
+   46,
+   49,
+   54
+  ],
+  "contrast_on_white": 13.05,
+  "contrast_on_ink": 1.36
+ },
+ {
+  "name": "Engineering Gray",
+  "hex": "#5F646B",
+  "rgb": [
+   95,
+   100,
+   107
+  ],
+  "contrast_on_white": 5.96,
+  "contrast_on_ink": 2.98
+ },
+ {
+  "name": "Mist Gray",
+  "hex": "#9A9EA4",
+  "rgb": [
+   154,
+   158,
+   164
+  ],
+  "contrast_on_white": 2.69,
+  "contrast_on_ink": 6.61
+ },
+ {
+  "name": "Hairline",
+  "hex": "#E4E0D8",
+  "rgb": [
+   228,
+   224,
+   216
+  ],
+  "contrast_on_white": 1.32,
+  "contrast_on_ink": 13.51
+ },
+ {
+  "name": "Ivory",
+  "hex": "#F7F4EE",
+  "rgb": [
+   247,
+   244,
+   238
+  ],
+  "contrast_on_white": 1.1,
+  "contrast_on_ink": 16.2
+ },
+ {
+  "name": "Paper",
+  "hex": "#FBFAF7",
+  "rgb": [
+   251,
+   250,
+   247
+  ],
+  "contrast_on_white": 1.04,
+  "contrast_on_ink": 17.04
+ },
+ {
+  "name": "White",
+  "hex": "#FFFFFF",
+  "rgb": [
+   255,
+   255,
+   255
+  ],
+  "contrast_on_white": 1.0,
+  "contrast_on_ink": 17.79
+ },
+ {
+  "name": "IES Gold",
+  "hex": "#C6A45C",
+  "rgb": [
+   198,
+   164,
+   92
+  ],
+  "contrast_on_white": 2.37,
+  "contrast_on_ink": 7.51
+ },
+ {
+  "name": "Gold Deep",
+  "hex": "#A8873F",
+  "rgb": [
+   168,
+   135,
+   63
+  ],
+  "contrast_on_white": 3.39,
+  "contrast_on_ink": 5.25
+ },
+ {
+  "name": "Gold Text",
+  "hex": "#7F6427",
+  "rgb": [
+   127,
+   100,
+   39
+  ],
+  "contrast_on_white": 5.59,
+  "contrast_on_ink": 3.18
+ },
+ {
+  "name": "Gold Tint",
+  "hex": "#F3EBDA",
+  "rgb": [
+   243,
+   235,
+   218
+  ],
+  "contrast_on_white": 1.19,
+  "contrast_on_ink": 15.0
+ },
+ {
+  "name": "Sand",
+  "hex": "#B5A38B",
+  "rgb": [
+   181,
+   163,
+   139
+  ],
+  "contrast_on_white": 2.45,
+  "contrast_on_ink": 7.26
+ },
+ {
+  "name": "Steel Blue",
+  "hex": "#2E5E7E",
+  "rgb": [
+   46,
+   94,
+   126
+  ],
+  "contrast_on_white": 6.96,
+  "contrast_on_ink": 2.56
+ },
+ {
+  "name": "Status success",
+  "hex": "#2F7A4D",
+  "rgb": [
+   47,
+   122,
+   77
+  ],
+  "contrast_on_white": 5.23,
+  "contrast_on_ink": 3.4
+ },
+ {
+  "name": "Status warning",
+  "hex": "#8F6418",
+  "rgb": [
+   143,
+   100,
+   24
+  ],
+  "contrast_on_white": 5.24,
+  "contrast_on_ink": 3.39
+ },
+ {
+  "name": "Status error",
+  "hex": "#B3261E",
+  "rgb": [
+   179,
+   38,
+   30
+  ],
+  "contrast_on_white": 6.54,
+  "contrast_on_ink": 2.72
+ },
+ {
+  "name": "Status info",
+  "hex": "#2E5E7E",
+  "rgb": [
+   46,
+   94,
+   126
+  ],
+  "contrast_on_white": 6.96,
+  "contrast_on_ink": 2.56
+ },
+ {
+  "name": "Sector Tools",
+  "hex": "#7E6230",
+  "rgb": [
+   126,
+   98,
+   48
+  ],
+  "contrast_on_white": 5.71,
+  "contrast_on_ink": 3.11
+ },
+ {
+  "name": "Sector Marketplace",
+  "hex": "#2D6A66",
+  "rgb": [
+   45,
+   106,
+   102
+  ],
+  "contrast_on_white": 6.24,
+  "contrast_on_ink": 2.85
+ },
+ {
+  "name": "Sector Academy",
+  "hex": "#34507F",
+  "rgb": [
+   52,
+   80,
+   127
+  ],
+  "contrast_on_white": 8.08,
+  "contrast_on_ink": 2.2
+ },
+ {
+  "name": "Sector Careers",
+  "hex": "#A0522D",
+  "rgb": [
+   160,
+   82,
+   45
+  ],
+  "contrast_on_white": 5.62,
+  "contrast_on_ink": 3.17
+ },
+ {
+  "name": "Sector Digital",
+  "hex": "#6A4C7D",
+  "rgb": [
+   106,
+   76,
+   125
+  ],
+  "contrast_on_white": 7.14,
+  "contrast_on_ink": 2.49
+ },
+ {
+  "name": "Sector Business",
+  "hex": "#46586B",
+  "rgb": [
+   70,
+   88,
+   107
+  ],
+  "contrast_on_white": 7.32,
+  "contrast_on_ink": 2.43
+ }
+]

@@ -20,13 +20,13 @@ export default function ProviderHome() {
 }
 
 const TONE: Record<ProviderStatus, string> = {
-  incomplete: "border-charcoal/15 bg-sand text-charcoal",
+  incomplete: "border-line bg-sand text-charcoal",
   pending_verification: "border-info/30 bg-info-soft text-info",
-  verified: "border-gold/50 bg-gold/10 text-charcoal",
-  active: "border-gold/50 bg-gold/10 text-charcoal",
+  verified: "border-ies-gold/50 bg-ies-gold/10 text-charcoal",
+  active: "border-ies-gold/50 bg-ies-gold/10 text-charcoal",
   suspended: "border-warn/30 bg-warn-soft text-warn",
-  rejected: "border-danger/30 bg-danger/5 text-danger",
-  banned: "border-danger/30 bg-danger/5 text-danger",
+  rejected: "border-danger/30 bg-danger-soft text-danger",
+  banned: "border-danger/30 bg-danger-soft text-danger",
 };
 
 const EXPLAIN: Record<ProviderStatus, string> = {
@@ -44,10 +44,10 @@ async function Content() {
   if (p.kind === "new-company") {
     return (
       <ProviderShell title="لوحة مقدم الخدمة" current="/provider">
-        <div className="border border-charcoal/10 bg-white p-8">
-          <h2 className="text-lg font-bold text-charcoal">أنشئ ملف شركتك</h2>
+        <div className="ies-card p-8">
+          <h2 className="text-lg font-semibold text-primary">أنشئ ملف شركتك</h2>
           <p className="mt-2 text-sm leading-7 text-muted">حسابك من نوع «مكتب أو شركة». ابدأ بإنشاء ملف الشركة، ثم أضف الخدمات ووثائق التسجيل وأعضاء الفريق.</p>
-          <Link href="/provider/profile" className="mt-5 inline-flex bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
+          <Link href="/provider/profile" className="mt-5 inline-flex rounded-sm bg-ies-gold px-5 py-2.5 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
             إنشاء ملف الشركة
           </Link>
         </div>
@@ -70,7 +70,7 @@ async function Content() {
   return (
     <ProviderShell title={p.kind === "company" ? p.company.company.name : p.engineer.profile.displayName} description={p.kind === "company" ? "لوحة الشركة" : "لوحة المهندس"} current="/provider" company={p.kind === "company"}>
       <div className="space-y-6">
-        <section className={`border p-5 ${TONE[p.status]}`}>
+        <section className={`border p-5 ${TONE[p.status]} rounded-lg`}>
           <p className="text-xs">حالة الملف</p>
           <p className="mt-1 text-lg font-bold">{STATUS_LABELS[p.status]}</p>
           <p className="mt-2 text-sm leading-7">{EXPLAIN[p.status]}</p>
@@ -83,8 +83,8 @@ async function Content() {
         </section>
 
         {!["suspended", "banned"].includes(p.status) && (
-          <section className="border border-charcoal/10 bg-white p-6" data-testid="activation-steps">
-            <h2 className="font-bold text-charcoal">خطوات تفعيل الحساب</h2>
+          <section className="ies-card p-6" data-testid="activation-steps">
+            <h2 className="font-semibold text-primary">خطوات تفعيل الحساب</h2>
             <p className="mt-1 text-sm leading-7 text-muted">بعد التفعيل يظهر ملفك للعموم وتصلك الطلبات المطابقة لخدماتك فتقدّم عروضك عليها. قبل التفعيل لا تظهر لك الطلبات.</p>
             <ol className="mt-4 space-y-3">
               {steps.map((st, i) => (
@@ -101,11 +101,11 @@ async function Content() {
                 </li>
               ))}
             </ol>
-            {p.status === "pending_verification" && <p className="mt-4 border-t border-charcoal/10 pt-3 text-sm leading-7 text-muted">ملفك الآن لدى إدارة المنصة للمراجعة، وتظهر نتيجتها في هذه الصفحة. لا يلزمك أي إجراء حتى يصدر القرار.</p>}
+            {p.status === "pending_verification" && <p className="mt-4 border-t border-line pt-3 text-sm leading-7 text-muted">ملفك الآن لدى إدارة المنصة للمراجعة، وتظهر نتيجتها في هذه الصفحة. لا يلزمك أي إجراء حتى يصدر القرار.</p>}
           </section>
         )}
-        <section className="border border-charcoal/10 bg-white p-6">
-          <h2 className="font-bold text-charcoal">
+        <section className="ies-card p-6">
+          <h2 className="font-semibold text-primary">
             استكمال الملف ({done}/{p.checklist.length})
           </h2>
           <ul className="mt-4 space-y-3">
@@ -122,23 +122,23 @@ async function Content() {
             ))}
           </ul>
           {(p.status === "incomplete" || p.status === "rejected") && (
-            <div className="mt-6 border-t border-charcoal/10 pt-5">
+            <div className="mt-6 border-t border-line pt-5">
               <SubmitReview disabled={!canSubmit} />
               {p.ctx.kind === "company" && !p.ctx.canEdit && <p className="mt-2 text-xs text-muted">الإرسال لمالك الحساب أو مدير الشركة.</p>}
             </div>
           )}
         </section>
 
-        <section className="border border-charcoal/10 bg-white p-6">
-          <h2 className="font-bold text-charcoal">الطلبات والعروض</h2>
+        <section className="ies-card p-6">
+          <h2 className="font-semibold text-primary">الطلبات والعروض</h2>
           <p className="mt-2 text-sm leading-7 text-muted">بعد تفعيل ملفك تصلك الطلبات المنشورة المطابقة لخدماتك (والطلبات الميدانية في محافظتك) فتقدّم عروضك عليها. بعد قبول عرضك يُعتمد الاتفاق وتنفّذ العمل وتسلّمه في مساحة عمل الطلب داخل المنصة. الدفع الإلكتروني عبر المنصة غير مفعّل حالياً.</p>
           <Link href="/provider/requests" className="mt-4 inline-block text-sm font-semibold text-charcoal underline hover:text-gold-ink">
             الطلبات والعروض
           </Link>
         </section>
 
-        <section className="border border-charcoal/10 bg-white p-6 text-sm leading-7 text-muted">
-          <h2 className="mb-2 font-bold text-charcoal">العمولة</h2>
+        <section className="ies-card p-6 text-sm leading-7 text-muted">
+          <h2 className="mb-2 font-semibold text-primary">العمولة</h2>
           <Suspense fallback="…">
             <CommissionNote />
           </Suspense>

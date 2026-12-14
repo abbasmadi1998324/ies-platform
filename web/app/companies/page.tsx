@@ -3,9 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import FilterBar from "@/components/market/FilterBar";
-import { EmptyState, initialsOf, ProviderCard } from "@/components/market/bits";
+import { EmptyState, ProviderCard } from "@/components/market/bits";
+import { companyCard } from "@/components/market/providerCards";
 import { listSpecialties } from "@/lib/market/catalog";
-import { COMPANY_KINDS, searchCompanies } from "@/lib/market/providers";
+import { COMPANY_KINDS, EXPERIENCE_RANGES, MIN_RATINGS_FOR_FILTER, parseExperience, ratingFilterAvailable, searchCompanies } from "@/lib/market/providers";
 import { one, type SP } from "@/lib/market/params";
 import { governorates } from "@/lib/data/request-fields";
 
@@ -41,8 +42,11 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
     governorate: one(sp, "governorate"),
     kind: COMPANY_KINDS[one(sp, "kind") ?? ""] ? one(sp, "kind") : undefined,
     verified: one(sp, "verified") === "1",
+    experience: parseExperience(one(sp, "experience")),
+    accepting: one(sp, "accepting") === "1",
+    rated: one(sp, "rated") === "1",
   };
-  const [specialties, rows] = await Promise.all([listSpecialties(), searchCompanies(f)]);
+  const [specialties, rows, ratingFilter] = await Promise.all([listSpecialties(), searchCompanies(f), ratingFilterAvailable("company")]);
   const filtered = Object.values(f).some(Boolean);
   return (
     <div className="space-y-8">
@@ -54,14 +58,21 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
           { name: "kind", label: "النوع", value: f.kind, options: Object.entries(COMPANY_KINDS).map(([value, label]) => ({ value, label })) },
           { name: "specialty", label: "التخصص", value: f.specialty, options: specialties.map((s) => ({ value: s.slug, label: s.name })) },
           { name: "governorate", label: "المحافظة", value: f.governorate, options: governorates },
+          { name: "experience", label: "سنوات العمل", value: f.experience, options: EXPERIENCE_RANGES.map((r) => ({ value: r.value, label: r.label.replace("سنوات", "سنوات منذ التأسيس") })) },
         ]}
         checkbox={{ name: "verified", label: "موثّقة فقط", checked: f.verified }}
+        checks={[
+          { name: "accepting", label: "تستقبل الطلبات الآن", checked: f.accepting },
+          ...(ratingFilter || f.rated ? [{ name: "rated", label: `تقييم 4 فأكثر (${MIN_RATINGS_FOR_FILTER} تقييمات على الأقل)`, checked: f.rated }] : []),
+        ]}
+        hidden={{ service: f.service }}
+        resetHref={filtered ? "/companies" : undefined}
       />
       {rows.length === 0 ? (
         <EmptyState
           title={filtered ? "لا نتائج مطابقة" : "لا توجد شركات أو مكاتب مسجلة بعد"}
           action={
-            <Link href="/join#company" className="inline-flex bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
+            <Link href="/join#company" className="inline-flex rounded-sm bg-ies-gold px-5 py-2.5 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
               سجّل شركتك أو مكتبك
             </Link>
           }
@@ -73,19 +84,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
           <p className="text-sm text-muted">{rows.length} جهة</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((c) => (
-              <ProviderCard
-                key={c.slug}
-                p={{
-                  href: `/companies/${c.slug}`,
-                  name: c.name,
-                  subtitle: COMPANY_KINDS[c.kind] ?? "شركة",
-                  place: [c.governorate, c.city].filter(Boolean).join("، ") || null,
-                  verified: c.status === "verified",
-                  completed: c.completed,
-                  initials: initialsOf(c.name),
-                  tags: [],
-                }}
-              />
+              <ProviderCard key={c.slug} p={companyCard(c)} />
             ))}
           </div>
         </>

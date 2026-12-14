@@ -77,8 +77,8 @@ async function WizardLoader({ service, searchParams }: { service: string; search
   if (!id && !legacyAcceptsNew(service)) {
     const alt = legacyReplacement(service);
     return (
-      <div className="border border-charcoal/10 bg-white p-8" data-testid="legacy-closed">
-        <h2 className="text-lg font-bold text-charcoal">انتقل طلب هذه الخدمة إلى سوق الخدمات الهندسية</h2>
+      <div className="ies-card p-8" data-testid="legacy-closed">
+        <h2 className="text-lg font-semibold text-primary">انتقل طلب هذه الخدمة إلى سوق الخدمات الهندسية</h2>
         <p className="mt-2 text-sm leading-7 text-muted">لم يعد المسار السابق عبر فريق المنصة يستقبل طلبات جديدة. قدّم طلبك في السوق فتصلك عروض المهندسين والشركات، وتقارن بينها، وتُتم الاتفاق والتنفيذ داخل المنصة. طلباتك السابقة تبقى متاحة كما هي.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href={alt.href} className={btn.dark}>
@@ -98,7 +98,7 @@ async function WizardLoader({ service, searchParams }: { service: string; search
   if (!current && (id || otpRequired())) await requireUser(undefined, self);
   const user = current;
   if (user && user.role !== "client") {
-    return <p className="border border-charcoal/10 bg-sand p-6 text-sm text-muted">إنشاء الطلبات متاح لحسابات العملاء فقط.</p>;
+    return <p className="border border-line bg-sand p-6 text-sm text-muted rounded-lg">إنشاء الطلبات متاح لحسابات العملاء فقط.</p>;
   }
   if (!isServiceSlug(service)) notFound();
 

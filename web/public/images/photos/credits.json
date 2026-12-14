@@ -1,0 +1,38 @@
+[
+  {
+    "file": "hero-facade.jpg",
+    "title": "Concrete slab architecture (Unsplash).jpg",
+    "author": "Samuel Zeller samuelzeller",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Concrete_slab_architecture_(Unsplash).jpg",
+    "bytes": 559244
+  },
+  {
+    "file": "light-concrete.jpg",
+    "title": "Modern architecture (Unsplash).jpg",
+    "author": "Mihail Ribkin mihail_ribkin",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Modern_architecture_(Unsplash).jpg",
+    "bytes": 715031
+  },
+  {
+    "file": "sand-facade.jpg",
+    "title": "Brown apartment building (Unsplash).jpg",
+    "author": "Rene Bieder renebieder",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Brown_apartment_building_(Unsplash).jpg",
+    "bytes": 1067696
+  },
+  {
+    "file": "floor-plan.jpg",
+    "title": "Bungalow drawing -- Floor Plan MET DP804276.jpg",
+    "author": "Ernest Geldart",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Bungalow_drawing_--_Floor_Plan_MET_DP804276.jpg",
+    "bytes": 608788
+  }
+]

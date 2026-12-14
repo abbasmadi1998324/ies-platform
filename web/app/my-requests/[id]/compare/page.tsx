@@ -8,6 +8,7 @@ import { VerifiedBadge } from "@/components/market/bits";
 import { ProposalStatusPill } from "@/components/market/requests/RequestViews";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getRequestRow, proposalsForRequest, requestNumber } from "@/lib/market/requests";
+import { providerTrust } from "@/lib/market/providers";
 import { fmtDate, fmtIqd } from "@/lib/format";
 import { btn } from "@/components/ui/controls";
 
@@ -32,6 +33,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const minPrice = Math.min(...list.map((p) => p.price));
   const minDays = Math.min(...list.map((p) => p.durationDays));
   const maxRev = Math.max(...list.map((p) => p.revisionsIncluded));
+  // مؤشرات عامة من الملف المهني (قراءة فقط): التقييم والخبرة
+  const trust = await providerTrust(list.map((p) => ({ type: p.providerType, id: p.providerId })));
+  const trustOf = (p: (typeof list)[number]) => trust.get(`${p.providerType}:${p.providerId}`);
 
   const rows: { label: string; cell: (p: (typeof list)[number]) => React.ReactNode }[] = [
     { label: "الحالة", cell: (p) => <ProposalStatusPill status={p.status} /> },
@@ -53,6 +57,25 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     { label: "لا يشمل", cell: (p) => p.exclusions || "—" },
     { label: "شروط الدفع", cell: (p) => p.paymentTerms || "—" },
     { label: "مقدم الخدمة", cell: (p) => `${p.provider.subtitle}${p.provider.place ? ` · ${p.provider.place}` : ""} · أنجز ${p.provider.completed} عبر المنصة` },
+    {
+      label: "تقييم العملاء",
+      cell: (p) => {
+        const r = trustOf(p)?.rating;
+        return r ? `${r.average} من 5 (${r.count} تقييم)` : <span className="text-muted">لا تقييمات بعد</span>;
+      },
+    },
+    { label: "الخبرة", cell: (p) => trustOf(p)?.experience ?? <span className="text-muted">—</span> },
+    {
+      label: "الملف المهني",
+      cell: (p) =>
+        p.provider.href ? (
+          <Link href={p.provider.href} className="font-semibold text-gold-ink underline decoration-gold/50 underline-offset-4 hover:text-charcoal">
+            عرض الملف
+          </Link>
+        ) : (
+          <span className="text-muted">غير متاح للعموم</span>
+        ),
+    },
   ];
 
   return (
@@ -66,7 +89,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         {list.length === 0 ? (
           <p className="text-sm text-muted">لا توجد عروض للمقارنة.</p>
         ) : (
-          <div className="overflow-x-auto border border-charcoal/10 bg-white">
+          <div className="overflow-x-auto ies-card">
             <table className="w-full min-w-[640px] text-sm" data-testid="compare-table">
               <thead>
                 <tr className="bg-sand">
@@ -74,13 +97,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                   {list.map((p) => (
                     <th key={p.id} scope="col" className="px-4 py-3 text-start align-top">
                       <span className="flex flex-wrap items-center gap-2 font-bold text-charcoal">
-                        {p.provider.name} <VerifiedBadge verified={p.provider.verified} />
+                        {p.provider.href ? (
+                          <Link href={p.provider.href} className="underline decoration-gold/50 underline-offset-4 hover:text-gold-ink">
+                            {p.provider.name}
+                          </Link>
+                        ) : (
+                          p.provider.name
+                        )}{" "}
+                        <VerifiedBadge verified={p.provider.verified} />
                       </span>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-charcoal/10">
+              <tbody className="divide-y divide-line">
                 {rows.map((row) => (
                   <tr key={row.label}>
                     <th scope="row" className="px-4 py-3 text-start align-top text-xs font-medium text-muted">{row.label}</th>

@@ -61,7 +61,7 @@ export function ForgotPasswordForm({ otpAvailable }: { otpAvailable: boolean }) 
         <input type="hidden" name="intent" value="reset" />
         <p className="text-sm leading-7 text-muted">{state.info}</p>
         {state.devCode && (
-          <p className="border border-dashed border-gold bg-gold/10 p-3 text-xs leading-6 text-charcoal">
+          <p className="border border-dashed border-ies-gold bg-ies-gold/10 p-3 text-xs leading-6 text-charcoal rounded-lg">
             بيئة التطوير فقط — لا يوجد مزوّد رسائل مفعّل. الرمز: <strong dir="ltr">{state.devCode}</strong>
           </p>
         )}
@@ -106,7 +106,7 @@ export function ForgotPasswordForm({ otpAvailable }: { otpAvailable: boolean }) 
 
 export function VerifyPhoneForm({ phone, next, otpReady }: { phone: string; next?: string; otpReady: boolean }) {
   const [state, action, pending] = useActionState(verifyMyPhone, { step: "send" } as VerifyPhoneState);
-  if (state.done) return <p role="status" className="border border-ok/30 bg-ok-soft p-4 text-sm text-ok">تم توثيق رقم هاتفك.</p>;
+  if (state.done) return <p role="status" className="border border-ok/30 bg-ok-soft p-4 text-sm text-ok rounded-lg">تم توثيق رقم هاتفك.</p>;
   if (!otpReady) return <ErrorText>خدمة رسائل التحقق غير مفعّلة حالياً. توثيق الرقم متاح بعد تفعيلها.</ErrorText>;
   return (
     <form action={action} className="space-y-4">

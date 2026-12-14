@@ -34,7 +34,7 @@ async function Content() {
   return (
     <ProviderShell title="فريق الشركة" description="حسابات فرعية بأدوار. الصلاحيات التفصيلية للطلبات والمدفوعات تُفعَّل مع مراحلها." current="/provider/team" company>
       <div className="space-y-6">
-        <section className="overflow-x-auto border border-charcoal/10 bg-white">
+        <section className="overflow-x-auto ies-card">
           <table className="w-full text-sm">
             <thead className="bg-sand text-xs text-muted">
               <tr>
@@ -45,7 +45,7 @@ async function Content() {
                 {canEdit && <th className="p-3" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-charcoal/10">
+            <tbody className="divide-y divide-line">
               {p.company.members.map((m) => {
                 const editable = canEdit && m.role !== "owner" && (isOwner || m.role !== "manager");
                 return (
@@ -65,7 +65,7 @@ async function Content() {
                           <div className="flex flex-wrap items-center gap-2">
                             <form action={changeMemberRole} className="flex items-center gap-1">
                               <input type="hidden" name="userId" value={m.userId} />
-                              <select name="role" defaultValue={m.role} aria-label="الدور الجديد" className="border border-charcoal/15 bg-white px-1.5 py-1 text-xs">
+                              <select name="role" defaultValue={m.role} aria-label="الدور الجديد" className="border border-line bg-white px-1.5 py-1 text-xs">
                                 {roles.map((r) => (
                                   <option key={r.value} value={r.value}>
                                     {r.label}
@@ -95,8 +95,8 @@ async function Content() {
           </table>
         </section>
         {canEdit && invitations.length > 0 && (
-          <section className="overflow-x-auto border border-charcoal/10 bg-white" data-testid="pending-invitations">
-            <h2 className="p-4 font-bold text-charcoal">دعوات بانتظار الرد</h2>
+          <section className="overflow-x-auto ies-card" data-testid="pending-invitations">
+            <h2 className="p-4 font-semibold text-primary">دعوات بانتظار الرد</h2>
             <table className="w-full text-sm">
               <thead className="bg-sand text-xs text-muted">
                 <tr>
@@ -106,7 +106,7 @@ async function Content() {
                   <th className="p-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-charcoal/10">
+              <tbody className="divide-y divide-line">
                 {invitations.map((i) => (
                   <tr key={i.id}>
                     <td className="p-3" dir="ltr">
@@ -129,8 +129,8 @@ async function Content() {
           </section>
         )}
         {canEdit && (
-          <section className="border border-charcoal/10 bg-white p-6">
-            <h2 className="mb-1 font-bold text-charcoal">دعوة عضو</h2>
+          <section className="ies-card p-6">
+            <h2 className="mb-1 font-semibold text-primary">دعوة عضو</h2>
             <p className="mb-4 text-xs text-muted">يصل العضو إشعار بالدعوة، ولا يُضاف إلى الفريق إلا بعد قبوله. تنتهي الدعوة بعد 7 أيام.</p>
             <AddMemberForm roles={roles} />
           </section>

@@ -124,7 +124,7 @@ function Choice<T extends string>({ name, label, value, list, onChange }: { name
         {list.map(([v, l]) => (
           <label key={v} className="cursor-pointer">
             <input type="radio" name={name} value={v} checked={value === v} onChange={() => onChange(v)} className="peer sr-only" />
-            <span className="inline-block rounded-sm border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal transition-colors peer-checked:border-gold peer-checked:bg-sand peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40 hover:border-gold">
+            <span className="inline-block rounded-sm border border-line bg-white px-3 py-2 text-sm text-charcoal transition-colors peer-checked:border-ies-gold peer-checked:bg-sand peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40 hover:border-ies-gold">
               {l}
             </span>
           </label>
@@ -140,7 +140,7 @@ function Toggle({ id, label, checked, onChange, hint }: { id: string; label: str
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
       <span
         aria-hidden
-        className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full border border-charcoal/20 bg-white transition-colors peer-checked:border-gold peer-checked:bg-gold peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40 after:absolute after:top-0.5 after:size-3.5 after:rounded-full after:bg-charcoal/40 after:transition-all after:content-[''] after:start-0.5 peer-checked:after:start-[18px] peer-checked:after:bg-white"
+        className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full border border-line bg-white transition-colors peer-checked:border-ies-gold peer-checked:bg-ies-gold peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40 after:absolute after:top-0.5 after:size-3.5 after:rounded-full after:bg-primary/40 after:transition-all after:content-[''] after:start-0.5 peer-checked:after:start-[18px] peer-checked:after:bg-white"
       />
       <span>
         <span className="text-sm text-charcoal">{label}</span>
@@ -151,7 +151,7 @@ function Toggle({ id, label, checked, onChange, hint }: { id: string; label: str
 }
 
 const cardTone = {
-  none: { box: "border-charcoal/10", head: "border-charcoal/10", title: "text-charcoal", bar: "bg-gold" },
+  none: { box: "border-line", head: "border-line", title: "text-charcoal", bar: "bg-ies-gold" },
   input: { box: "border-info/25", head: "border-info/20 bg-info-soft", title: "text-info", bar: "bg-info" },
   svc: { box: "border-svc/25", head: "border-svc/20 bg-svc-soft", title: "text-svc", bar: "bg-svc" },
 };
@@ -161,7 +161,7 @@ function Card({ title, linked, children, tone = "none" }: { title: string; linke
   return (
     <section className={`border bg-white ${t.box}`}>
       <header className={`flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5 ${t.head}`}>
-        <h3 className={`flex items-center gap-2 text-sm font-bold ${t.title}`}>
+        <h3 className={`flex items-center gap-2 text-sm font-semibold ${t.title}`}>
           <span aria-hidden className={`h-4 w-1 ${t.bar}`} />
           {title}
         </h3>
@@ -301,7 +301,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
               type="button"
               onClick={() => (i <= step ? go(i) : tryGo(i))}
               aria-current={i === step ? "step" : undefined}
-              className={`w-full border-t-2 pt-2.5 text-start text-xs leading-5 sm:text-sm ${i === step ? "border-gold font-bold text-charcoal" : i < step ? "border-charcoal text-charcoal" : "border-charcoal/15 text-muted"}`}
+              className={`w-full border-t-2 pt-2.5 text-start text-xs leading-5 sm:text-sm ${i === step ? "border-ies-gold font-bold text-charcoal" : i < step ? "border-primary text-charcoal" : "border-line text-muted"}`}
             >
               <span className="me-1.5 tabular-nums">{i + 1}.</span>
               {st.title}
@@ -338,7 +338,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
                 </Full>
                 <div>
                   <p className={labelClass}>نوع المشروع</p>
-                  <p className="rounded-sm border border-charcoal/15 bg-sand px-3.5 py-2.5 text-sm text-charcoal">بيت سكني</p>
+                  <p className="rounded-sm border border-line bg-sand px-3.5 py-2.5 text-sm text-charcoal">بيت سكني</p>
                   <p className="mt-1 text-xs text-muted">هذا المسار متاح حالياً للبيوت السكنية. للمشاريع الأخرى اطلب «حصر كميات بمخططات كاملة».</p>
                 </div>
                 <Num id="p-land" label="مساحة الأرض" unit="م²" value={d.project.landArea} onChange={(v) => set("project", { landArea: v })} optional />
@@ -356,7 +356,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
 
               <section className="border border-info/25 bg-white">
                 <header className="flex flex-wrap items-center justify-between gap-2 border-b border-info/20 bg-info-soft px-5 py-3.5">
-                  <h3 className="flex items-center gap-2 text-sm font-bold text-info">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-info">
                     <span aria-hidden className="h-4 w-1 bg-info" />
                     الطوابق
                   </h3>
@@ -371,7 +371,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
                 <div className="space-y-3 p-5">
                   <p className="text-xs leading-6 text-muted">أدخل مساحة البناء الفعلية لكل طابق (ليست مساحة الأرض)، وارتفاعه من أرضيته إلى أرضية الطابق الذي فوقه.</p>
                   {d.floors.map((f, i) => (
-                    <div key={f.id} className="grid items-start gap-3 border border-charcoal/10 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                    <div key={f.id} className="grid items-start gap-3 border border-line p-3 sm:grid-cols-[1fr_1fr_1fr_auto] rounded-lg">
                       <Text
                         id={`f-name-${f.id}`}
                         label="الطابق"
@@ -438,8 +438,8 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
           {/* ───── 3) مجموعات الحصر ───── */}
           {step === 2 && (
             <>
-              <section className="border border-charcoal/10 bg-white p-5">
-                <h3 className="text-sm font-bold text-charcoal">ما الذي تريد حصره؟</h3>
+              <section className="ies-card p-5">
+                <h3 className="text-sm font-semibold text-charcoal">ما الذي تريد حصره؟</h3>
                 <p className="mt-1 text-xs text-muted">تظهر أسئلة المجموعة المختارة فقط. القيم الافتراضية مناسبة لأغلب البيوت ويمكنك تعديلها.</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {groupKeys.map((g) => (
@@ -450,7 +450,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
                         checked={has(g)}
                         onChange={(e) => setD((p) => ({ ...p, groups: e.target.checked ? groupKeys.filter((x) => x === g || p.groups.includes(x)) : p.groups.filter((x) => x !== g) }))}
                       />
-                      <span className="inline-block rounded-sm border border-charcoal/15 bg-white px-3 py-2 text-sm text-muted transition-colors peer-checked:border-gold peer-checked:bg-sand peer-checked:text-charcoal peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40 hover:border-gold">
+                      <span className="inline-block rounded-sm border border-line bg-white px-3 py-2 text-sm text-muted transition-colors peer-checked:border-ies-gold peer-checked:bg-sand peer-checked:text-charcoal peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40 hover:border-ies-gold">
                         {groupTitles[g]}
                       </span>
                     </label>
@@ -754,7 +754,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
                     <p className={labelClass}>أعمال إضافية</p>
                     <div className="space-y-2">
                       {d.extras.custom.map((c, i) => (
-                        <div key={c.id} className="grid items-end gap-2 border border-charcoal/10 p-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
+                        <div key={c.id} className="grid items-end gap-2 border border-line p-3 sm:grid-cols-[2fr_1fr_1fr_auto] rounded-lg">
                           <Text
                             id={`c-n-${c.id}`}
                             label="العمل"
@@ -803,7 +803,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
           {/* ───── 4) الملخص والإصدار ───── */}
           {step === SUMMARY && (
             <div className="space-y-8">
-              <section className="border border-gold/50 bg-sand/60 p-5 text-sm leading-7 text-charcoal">
+              <section className="border border-ies-gold/50 bg-sand/60 p-5 text-sm leading-7 text-charcoal rounded-lg">
                 <p className="font-bold">راجع الملخص قبل الإصدار</p>
                 <p className="mt-1 text-muted">
                   النتائج تقديرية بقدر ما تعتمد على معدلات هندسية، وكل فقرة موسومة بمصدرها. يُعاد الحساب عند الإصدار بالمعدلات المعتمدة حالياً، ويُحفظ التقرير مع المعدلات التي حُسب بها.
@@ -814,8 +814,8 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
               </section>
 
               <section>
-                <h2 className="mb-3 text-base font-bold text-charcoal">بيانات المشروع والطوابق</h2>
-                <dl className="grid gap-px border border-charcoal/10 bg-charcoal/10 text-sm sm:grid-cols-2">
+                <h2 className="mb-3 text-base font-semibold text-primary">بيانات المشروع والطوابق</h2>
+                <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line text-sm sm:grid-cols-2">
                   {[
                     ["اسم المشروع", d.project.name || "—"],
                     ["صاحب المشروع", d.project.owner || "—"],
@@ -832,7 +832,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
                   ))}
                 </dl>
                 {issues.some((i) => i.path.startsWith("plan") || i.path.startsWith("spaces")) && (
-                  <div role="alert" className="mt-3 border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+                  <div role="alert" className="mt-3 border border-danger/30 bg-danger-soft p-4 text-sm text-danger rounded-lg">
                     <p className="font-semibold">المخطط المعماري وجدول الفضاءات شرط للإصدار:</p>
                     <ul className="mt-1 list-inside list-disc">
                       {issues
@@ -847,7 +847,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
                   </div>
                 )}
                 {issues.some((i) => i.path.startsWith("project")) && (
-                  <div role="alert" className="mt-3 border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+                  <div role="alert" className="mt-3 border border-danger/30 bg-danger-soft p-4 text-sm text-danger rounded-lg">
                     <p className="font-semibold">أكمل بيانات المشروع قبل الإصدار:</p>
                     <ul className="mt-1 list-inside list-disc">
                       {issues
@@ -864,22 +864,22 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
               </section>
 
               <section>
-                <h2 className="mb-3 text-base font-bold text-charcoal">قيم مشتقة تُبنى عليها الحسابات</h2>
+                <h2 className="mb-3 text-base font-semibold text-primary">قيم مشتقة تُبنى عليها الحسابات</h2>
                 <DerivedTable rows={result.derived} />
               </section>
               <section>
-                <h2 className="mb-3 text-base font-bold text-charcoal">ملخص المواد</h2>
+                <h2 className="mb-3 text-base font-semibold text-primary">ملخص المواد</h2>
                 <MaterialsTable rows={result.materials} />
               </section>
               {result.spaces && result.spaces.length > 0 && (
                 <section>
-                  <h2 className="mb-1 text-base font-bold text-svc">ما استنتجته المنصة لكل فضاء (كهرباء وصحيات)</h2>
+                  <h2 className="mb-1 text-base font-semibold text-svc">ما استنتجته المنصة لكل فضاء (كهرباء وصحيات)</h2>
                   <p className="mb-3 text-xs text-muted">راجعه: إن اختلف استخدام فضاء أو أجهزته عن المفترض فعدّل نوعه في جدول الفضاءات.</p>
                   <SpacesBreakdown rows={result.spaces} />
                 </section>
               )}
               <section>
-                <h2 className="mb-3 text-base font-bold text-charcoal">فقرات العمل</h2>
+                <h2 className="mb-3 text-base font-semibold text-primary">فقرات العمل</h2>
                 <GroupsView groups={result.groups} rateNames={rateNames} />
               </section>
               <NotesLists result={result} />
@@ -887,7 +887,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
           )}
 
           {/* التنقل */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-charcoal/10 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
             <div className="flex gap-2">
               {step > 0 && (
                 <button type="button" className={btn.outline} onClick={() => go(step - 1)}>
@@ -952,8 +952,8 @@ function LivePanel({ result, total, hasPlan, onSummary }: { result: ReturnType<t
 
   return (
     <aside aria-label="النتائج الحية" className="lg:sticky lg:top-24 lg:self-start">
-      <div className="border border-charcoal/10 bg-white">
-        <div className="border-b border-charcoal/10 bg-charcoal px-5 py-4 text-white">
+      <div className="ies-card">
+        <div className="border-b border-line bg-primary px-5 py-4 text-white">
           <p className="text-xs text-white/70">إجمالي مساحة البناء</p>
           <p className="mt-1 text-2xl font-bold tabular-nums" dir="ltr">
             {fmtQ(total)} <span className="text-sm font-normal text-white/70">م²</span>
@@ -961,7 +961,7 @@ function LivePanel({ result, total, hasPlan, onSummary }: { result: ReturnType<t
         </div>
         <div className="space-y-4 p-5">
           {!hasPlan ? (
-            <p className="flex gap-2 border border-info/25 bg-info-soft p-3 text-sm leading-7 text-info">
+            <p className="flex gap-2 border border-info/25 bg-info-soft p-3 text-sm leading-7 text-info rounded-lg">
               <FileText aria-hidden className="mt-1 size-4 shrink-0" />
               ارفع المخطط المعماري وأكمل جدول فضاءاته لتظهر الكميات هنا. لا يُحسب حصر بدون المخطط.
             </p>
@@ -972,7 +972,7 @@ function LivePanel({ result, total, hasPlan, onSummary }: { result: ReturnType<t
               <p className="text-xs text-muted" aria-live="polite">
                 {n} فقرة عمل محسوبة — تتحدث تلقائياً مع كل تعديل.
               </p>
-              <ul className="divide-y divide-charcoal/10 text-sm">
+              <ul className="divide-y divide-line text-sm">
                 {rows.map((r) => (
                   <li key={r.label} className="flex items-center justify-between gap-2 py-2">
                     <span className="text-charcoal">{r.label}</span>
@@ -996,7 +996,7 @@ function LivePanel({ result, total, hasPlan, onSummary }: { result: ReturnType<t
                 )}
               </ul>
               {result.missing.length > 0 && (
-                <p className="border-t border-charcoal/10 pt-3 text-xs leading-6 text-muted">
+                <p className="border-t border-line pt-3 text-xs leading-6 text-muted">
                   <span className="font-semibold text-charcoal">{result.missing.length} معلومات ناقصة</span> تؤثر في الدقة — تظهر في الملخص.
                 </p>
               )}

@@ -30,8 +30,8 @@ async function Content() {
   const review = (await getSetting<boolean>("request_review_required", false)) === true;
   return (
     <div className="space-y-6">
-    <section className="border border-charcoal/10 bg-white p-6">
-      <h2 className="font-bold text-charcoal">عمولة المنصة</h2>
+    <section className="ies-card p-6">
+      <h2 className="font-semibold text-primary">عمولة المنصة</h2>
       <p className="mt-2 text-sm leading-7 text-muted">
         تُعرض النسبة للعملاء ومقدمي الخدمة في صفحات المنصة. عند تفعيل الاتفاقات والدفع تُثبَّت النسبة داخل كل اتفاق لحظة إنشائه، فلا يؤثر تغييرها على الاتفاقات السابقة. كل تغيير يُسجَّل في سجل العمليات.
       </p>
@@ -39,8 +39,8 @@ async function Content() {
         <CommissionForm percent={bp / 100} />
       </div>
     </section>
-    <section className="border border-charcoal/10 bg-white p-6">
-      <h2 className="font-bold text-charcoal">نشر الطلبات</h2>
+    <section className="ies-card p-6">
+      <h2 className="font-semibold text-primary">نشر الطلبات</h2>
       <p className="mt-2 text-sm leading-7 text-muted">عند التفعيل تبقى الطلبات الجديدة «بانتظار المراجعة الأولية» حتى تنشرها الإدارة من صفحة طلبات السوق. عند الإيقاف تُنشر فور إرسالها للمطابقين.</p>
       <div className="mt-4">
         <ReviewRequiredToggle required={review} />

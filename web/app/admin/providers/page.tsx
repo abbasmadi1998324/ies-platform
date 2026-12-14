@@ -67,16 +67,16 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/provider
             key={t}
             href={`/admin/providers?status=${t}`}
             aria-current={tab === t ? "page" : undefined}
-            className={`border px-3 py-1.5 text-sm ${tab === t ? "border-charcoal bg-charcoal text-white" : "border-charcoal/15 text-charcoal hover:border-charcoal"}`}
+            className={`border px-3 py-1.5 text-sm ${tab === t ? "border-primary bg-primary text-white" : "border-line text-charcoal hover:border-primary"}`}
           >
             {t === "all" ? "الكل" : STATUS_LABELS[t]} ({count(t)})
           </Link>
         ))}
       </nav>
       {rows.length === 0 ? (
-        <p className="border border-dashed border-charcoal/20 p-10 text-center text-sm text-muted">لا توجد ملفات في هذه الحالة.</p>
+        <p className="border border-dashed border-line p-10 text-center text-sm text-muted rounded-lg">لا توجد ملفات في هذه الحالة.</p>
       ) : (
-        <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+        <ul className="divide-y divide-line ies-card">
           {rows.map((r) => (
             <li key={r.href}>
               <Link href={r.href} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-sand/50">

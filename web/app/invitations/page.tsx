@@ -30,9 +30,9 @@ const STATUS: Record<string, string> = { accepted: "مقبولة", declined: "م
 async function List() {
   const user = await requireUser(undefined, "/invitations");
   const rows = await myInvitations(user.id);
-  if (!rows.length) return <p className="border border-dashed border-charcoal/20 p-10 text-center text-sm text-muted">لا توجد دعوات.</p>;
+  if (!rows.length) return <p className="border border-dashed border-line p-10 text-center text-sm text-muted rounded-lg">لا توجد دعوات.</p>;
   return (
-    <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+    <ul className="divide-y divide-line ies-card">
       {rows.map((i) => {
         const open = i.status === "pending" && !i.expired;
         const label = i.status === "pending" ? (open ? null : "منتهية") : STATUS[i.status];

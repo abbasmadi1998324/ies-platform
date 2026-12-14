@@ -40,15 +40,15 @@ export function renderEstimateHtml(e: LoadedEstimate, fontCss: string): string {
 ${fontCss}
 @page{size:A4}
 *{box-sizing:border-box}
-body{font-family:"Plex Arabic",Tahoma,sans-serif;color:#222;font-size:9.5pt;line-height:1.7;margin:0}
+body{font-family:"Plex Arabic",Tahoma,sans-serif;color:#222222;font-size:9.5pt;line-height:1.7;margin:0}
 h1{font-size:17pt;margin:0 0 2mm}
 h2{font-size:12pt;margin:8mm 0 3mm;padding-inline-start:3mm;border-inline-start:3px solid #C6A45C;break-after:avoid}
 h3{font-size:10pt;margin:5mm 0 2mm;break-after:avoid}
-.head{border-bottom:2px solid #222;padding-bottom:4mm;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:flex-end;gap:6mm}
+.head{border-bottom:2px solid #222222;padding-bottom:4mm;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:flex-end;gap:6mm}
 .muted{color:#6b6b6b}
-.note{border:1px solid #C6A45C;background:#F7F3EA;padding:3mm 4mm;margin:3mm 0}
+.note{border:1px solid #C6A45C;background:#F7F4EE;padding:3mm 4mm;margin:3mm 0}
 table{width:100%;border-collapse:collapse;margin:2mm 0;font-size:8.5pt}
-th{background:#F3EEE3;text-align:start;font-weight:700;padding:1.6mm 2mm;border:1px solid #ddd}
+th{background:#F7F4EE;text-align:start;font-weight:700;padding:1.6mm 2mm;border:1px solid #ddd}
 td{padding:1.4mm 2mm;border:1px solid #e3e3e3;vertical-align:top}
 tr{break-inside:avoid}
 .num{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;white-space:nowrap}

@@ -37,7 +37,7 @@ async function List() {
     .limit(100);
   const unread = rows.filter((r) => !r.readAt).length;
 
-  if (!rows.length) return <p className="border border-dashed border-charcoal/20 p-10 text-center text-sm text-muted">لا توجد إشعارات.</p>;
+  if (!rows.length) return <p className="border border-dashed border-line p-10 text-center text-sm text-muted rounded-lg">لا توجد إشعارات.</p>;
 
   return (
     <div>
@@ -45,12 +45,12 @@ async function List() {
         <p className="text-sm text-muted">{unread ? `${unread} غير مقروء` : "كل الإشعارات مقروءة"}</p>
         {unread > 0 && <MarkReadButton />}
       </div>
-      <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+      <ul className="divide-y divide-line ies-card">
         {rows.map((n) => {
           const body = (
             <>
               <div className="flex items-start gap-3">
-                <span aria-hidden className={`mt-1.5 size-2 shrink-0 ${n.readAt ? "bg-transparent" : "bg-gold"}`} />
+                <span aria-hidden className={`mt-1.5 size-2 shrink-0 ${n.readAt ? "bg-transparent" : "bg-ies-gold"}`} />
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm ${n.readAt ? "text-muted" : "font-semibold text-charcoal"}`}>{n.title}</p>
                   {n.body && <p className="mt-1 line-clamp-2 text-xs leading-6 text-muted">{n.body}</p>}

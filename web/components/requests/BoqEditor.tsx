@@ -54,7 +54,7 @@ export default function BoqEditor({ requestId, rows, editable }: { requestId: st
       {rows.length === 0 ? (
         <p className="text-sm text-muted">لم تُدخل بنود بعد.</p>
       ) : (
-        <div className="overflow-x-auto border border-charcoal/10">
+        <div className="overflow-x-auto border border-line">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-sand text-xs text-charcoal">
               <tr>
@@ -67,7 +67,7 @@ export default function BoqEditor({ requestId, rows, editable }: { requestId: st
                 {editable && <th className="w-20 px-3 py-2.5" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-charcoal/10">
+            <tbody className="divide-y divide-line">
               {rows.map((r) => (
                 <tr key={r.id} className="align-top">
                   <td className="px-3 py-2.5 font-mono text-xs">{r.itemNo}</td>
@@ -135,7 +135,7 @@ export default function BoqEditor({ requestId, rows, editable }: { requestId: st
       )}
 
       {editable && form && (
-        <div className="mt-5 border border-gold/40 bg-sand/50 p-5">
+        <div className="mt-5 border border-ies-gold/40 bg-sand/50 p-5 rounded-lg">
           <p className="mb-4 text-sm font-bold text-charcoal">{form.id ? `تعديل البند ${form.itemNo}` : "بند جديد"}</p>
           <div className="grid gap-4 sm:grid-cols-4">
             <div>

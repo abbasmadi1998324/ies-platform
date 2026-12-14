@@ -55,11 +55,11 @@ async function Overview() {
   return (
     <div className="space-y-10">
       <section aria-labelledby="market-h">
-        <h2 id="market-h" className="mb-4 font-bold text-charcoal">سوق الخدمات الهندسية</h2>
+        <h2 id="market-h" className="mb-4 font-semibold text-primary">سوق الخدمات الهندسية</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="admin-cards">
           {cards.map((c) => (
             <li key={c.href}>
-              <Link href={c.href} className={`flex h-full flex-col border bg-white p-5 transition-colors hover:border-gold ${c.attention ? "border-gold/60" : "border-charcoal/10"}`}>
+              <Link href={c.href} className={`flex h-full flex-col rounded-lg border bg-white p-5 shadow-xs transition-[border-color,box-shadow] hover:border-ies-gold hover:shadow-md ${c.attention ? "border-ies-gold/60" : "border-line"}`}>
                 <span className="text-sm text-muted">{c.title}</span>
                 {c.value !== null && <span className="mt-2 text-3xl font-bold text-charcoal">{c.value}</span>}
                 <span className="mt-auto pt-3 text-xs text-muted">{c.note}</span>
@@ -72,11 +72,11 @@ async function Overview() {
         <h2 id="tools-h" className="sr-only">
           الأدوات والمسار السابق
         </h2>
-        <Link href="/admin/takeoff-rates" className="border border-charcoal/10 bg-white p-5 hover:border-gold">
+        <Link href="/admin/takeoff-rates" className="ies-card p-5 hover:border-ies-gold">
           <span className="font-semibold text-charcoal">مكتبة حصر الكميات والبيانات الهندسية</span>
           <span className="mt-1 block text-xs leading-6 text-muted">معدلات أداة الحصر الآلي (أداة مستقلة تعمل كما هي).</span>
         </Link>
-        <Link href="/admin/legacy-requests" className="border border-charcoal/10 bg-white p-5 hover:border-gold" data-testid="admin-legacy-link">
+        <Link href="/admin/legacy-requests" className="ies-card p-5 hover:border-ies-gold" data-testid="admin-legacy-link">
           <span className="font-semibold text-charcoal">طلبات المسار السابق (فريق المنصة)</span>
           <span className="mt-1 block text-xs leading-6 text-muted">
             {legacyAction > 0 ? `${legacyAction} طلب بانتظار إجراء الإدارة. ` : ""}الطلبات القائمة قبل السوق: الفرز والتسعير والتعيين والتسليم. لا تُنشأ فيه طلبات جديدة.

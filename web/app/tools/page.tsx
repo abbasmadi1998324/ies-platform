@@ -47,12 +47,12 @@ export default function ToolsPage() {
             const Icon = ICONS[t.key] ?? Calculator;
             const g = GUIDE[t.key];
             return (
-              <li key={t.key} className="flex flex-col border border-line bg-white">
+              <li key={t.key} className="flex flex-col ies-card">
                 <div className="flex items-start gap-4 p-6">
                   <IconTile icon={Icon} size="lg" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-bold text-charcoal">{t.title}</h2>
+                      <h2 className="text-lg font-semibold text-primary">{t.title}</h2>
                       <Badge tone="ok" dot>
                         مجانية
                       </Badge>
@@ -69,7 +69,7 @@ export default function ToolsPage() {
                       <ol className="mt-4 space-y-3">
                         {g.steps.map((s, i) => (
                           <li key={s} className="flex gap-3 text-sm leading-6 text-charcoal">
-                            <span className="flex size-6 shrink-0 items-center justify-center border border-gold/50 text-xs font-bold text-gold-ink">{i + 1}</span>
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gold-soft text-xs font-bold text-gold-ink ring-1 ring-khaki/60">{i + 1}</span>
                             {s}
                           </li>
                         ))}
@@ -82,7 +82,7 @@ export default function ToolsPage() {
                       <ul className="mt-4 space-y-2.5">
                         {g.outputs.map((o) => (
                           <li key={o} className="flex gap-2 text-sm leading-6 text-muted">
-                            <span aria-hidden className="mt-2.5 size-1.5 shrink-0 bg-gold" />
+                            <span aria-hidden className="mt-2.5 size-1.5 shrink-0 bg-ies-gold" />
                             {o}
                           </li>
                         ))}
@@ -93,7 +93,7 @@ export default function ToolsPage() {
                 <div className="flex flex-wrap gap-3 p-6">
                   <Link
                     href={t.href}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-gold px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-gold px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white"
                   >
                     افتح الأداة
                     <ArrowLeft aria-hidden className="size-4 ltr:rotate-180" />
@@ -101,7 +101,7 @@ export default function ToolsPage() {
                   {t.replacement && (
                     <Link
                       href={t.replacement.href}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-charcoal px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-primary px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-primary-strong hover:text-white"
                     >
                       <UserRoundCheck aria-hidden className="size-4" />
                       اطلب مهندساً: {t.replacement.label}
@@ -127,12 +127,12 @@ export default function ToolsPage() {
               [PencilRuler, "تقدير المواد", "كميات المواد لكل مرحلة"],
               [FileText, "تقارير آلية", "تقارير جاهزة من مخرجات الأدوات"],
             ].map(([Icon, title, text]) => (
-              <li key={title as string} className="border border-dashed border-charcoal/20 bg-surface-2 p-5">
+              <li key={title as string} className="border border-dashed border-line bg-surface-2 p-5 rounded-lg">
                 <div className="flex items-start justify-between gap-3">
                   <IconTile icon={Icon as typeof Ruler} tone="muted" />
                   <SoonBadge />
                 </div>
-                <h3 className="mt-4 font-bold text-charcoal">{title as string}</h3>
+                <h3 className="mt-4 font-semibold text-charcoal">{title as string}</h3>
                 <p className="mt-1 text-sm leading-6 text-muted">{text as string}</p>
               </li>
             ))}

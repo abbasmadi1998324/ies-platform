@@ -199,5 +199,5 @@ function signCell(label: string, name: string | undefined) {
 }
 
 const EXTRA_CSS = `
-.resp { font-size: 10pt; color: #444; background: #faf8f4; border: 1px solid #ece7dd; padding: 3px 8px; margin: 2px 0 8px; }
+.resp { font-size: 10pt; color: #444; background: #FBFAF7; border: 1px solid #E4E0D8; padding: 3px 8px; margin: 2px 0 8px; }
 `;

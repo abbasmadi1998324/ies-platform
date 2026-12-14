@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <section className="blueprint-grid border-b border-charcoal/10">
+      <section className="blueprint-grid border-b border-line">
         <div className="mx-auto max-w-7xl px-6 pb-16 pt-10 md:pb-20">
           <nav aria-label="مسار التنقل" className="flex items-center gap-1.5 text-xs text-muted">
             <Link href="/" className="hover:text-charcoal">
@@ -25,10 +25,10 @@ export default function ServicesPage() {
           </nav>
           <div className="mt-12 max-w-3xl">
             <div className="flex items-center gap-3 text-sm text-muted">
-              <span aria-hidden className="h-px w-8 bg-gold" />
+              <span aria-hidden className="h-px w-8 bg-ies-gold" />
               المرحلة الأولى من المنصة
             </div>
-            <h1 className="mt-4 text-3xl font-bold leading-snug text-charcoal md:text-5xl">خدماتنا الهندسية</h1>
+            <h1 className="mt-4 text-3xl font-semibold leading-snug text-primary md:text-5xl">خدماتنا الهندسية</h1>
             <p className="mt-6 text-base leading-9 text-muted md:text-lg">
               أربع خدمات أساسية تغطي احتياجات مشروعك من التصميم والمراجعة إلى حصر الكميات والتعاقد مع
               المنفذين. اختر الخدمة المناسبة وأرسل طلبك خلال دقائق.

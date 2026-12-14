@@ -66,7 +66,7 @@ async function Account() {
     <div className="space-y-6">
       <nav aria-label="روابط حسابي" className={`${card} p-6`} data-testid="account-links">
         <p className="font-semibold text-charcoal">روابط حسابي</p>
-        <ul className="mt-3 divide-y divide-charcoal/10">
+        <ul className="mt-3 divide-y divide-line">
           {links.map((l) => (
             <li key={l.href}>
               <Link href={l.href} className="flex items-center justify-between gap-3 py-3 text-sm text-charcoal hover:text-gold-ink">

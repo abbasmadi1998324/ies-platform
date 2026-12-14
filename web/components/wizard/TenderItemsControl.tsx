@@ -49,7 +49,7 @@ export default function TenderItemsControl({
           const attrs = item.attributes ?? {};
           const groupLabel = workGroups.find((g) => g.value === item.workGroup)?.label;
           return (
-            <div key={i} className={`border bg-white ${hasError(i) ? "border-danger/50" : "border-charcoal/10"}`}>
+            <div key={i} className={`border bg-white ${hasError(i) ? "border-danger/50" : "border-line"}`}>
               <div className="flex items-center gap-3 p-4">
                 <button
                   type="button"
@@ -57,7 +57,7 @@ export default function TenderItemsControl({
                   className="flex flex-1 items-center gap-3 text-start"
                   aria-expanded={isOpen}
                 >
-                  <span className="flex size-8 shrink-0 items-center justify-center border border-gold text-xs font-semibold">{i + 1}</span>
+                  <span className="flex size-8 shrink-0 items-center justify-center border border-ies-gold text-xs font-semibold">{i + 1}</span>
                   <span className="flex-1">
                     <span className="block text-sm font-semibold text-charcoal">{(item.name as string) || "بند جديد"}</span>
                     <span className="mt-0.5 block text-xs text-muted">
@@ -85,7 +85,7 @@ export default function TenderItemsControl({
               </div>
 
               {isOpen && (
-                <div className="space-y-5 border-t border-charcoal/10 p-4">
+                <div className="space-y-5 border-t border-line p-4">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <FieldControl
                       id={`ti-${i}-group`}
@@ -124,7 +124,7 @@ export default function TenderItemsControl({
                   </div>
 
                   {template.fields.length > 0 && (
-                    <div className="border-t border-dashed border-charcoal/15 pt-5">
+                    <div className="border-t border-dashed border-line pt-5">
                       <div className="mb-4 text-sm font-semibold text-charcoal">تفاصيل {template.label}</div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         {template.fields.map((sub) => (

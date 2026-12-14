@@ -24,13 +24,13 @@ export default function ServicesPicker({ categories, selected, min, verified }: 
 
   return (
     <form onSubmit={keepOnSubmit(action)} className="space-y-6">
-      <p className="sticky top-16 z-10 border border-charcoal/10 bg-white/95 p-3 text-sm backdrop-blur">
+      <p className="sticky top-16 z-10 ies-card/95 p-3 text-sm backdrop-blur">
         المختار: <strong>{checked.size}</strong> {checked.size < min && <span className="text-warn">— الحد الأدنى {min}</span>}
       </p>
       {categories.map((c) => (
-        <fieldset key={c.slug} className="border border-charcoal/10 bg-white p-5">
+        <fieldset key={c.slug} className="ies-card p-5">
           <legend className="px-2 font-bold text-charcoal">{c.name}</legend>
-          <ul className="divide-y divide-charcoal/5">
+          <ul className="divide-y divide-line">
             {c.services.map((s) => {
               const on = checked.has(s.id);
               return (

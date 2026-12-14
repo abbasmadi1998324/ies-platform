@@ -52,9 +52,9 @@ async function Content({ params }: { params: Promise<{ id: string; pid: string }
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           {p.status === "revision_requested" && p.clientNote && (
-            <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn">طلبت تعديل العرض: {p.clientNote} — بانتظار النسخة المعدّلة من مقدم الخدمة.</p>
+            <p className="border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn rounded-lg">طلبت تعديل العرض: {p.clientNote} — بانتظار النسخة المعدّلة من مقدم الخدمة.</p>
           )}
-          {p.status === "rejected" && <p className="border border-danger/30 bg-danger/5 p-4 text-sm text-danger">رفضت هذا العرض{p.clientNote ? `: ${p.clientNote}` : "."}</p>}
+          {p.status === "rejected" && <p className="border border-danger/30 bg-danger-soft p-4 text-sm text-danger rounded-lg">رفضت هذا العرض{p.clientNote ? `: ${p.clientNote}` : "."}</p>}
           <Section title="شروط العرض" id="terms-h">
             <TermsView t={p} />
           </Section>
@@ -86,7 +86,7 @@ async function Content({ params }: { params: Promise<{ id: string; pid: string }
           )}
         </div>
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="border border-charcoal/10 bg-white p-5 text-sm leading-7">
+          <div className="ies-card p-5 text-sm leading-7">
             <p className="flex flex-wrap items-center gap-2 font-bold text-charcoal">
               {p.provider.name} <VerifiedBadge verified={p.provider.verified} />
             </p>
@@ -98,7 +98,7 @@ async function Content({ params }: { params: Promise<{ id: string; pid: string }
               </Link>
             )}
           </div>
-          <p className="border border-charcoal/10 bg-sand p-4 text-xs leading-6 text-muted">
+          <p className="border border-line bg-sand p-4 text-xs leading-6 text-muted rounded-lg">
             <CommissionNote />
           </p>
           <Link href={`/my-requests/${r.id}`} className="block text-center text-sm text-muted hover:text-charcoal">

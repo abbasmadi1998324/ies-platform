@@ -37,7 +37,7 @@ export function GrantAccess({ disputeId }: { disputeId: string }) {
   const [reason, setReason] = useState("");
   const { pending, error, exec } = useAction();
   return (
-    <div className="space-y-3 border border-gold/40 bg-gold/5 p-5" data-testid="grant-form">
+    <div className="space-y-3 border border-ies-gold/40 bg-ies-gold/5 p-5 rounded-lg" data-testid="grant-form">
       <p className="text-sm leading-7 text-charcoal">
         محتوى مساحة العمل خاص بطرفي الطلب. للاطلاع على الأدلة سجّل سبب الاطلاع؛ يُحفظ مع هويتك ووقت الاطلاع وعنوانك، ويظهر للطرفين. الاطلاع صالح لساعتين، ولا يتيح تعديل أي دليل أو حذفه.
       </p>
@@ -75,7 +75,7 @@ export function ResolveDispute({ disputeId, options }: { disputeId: string; opti
   const [note, setNote] = useState("");
   const { pending, error, exec } = useAction();
   return (
-    <div className="space-y-3 border border-charcoal/15 p-4" data-testid="resolve-form">
+    <div className="space-y-3 border border-line p-4 rounded-lg" data-testid="resolve-form">
       <fieldset className="space-y-2 text-sm">
         <legend className={labelClass}>القرار</legend>
         {options.map((o) => (

@@ -66,14 +66,14 @@ async function AdminRequests({ searchParams }: { searchParams: PageProps<"/admin
 
   return (
     <div>
-      <nav aria-label="تصفية حسب المرحلة" className="flex gap-1 overflow-x-auto border-b border-charcoal/10">
+      <nav aria-label="تصفية حسب المرحلة" className="flex gap-1 overflow-x-auto border-b border-line">
         {groups.map((g) => (
           <Link
             key={g.key}
             href={qs({ g: g.key })}
             aria-current={g.key === groupKey ? "page" : undefined}
             className={`-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-sm ${
-              g.key === groupKey ? "border-gold font-semibold text-charcoal" : "border-transparent text-muted hover:text-charcoal"
+              g.key === groupKey ? "border-ies-gold font-semibold text-charcoal" : "border-transparent text-muted hover:text-charcoal"
             }`}
           >
             {g.label} <span className="ms-1 text-xs text-gray">{countOf(g)}</span>

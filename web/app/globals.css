@@ -1,53 +1,141 @@
 @import "tailwindcss";
 
+/* متغيّر «dash»: يُطبَّق حين تكون الصفحة الحالية من لوحات التحكم (غلاف [data-dash] من ملفات layout) */
+@custom-variant dash (body:has([data-dash]) &);
+
 /*
- * الهوية البصرية — منصة الحلول الهندسية
- * الألوان الأساسية المعتمدة:
- *   الأبيض #FFFFFF · الفحمي #222222 · الذهبي #C6A45C · الرمادي #858585 · البيج الغامق #B5A38B
- * درجات مساعدة مشتقة (لوضوح القراءة):
- *   muted #6B6B6B  — للنصوص الثانوية الصغيرة (تباين 5.3:1 على الأبيض)
- *   sand  #F7F4EF  — خلفية فاتحة للأقسام
- *
- * ملاحظة: الذهبي والبيج لا يُستخدمان لنصوص صغيرة على خلفية بيضاء (تباين ضعيف).
+ * الهوية البصرية — IES · Integrated Engineering Solutions — دليل الهوية v1.0 (ديسمبر 2026)
+ * المرجع: engineering-platform/brand/ (design-tokens.json · ies-tokens.css · الدليل PDF)
+ * الفكرة: «الخط المتكامل» — حبر ورقي هادئ مع خط ذهبي واحد.
+ * نسبة الاستعمال: أبيض/ورقي 60% · حبر/فحمي 22% · عاجي/رملي 12% · ذهبي 6%.
+ * قواعد إلزامية:
+ *   - لا نص بالذهبي #C6A45C على خلفية فاتحة؛ النص الذهبي = #7F6427 (ies-gold700).
+ *   - نص الزر الذهبي فحمي #222222 دائماً.
+ *   - الروابط وحلقة التركيز بالأزرق الفولاذي #2E5E7E.
+ *   - ألوان القطاعات لمساحات صغيرة فقط (أيقونة، شارة، شريط علوي للبطاقة).
+ * الأسماء الدلالية (primary/secondary/…) والأسماء القديمة (gold/khaki/sand…) تشير إلى لوحة IES،
+ * فتتحول كل الصفحات مركزياً. الأسماء ies-* و sector-* هي الأسماء الرسمية للأعمال الجديدة.
  */
 @theme {
-  --color-charcoal: #222222;
-  --color-gold: #C6A45C;
-  --color-gray: #858585;
-  --color-beige: #B5A38B;
-  --color-muted: #6B6B6B;
-  --color-sand: #F7F4EF;
-  /* لون وظيفي لرسائل الخطأ فقط */
-  --color-danger: #A63D32;
-  /*
-   * ألوان وظيفية هادئة داخل البطاقات والبيانات فقط (خلفيات فاتحة ونص واضح) — الهوية تبقى أبيض وفحمي وذهبي.
-   * أزرق: المخططات والمدخلات · أخضر: النتائج المحسوبة والكميات
-   * برتقالي: التقديرات والافتراضات · بنفسجي: بيانات الكهرباء والصحيات والخدمات
-   */
-  --color-info: #2C5A85;
-  --color-info-soft: #EEF4FA;
-  --color-ok: #2E6A4C;
-  --color-ok-soft: #EDF6F0;
-  --color-warn: #9A560F;
-  --color-warn-soft: #FDF3E5;
-  --color-svc: #5B4791;
-  --color-svc-soft: #F3F0FA;
+  /* ── لوحة IES الرسمية (مطابقة لـ ies.tailwind.preset.js) ── */
+  --color-ies-ink: #16181B;
+  --color-ies-charcoal: #222222;
+  --color-ies-graphite: #2E3136;
+  --color-ies-gray600: #5F646B;
+  --color-ies-gray400: #9A9EA4;
+  --color-ies-line: #E4E0D8;
+  --color-ies-line-strong: #CFC9BD;
+  --color-ies-ivory: #F7F4EE;
+  --color-ies-paper: #FBFAF7;
+  --color-ies-white: #FFFFFF;
+  --color-ies-gold: #C6A45C;
+  --color-ies-gold600: #A8873F;
+  --color-ies-gold700: #7F6427;
+  --color-ies-gold100: #F3EBDA;
+  --color-ies-gold50: #FAF6EC;
+  --color-ies-sand: #B5A38B;
+  --color-ies-steel: #2E5E7E;
+  --color-ies-success: #2F7A4D;
+  --color-ies-warning: #8F6418;
+  --color-ies-warningFill: #B07A1E;
+  --color-ies-error: #B3261E;
+  --color-ies-info: #2E5E7E;
 
-  /*
-   * نظام التصميم — إضافات المرحلة 1 (لا تُغيّر الرموز السابقة)
-   * gold-ink: الذهبي الداكن للنصوص والروابط والأيقونات على الخلفيات الفاتحة (تباين 4.87:1 على الأبيض).
-   * الذهبي الأصلي يبقى للأزرار والزخرفة والعناصر على الخلفيات الداكنة.
-   */
-  --color-gold-ink: #8A6D2F;
-  --color-gold-ink-strong: #7A5F27;
-  --color-gold-soft: #EFE6D2;
-  --color-charcoal-2: #2E2E2E;
-  --color-line: #E4DED3;
+  /* ألوان القطاعات — مساحات صغيرة فقط */
+  --color-sector-tools: #7E6230;
+  --color-sector-marketplace: #2D6A66;
+  --color-sector-academy: #34507F;
+  --color-sector-careers: #A0522D;
+  --color-sector-digital: #6A4C7D;
+  --color-sector-business: #46586B;
+
+  /* ── الأسماء الدلالية المستعملة في الصفحات ── */
+  --color-primary: #222222;        /* فحمي: الأزرار الأساسية الحالية (نص أبيض 15.9:1) والعناوين */
+  --color-primary-strong: #16181B; /* حبر: Hover */
+  --color-secondary: #2E5E7E;      /* أزرق فولاذي: روابط وعناصر تفاعلية وتركيز */
+  --color-secondary-ink: #2E5E7E;
+  --color-accent-soft: #F3EBDA;    /* صبغة ذهبية: العنصر المحدد والخلفيات الثانوية */
+  --color-background: #FFFFFF;
+  --color-surface: #F7F4EE;        /* عاجي */
+  --color-ink: #222222;
+  --color-line: #E4E0D8;
+  --color-muted: #5F646B;          /* 6.0:1 على الأبيض */
+  --color-gray: #9A9EA4;           /* زخرفة ونص كبير فقط */
+
+  /* أسماء بديلة قديمة → لوحة IES */
+  --color-ivory: #F7F4EE;
+  --color-beige: #E4E0D8;
+  --color-khaki: #C6A45C;          /* ذهبي للزخرفة والخطوط، وللنص على الحبر فقط (7.9:1) */
+  --color-olive: #2E5E7E;
+  --color-brown: #222222;
+  --color-charcoal: #222222;
+  --color-charcoal-2: #2E3136;
+  --color-gold: #222222;           /* كان لون الأزرار (نصها أبيض) — يبقى داكناً حفاظاً على التباين؛ الذهبي الحقيقي = ies-gold */
+  --color-gold-ink: #2E5E7E;       /* روابط */
+  --color-gold-ink-strong: #16181B;
+  --color-gold-soft: #F3EBDA;
+  --color-gold-text: #7F6427;      /* نص ذهبي على الفاتح */
+  --color-sand: #F7F4EE;
   --color-surface-2: #FBFAF7;
 
-  --shadow-pop: 0 12px 32px -8px rgb(34 34 34 / 0.18), 0 2px 6px rgb(34 34 34 / 0.06);
-  --animate-fade-in: ies-fade-in 160ms ease-out both;
-  --animate-slide-in: ies-slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* ألوان الحالات (دليل الهوية) */
+  --color-danger: #B3261E;
+  --color-danger-soft: #FBEDEC;
+  --color-info: #2E5E7E;
+  --color-info-soft: #EAF1F5;
+  --color-ok: #2F7A4D;
+  --color-ok-soft: #EAF3ED;
+  --color-warn: #8F6418;
+  --color-warn-soft: #F8F0E1;
+  --color-svc: #46586B;
+  --color-svc-soft: #EDF0F3;
+
+  /* الزوايا: أزرار وحقول 10px · بطاقات 16px · شارات دائرية */
+  --radius-sm: 0.625rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  /* الظلال: شبه معدومة — الحدود الرفيعة بدلها، وظل ناعم للعناصر العائمة فقط */
+  --shadow-xs: 0 1px 2px rgb(22 24 27 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(22 24 27 / 0.04), 0 6px 16px -10px rgb(22 24 27 / 0.14);
+  --shadow-md: 0 2px 4px rgb(22 24 27 / 0.04), 0 18px 40px -22px rgb(22 24 27 / 0.22);
+  --shadow-lg: 0 2px 4px rgb(22 24 27 / 0.04), 0 22px 48px -20px rgb(22 24 27 / 0.24);
+  --shadow-pop: 0 16px 40px -12px rgb(22 24 27 / 0.20), 0 2px 8px rgb(22 24 27 / 0.06);
+  --shadow-ies-focus: 0 0 0 3px rgb(46 94 126 / 0.28);
+
+  /* الطباعة: سلّم الدليل (حاسبة) + نسخ الموبايل بلاحقة -m */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.6;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.7;
+  --text-base: 1rem;
+  --text-base--line-height: 1.75;
+  --text-display: 56px;   --text-display--line-height: 76px;   --text-display--font-weight: 600;
+  --text-h1: 40px;        --text-h1--line-height: 56px;        --text-h1--font-weight: 600;
+  --text-h2: 32px;        --text-h2--line-height: 46px;        --text-h2--font-weight: 600;
+  --text-h3: 24px;        --text-h3--line-height: 36px;        --text-h3--font-weight: 600;
+  --text-h4: 20px;        --text-h4--line-height: 30px;        --text-h4--font-weight: 600;
+  --text-body-lg: 18px;   --text-body-lg--line-height: 32px;
+  --text-body: 16px;      --text-body--line-height: 28px;
+  --text-small: 14px;     --text-small--line-height: 24px;
+  --text-caption: 12px;   --text-caption--line-height: 20px;   --text-caption--font-weight: 500;
+  --text-overline: 12px;  --text-overline--line-height: 16px;  --text-overline--font-weight: 600;
+  --text-display-m: 36px; --text-display-m--line-height: 50px; --text-display-m--font-weight: 600;
+  --text-h1-m: 30px;      --text-h1-m--line-height: 44px;      --text-h1-m--font-weight: 600;
+  --text-h2-m: 26px;      --text-h2-m--line-height: 38px;      --text-h2-m--font-weight: 600;
+  --text-h3-m: 21px;      --text-h3-m--line-height: 32px;      --text-h3-m--font-weight: 600;
+  --text-h4-m: 18px;      --text-h4-m--line-height: 28px;      --text-h4-m--font-weight: 600;
+  --text-body-lg-m: 17px; --text-body-lg-m--line-height: 30px;
+  --text-overline-m: 11px; --text-overline-m--line-height: 16px; --text-overline-m--font-weight: 600;
+
+  --container-ies: 1240px;
+  --ease-ies: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-fade-in: ies-fade-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-slide-in: ies-slide-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-ies-draw: ies-draw 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes ies-fade-in {
@@ -58,10 +146,19 @@
   from { transform: translateX(100%); }
   to { transform: none; }
 }
+/* «الخط المتكامل» يُرسم من اليمين لليسار */
+@keyframes ies-draw {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
 [dir="ltr"] .animate-slide-in { animation-name: ies-fade-in; }
 
 @theme inline {
-  --font-sans: var(--font-plex-arabic), Arial, Helvetica, sans-serif;
+  /* IBM Plex Sans Arabic للعربية · IBM Plex Sans للاتينية · IBM Plex Mono للأكواد والأرقام المرجعية */
+  --font-sans: var(--font-plex-arabic), var(--font-plex-sans), "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-ar: var(--font-plex-arabic), "Noto Sans Arabic", system-ui, sans-serif;
+  --font-en: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
@@ -69,20 +166,95 @@
   --foreground: #222222;
 }
 
-/* شبكة المخططات على الأسطح الداكنة */
+/* شبكة المخطط على الأسطح الداكنة (حبر) */
 @utility blueprint-grid-dark {
   background-image:
-    linear-gradient(to right, rgb(198 164 92 / 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(198 164 92 / 0.09) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-/* شبكة هندسية خفيفة بلون البيج — تُستخدم كخلفية زخرفية */
+/* شبكة المخطط: خطوط الحبر بشفافية 4–5% كل 32px — للأقسام البارزة فقط، لا خلف النصوص الطويلة */
 @utility blueprint-grid {
   background-image:
-    linear-gradient(to right, rgb(181 163 139 / 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(181 163 139 / 0.14) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgb(22 24 27 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(22 24 27 / 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* سطح البطاقة الموحّد: زوايا 16px وحد رفيع #E4E0D8 بدل الظل */
+@utility ies-card {
+  border: 1px solid var(--color-line);
+  background-color: #FFFFFF;
+  border-radius: var(--radius-lg);
+}
+
+/* لوحة ثانوية بلون العاجي */
+@utility ies-panel {
+  border: 1px solid var(--color-line);
+  background-color: var(--color-sand);
+  border-radius: var(--radius-lg);
+}
+
+/* «الخط المتكامل»: فاصل ذهبي 64×2px قبل عناوين الأقسام */
+@utility ies-line {
+  display: block;
+  width: 64px;
+  height: 2px;
+  background-color: var(--color-ies-gold);
+  transform-origin: right;
+}
+[dir="ltr"] .ies-line { transform-origin: left; }
+
+/* فاصل طويل: 64px ذهبي ثم يكمل بلون الحد */
+@utility ies-line-full {
+  height: 1px;
+  background: linear-gradient(270deg, var(--color-ies-gold) 0 64px, var(--color-line) 64px);
+}
+[dir="ltr"] .ies-line-full { background: linear-gradient(90deg, var(--color-ies-gold) 0 64px, var(--color-line) 64px); }
+
+/* سطر علوي لاتيني بأحرف كبيرة (لا يُستعمل للعربية) */
+@utility ies-overline {
+  font-family: var(--font-en);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* الأرقام في الجداول والكميات */
+@utility ies-num {
+  font-variant-numeric: tabular-nums;
+}
+/*
+ * تخطيط لوحات التحكم الموحّد: أي صفحة تحتوي شريط [data-dash-nav] مباشرة داخل غلاف اللوحة [data-dash]
+ * (ترويسة الصفحة ← الشريط ← المحتوى) تُعرض على الشاشات الكبيرة كعمود جانبي ثابت بجانب المحتوى.
+ * على الجوال يبقى الشريط أفقياً أعلى المحتوى. تنسيق فقط — لا يغيّر أي منطق أو صلاحية.
+ */
+@media (min-width: 64rem) {
+  [data-dash]:has(> [data-dash-nav]) {
+    display: grid;
+    grid-template-columns: minmax(1.5rem, 1fr) 16rem minmax(0, 62rem) minmax(1.5rem, 1fr);
+    grid-template-rows: auto 1fr;
+    align-content: start;
+  }
+  [data-dash]:has(> [data-dash-nav]) > * {
+    grid-column: 3;
+    min-width: 0;
+    max-width: 100%;
+  }
+  [data-dash]:has(> [data-dash-nav]) > :first-child {
+    grid-column: 1 / -1;
+  }
+  [data-dash]:has(> [data-dash-nav]) > [data-dash-nav] {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    position: sticky;
+    top: 6rem;
+    margin-top: 2.5rem;
+  }
 }
 
 @layer base {
@@ -116,12 +288,22 @@
 
   /* إطار تركيز موحّد وظاهر لكل العناصر التفاعلية عند التنقل بلوحة المفاتيح */
   :focus-visible {
-    outline: 2px solid var(--color-gold-ink);
+    outline: 2px solid var(--color-secondary);
     outline-offset: 2px;
   }
 
   h1, h2, h3 {
     text-wrap: balance;
+  }
+
+  /* النصوص اللاتينية الصريحة بخط IBM Plex Sans */
+  :lang(en) {
+    font-family: var(--font-en);
+  }
+
+  /* الأرقام في الجداول بعرض ثابت */
+  table {
+    font-variant-numeric: tabular-nums;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -133,7 +315,28 @@
   }
 
   ::selection {
-    background: var(--color-gold);
-    color: var(--color-charcoal);
+    background: var(--color-accent-soft);
+    color: var(--color-primary);
+  }
+}
+
+/*
+ * جداول القوائم على الهاتف: كل صف يتحول إلى بطاقة، وكل خلية تعرض عنوان عمودها (data-label) بجانب قيمتها.
+ * لا يُخفى أي عمود أو رابط أو إجراء — تنسيق فقط. على الشاشات الأوسع يبقى الجدول كما هو.
+ */
+@media (max-width: 47.99rem) {
+  .ies-table-stack { min-width: 0; position: relative; display: block; }
+  .ies-table-stack thead {
+    position: absolute; inset-inline-start: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .ies-table-stack tbody { display: block; }
+  .ies-table-stack tr { display: block; padding: 0.75rem 0; }
+  .ies-table-stack td {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.375rem 1rem; text-align: start;
+  }
+  .ies-table-stack td:first-child { display: block; padding-bottom: 0.625rem; }
+  .ies-table-stack td[data-label]:not(:first-child)::before {
+    content: attr(data-label); flex-shrink: 0; font-size: 0.75rem; font-weight: 400; color: var(--color-muted);
   }
 }

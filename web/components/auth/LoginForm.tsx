@@ -66,7 +66,7 @@ export default function LoginForm({ next, otp }: { next?: string; otp: boolean }
             دخول
           </button>
         </form>
-        <div className="mt-6 border-t border-charcoal/10 pt-5">
+        <div className="mt-6 border-t border-line pt-5">
           <button type="button" onClick={() => setEditedState(state)} className={btn.ghost}>
             <ArrowRight aria-hidden className="size-4 ltr:rotate-180" />
             تغيير الرقم
@@ -90,7 +90,7 @@ export default function LoginForm({ next, otp }: { next?: string; otp: boolean }
           </p>
 
           {state.devCode && (
-            <p className="border border-dashed border-gold bg-gold/10 p-3 text-xs leading-6 text-charcoal">
+            <p className="border border-dashed border-ies-gold bg-ies-gold/10 p-3 text-xs leading-6 text-charcoal rounded-lg">
               بيئة التطوير فقط — لا يوجد مزوّد رسائل مفعّل. الرمز: <strong dir="ltr">{state.devCode}</strong>
             </p>
           )}
@@ -122,7 +122,7 @@ export default function LoginForm({ next, otp }: { next?: string; otp: boolean }
           </button>
         </form>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-charcoal/10 pt-5 text-sm">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-sm">
           <button type="button" onClick={() => setEditedState(state)} className={btn.ghost}>
             <ArrowRight aria-hidden className="size-4 ltr:rotate-180" />
             تغيير الرقم
@@ -203,7 +203,7 @@ export default function LoginForm({ next, otp }: { next?: string; otp: boolean }
 
 function ErrorText({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <p id={id} role="alert" className="flex items-start gap-2 border-s-2 border-danger bg-danger/5 p-3 text-sm text-danger">
+    <p id={id} role="alert" className="flex items-start gap-2 border-s-2 border-danger bg-danger-soft p-3 text-sm text-danger">
       <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
       {children}
     </p>

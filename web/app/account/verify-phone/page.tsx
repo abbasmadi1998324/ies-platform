@@ -22,6 +22,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/account/ver
   const sp = await searchParams;
   const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : undefined;
   const user = await requireUser(undefined, "/account/verify-phone");
-  if (user.phoneVerified) return <p role="status" className="border border-ok/30 bg-ok-soft p-4 text-sm text-ok">رقم هاتفك موثّق.</p>;
+  if (user.phoneVerified) return <p role="status" className="border border-ok/30 bg-ok-soft p-4 text-sm text-ok rounded-lg">رقم هاتفك موثّق.</p>;
   return <VerifyPhoneForm phone={user.phone} next={next} otpReady={otpAvailable()} />;
 }

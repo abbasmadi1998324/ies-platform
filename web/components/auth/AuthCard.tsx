@@ -6,9 +6,9 @@ export default function AuthCard({ title, subtitle, children, wide, footer = tru
   return (
     <section className="blueprint-grid flex min-h-[75vh] items-center justify-center px-6 py-16">
       <div className={`w-full ${wide ? "max-w-2xl" : "max-w-md"}`}>
-        <div className="relative border border-charcoal/10 bg-white p-7 shadow-[0_30px_60px_-40px_rgb(34_34_34/0.35)] md:p-9">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold" />
-          <h1 className="text-2xl font-bold text-charcoal">{title}</h1>
+        <div className="relative ies-card p-7 shadow-lg md:p-9">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold" />
+          <h1 className="text-2xl font-semibold text-primary">{title}</h1>
           {subtitle && <p className="mt-2 text-sm leading-7 text-muted">{subtitle}</p>}
           <div className="mt-8">{children}</div>
         </div>

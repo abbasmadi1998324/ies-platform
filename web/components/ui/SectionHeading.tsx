@@ -6,7 +6,7 @@ type SectionHeadingProps = {
   tone?: "light" | "dark";
 };
 
-/** عنوان قسم موحّد: سطر تمهيدي مع خط ذهبي، ثم العنوان والوصف */
+/** عنوان قسم موحّد: «الخط المتكامل» الذهبي 64×2px، سطر تمهيدي، ثم العنوان (600) والوصف */
 export default function SectionHeading({
   eyebrow,
   title,
@@ -19,18 +19,11 @@ export default function SectionHeading({
 
   return (
     <div className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl text-start"}>
-      <div
-        className={`flex items-center gap-3 text-sm font-medium ${
-          centered ? "justify-center" : ""
-        } ${dark ? "text-beige" : "text-muted"}`}
-      >
-        <span aria-hidden className="h-px w-8 bg-gold" />
-        {eyebrow}
-        {centered && <span aria-hidden className="h-px w-8 bg-gold" />}
-      </div>
+      <span aria-hidden className={`ies-line animate-ies-draw ${centered ? "mx-auto" : ""}`} />
+      <p className={`mt-4 text-sm font-medium ${dark ? "text-ies-gold" : "text-ies-gold700"}`}>{eyebrow}</p>
       <h2
-        className={`mt-5 text-3xl font-bold leading-relaxed md:text-4xl ${
-          dark ? "text-white" : "text-charcoal"
+        className={`mt-2 text-h2-m md:text-h1 ${
+          dark ? "text-white" : "text-ies-ink"
         }`}
       >
         {title}

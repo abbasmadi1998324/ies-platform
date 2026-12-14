@@ -43,7 +43,7 @@ async function Rates() {
 
   return (
     <div className="space-y-10">
-      <p className="border border-charcoal/10 bg-sand/60 p-4 text-sm leading-7 text-charcoal">
+      <p className="border border-line bg-sand/60 p-4 text-sm leading-7 text-charcoal rounded-lg">
         المعتمد: <strong className="tabular-nums">{approved}</strong> من <strong className="tabular-nums">{rates.length}</strong> معدلاً.{" "}
         {approved < rates.length && "تقارير الحصر تنبّه المستخدم عند استخدام معدل غير معتمد."}{" "}
         <Link href="/quantities/estimate" className="font-semibold underline underline-offset-4">
@@ -55,8 +55,8 @@ async function Rates() {
         if (!list.length) return null;
         return (
           <section key={c} aria-labelledby={`cat-${c}`}>
-            <h2 id={`cat-${c}`} className="mb-3 flex items-center gap-2 text-base font-bold text-charcoal">
-              <span aria-hidden className="h-4 w-1 bg-gold" />
+            <h2 id={`cat-${c}`} className="mb-3 flex items-center gap-2 text-base font-semibold text-primary">
+              <span aria-hidden className="h-4 w-1 bg-ies-gold" />
               {rateCategoryTitles[c]}
             </h2>
             <div className="space-y-2">
@@ -72,11 +72,11 @@ async function Rates() {
         );
       })}
       <section aria-labelledby="hist">
-        <h2 id="hist" className="mb-3 text-base font-bold text-charcoal">
+        <h2 id="hist" className="mb-3 text-base font-semibold text-primary">
           آخر التعديلات
         </h2>
         {history.length ? (
-          <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white text-sm">
+          <ul className="divide-y divide-line ies-card text-sm">
             {history.map((h) => (
               <li key={h.id} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
                 <span>

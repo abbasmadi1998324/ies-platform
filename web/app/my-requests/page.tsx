@@ -46,7 +46,7 @@ async function List() {
   // طلبات المسار السابق (فريق المنصة) تظهر لأصحابها فقط
   const legacy =
     legacyCount > 0 ? (
-      <p className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-charcoal/10 bg-sand/60 p-4 text-sm text-charcoal" data-testid="legacy-requests-link">
+      <p className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 p-4 text-sm text-charcoal" data-testid="legacy-requests-link">
         لديك {legacyCount === 1 ? "طلب سابق" : `${legacyCount} طلبات سابقة`} عبر فريق المنصة.
         <Link href="/dashboard" className="font-semibold underline decoration-gold underline-offset-4">
           طلباتي السابقة
@@ -65,9 +65,9 @@ async function List() {
   return (
     <>
     {legacy}
-    <div className="overflow-x-auto border border-charcoal/10 bg-white">
-      <table className="w-full min-w-[720px] text-sm">
-        <thead className="bg-sand text-xs text-muted">
+    <div className="overflow-x-auto ies-card">
+      <table className="ies-table-stack w-full md:min-w-[720px] text-sm">
+        <thead className="border-b border-line bg-surface text-xs text-muted">
           <tr>
             <th className="px-4 py-3 text-start font-medium">الطلب</th>
             <th className="px-4 py-3 text-start font-medium">الخدمة</th>
@@ -77,22 +77,22 @@ async function List() {
             <th className="px-4 py-3 text-start font-medium">الخطوة التالية</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-charcoal/10">
+        <tbody className="divide-y divide-line">
           {rows.map(({ request: r, serviceName }) => (
-            <tr key={r.id} className="hover:bg-sand/50">
-              <td className="px-4 py-3">
+            <tr key={r.id} className="transition-colors hover:bg-surface/70">
+              <td data-label="الطلب" className="px-4 py-3">
                 <Link href={`/my-requests/${r.id}`} className="font-semibold text-charcoal hover:text-gold-ink">
                   {r.title}
                 </Link>
                 <p className="text-xs text-muted" dir="ltr">{requestNumber(r.number)}</p>
               </td>
-              <td className="px-4 py-3 text-muted">{serviceName}</td>
-              <td className="px-4 py-3">
+              <td data-label="الخدمة" className="px-4 py-3 text-muted">{serviceName}</td>
+              <td data-label="الحالة" className="px-4 py-3">
                 <RequestStatusPill status={r.status} />
               </td>
-              <td className="px-4 py-3 font-semibold">{r.proposalCount}</td>
-              <td className="px-4 py-3 text-muted">{fmtDate(r.createdAt)}</td>
-              <td className="px-4 py-3">
+              <td data-label="العروض" className="px-4 py-3 font-semibold">{r.proposalCount}</td>
+              <td data-label="التاريخ" className="px-4 py-3 text-muted">{fmtDate(r.createdAt)}</td>
+              <td data-label="الخطوة التالية" className="px-4 py-3">
                 <NextStep id={r.id} status={r.status} proposals={r.proposalCount} accepted={!!r.acceptedProposalId} />
               </td>
             </tr>

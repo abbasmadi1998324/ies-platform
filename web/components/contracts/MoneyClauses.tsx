@@ -14,7 +14,7 @@ export type Update = (fn: (d: SpecData) => void) => void;
 export function StepIntro({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-6">
-      <h2 className="text-xl font-bold text-charcoal">{title}</h2>
+      <h2 className="text-xl font-semibold text-primary">{title}</h2>
       {text && <p className="mt-1 max-w-3xl text-sm leading-7 text-muted">{text}</p>}
     </div>
   );
@@ -53,7 +53,7 @@ export function StepMoney({ data, update, show }: { data: SpecData; update: Upda
       </div>
 
       <div className={`${card} p-5`}>
-        <h3 className="text-sm font-bold text-charcoal">الدفعات</h3>
+        <h3 className="text-sm font-semibold text-charcoal">الدفعات</h3>
         <p className="mt-1 text-xs text-muted">متى تُدفع كل دفعة وكم مبلغها. مثلاً: دفعة عند توقيع العقد، دفعة بعد صب السقف…</p>
         {show("money.payments") && <p className="mt-2 text-xs font-medium text-danger">أضيفوا دفعة واحدة على الأقل.</p>}
         <div className="mt-4 space-y-3">
@@ -139,7 +139,7 @@ export function StepClauses({ data, update, show }: { data: SpecData; update: Up
           <div key={c.key} className={`${card} p-5`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-charcoal">{c.title}</h3>
+                <h3 className="text-sm font-semibold text-charcoal">{c.title}</h3>
                 <p className="mt-0.5 text-xs leading-6 text-muted">{c.question}</p>
               </div>
               {!c.always && (
@@ -165,10 +165,10 @@ export function StepClauses({ data, update, show }: { data: SpecData; update: Up
       })}
 
       <div className={`${card} p-5`}>
-        <h3 className="text-sm font-bold text-charcoal">شروط أخرى اتفقتم عليها</h3>
+        <h3 className="text-sm font-semibold text-charcoal">شروط أخرى اتفقتم عليها</h3>
         <div className="mt-3 space-y-4">
           {data.customClauses.map((c, i) => (
-            <div key={c.id} className="space-y-2 border-s-2 border-gold/50 ps-4">
+            <div key={c.id} className="space-y-2 border-s-2 border-ies-gold/50 ps-4">
               <div className="flex gap-2">
                 <div className="flex-1">
                   <TextInput

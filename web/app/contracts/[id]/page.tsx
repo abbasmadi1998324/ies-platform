@@ -50,7 +50,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
       <>
         <PageHeader title={row.title ?? info?.label ?? "عقد"} description="مسودة أُعدّت بالنظام السابق للعقود." crumbs={crumbs} />
         <div className="mx-auto max-w-5xl space-y-6 px-6 py-10">
-          <p className="border border-charcoal/10 bg-sand p-5 text-sm leading-7 text-charcoal">
+          <p className="border border-line bg-sand p-5 text-sm leading-7 text-charcoal rounded-lg">
             تغيّر نظام العقود: صار العقد يُبنى من فقرات عمل يتفق عليها الطرفان فقرةً فقرة. هذه المسودة أُعدّت بالنظام السابق، فهي محفوظة للاطلاع فقط ولا يمكن تعديلها أو إصدارها. أنشئوا عقداً جديداً بالنظام الحالي.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -111,7 +111,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
       />
       <div className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         {sp.issued && (
-          <p role="status" className="flex items-center gap-2 border border-charcoal/10 bg-sand p-4 text-sm text-charcoal">
+          <p role="status" className="flex items-center gap-2 border border-line bg-sand p-4 text-sm text-charcoal rounded-lg">
             <CheckCircle2 className="size-4 text-gold-ink" /> صدر العقد بنجاح. حمّلوا الملف واطبعوه من نسختين، ثم يوقّع الطرفان على كل صفحة وعلى الملاحق.
           </p>
         )}
@@ -122,8 +122,8 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
         </div>
 
         <section className={card}>
-          <h2 className="border-b border-charcoal/10 px-5 py-3 text-sm font-bold text-charcoal">النسخ الصادرة</h2>
-          <ul className="divide-y divide-charcoal/10">
+          <h2 className="border-b border-line px-5 py-3 text-sm font-semibold text-primary">النسخ الصادرة</h2>
+          <ul className="divide-y divide-line">
             {versions.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
                 <span>
@@ -157,7 +157,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
 
 function Fact({ label, value }: { label: string; value: string | undefined }) {
   return (
-    <div className="border border-charcoal/10 bg-white p-4">
+    <div className="ies-card p-4">
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-1 text-sm font-semibold text-charcoal">{value || "—"}</p>
     </div>

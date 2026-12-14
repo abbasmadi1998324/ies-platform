@@ -2,14 +2,14 @@ import { Check } from "lucide-react";
 import { designStages, type DesignStage } from "@/lib/requests/design-stages";
 
 const stageTone: Record<DesignStage, string> = {
-  new: "border-gold bg-gold/15 text-charcoal",
-  review: "border-charcoal/15 bg-sand text-charcoal",
-  info: "border-gold bg-gold/15 text-charcoal",
-  pricing: "border-charcoal/15 bg-sand text-charcoal",
-  work: "border-charcoal/15 bg-sand text-charcoal",
-  client_review: "border-gold bg-gold/15 text-charcoal",
-  revision: "border-charcoal/15 bg-sand text-charcoal",
-  done: "border-charcoal bg-charcoal text-white",
+  new: "border-ies-gold bg-ies-gold/15 text-charcoal",
+  review: "border-line bg-sand text-charcoal",
+  info: "border-ies-gold bg-ies-gold/15 text-charcoal",
+  pricing: "border-line bg-sand text-charcoal",
+  work: "border-line bg-sand text-charcoal",
+  client_review: "border-ies-gold bg-ies-gold/15 text-charcoal",
+  revision: "border-line bg-sand text-charcoal",
+  done: "border-primary bg-primary text-white",
 };
 
 /** شارة مرحلة طلب التصميم */
@@ -39,12 +39,12 @@ export function DesignStageTracker({ stage, visited }: { stage: DesignStage; vis
             key={s.key}
             aria-current={current ? "step" : undefined}
             className={`flex items-start gap-2 border-t-2 pt-2.5 text-xs leading-5 ${
-              current ? "border-gold font-bold text-charcoal" : done ? "border-charcoal text-charcoal" : skipped ? "border-charcoal/10 text-gray" : "border-charcoal/10 text-muted"
+              current ? "border-ies-gold font-bold text-charcoal" : done ? "border-primary text-charcoal" : skipped ? "border-line text-gray" : "border-line text-muted"
             }`}
           >
             <span
               aria-hidden
-              className={`mt-0.5 flex size-4 shrink-0 items-center justify-center text-[10px] tabular-nums ${current ? "bg-gold text-charcoal" : done ? "bg-charcoal text-white" : "border border-charcoal/20"}`}
+              className={`mt-0.5 flex size-4 shrink-0 items-center justify-center text-[10px] tabular-nums ${current ? "bg-gold text-white" : done ? "bg-primary text-white" : "border border-line"}`}
             >
               {done ? <Check className="size-3" strokeWidth={3} /> : i + 1}
             </span>

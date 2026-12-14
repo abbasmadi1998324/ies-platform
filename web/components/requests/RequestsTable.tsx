@@ -11,11 +11,11 @@ import { DesignStageBadge } from "./DesignStages";
 
 /** جدول طلبات موحّد (بطاقات على الجوال) */
 export default function RequestsTable({ rows, viewer, empty }: { rows: RequestRow[]; viewer: UserRole; empty: React.ReactNode }) {
-  if (!rows.length) return <div className="border border-dashed border-charcoal/20 p-10 text-center text-sm text-muted">{empty}</div>;
+  if (!rows.length) return <div className="border border-dashed border-line p-10 text-center text-sm text-muted rounded-lg">{empty}</div>;
   const showClient = viewer !== "client";
 
   return (
-    <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+    <ul className="divide-y divide-line ies-card">
       {rows.map((r) => {
         const mine = awaitingRole(r.status) === viewer;
         const href = r.status === "draft" && viewer === "client" ? `/requests/new/${r.serviceCode}?id=${r.id}` : `/requests/${r.id}`;
@@ -23,7 +23,7 @@ export default function RequestsTable({ rows, viewer, empty }: { rows: RequestRo
           <li key={r.id}>
             <Link href={href} className="group grid gap-2 px-5 py-4 transition-colors hover:bg-sand/60 md:grid-cols-[150px_1fr_auto_auto] md:items-center md:gap-6">
               <div className="flex items-center gap-2">
-                {mine && <span aria-label="مطلوب إجراء منك" className="size-2 shrink-0 bg-gold" />}
+                {mine && <span aria-label="مطلوب إجراء منك" className="size-2 shrink-0 bg-ies-gold" />}
                 <span className="font-mono text-sm font-semibold text-charcoal">{r.number ?? "مسودة"}</span>
               </div>
               <div className="min-w-0">

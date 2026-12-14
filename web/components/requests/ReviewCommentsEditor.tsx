@@ -46,7 +46,7 @@ export default function ReviewCommentsEditor({ requestId, rows, editable }: { re
       ) : (
         <ol className="space-y-3">
           {rows.map((r) => (
-            <li key={r.id} className="border border-charcoal/10 p-4">
+            <li key={r.id} className="border border-line p-4 rounded-lg">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-mono font-bold text-charcoal">#{r.commentNo}</span>
                 <span className="bg-sand px-2 py-0.5 text-charcoal">{r.discipline}</span>
@@ -100,7 +100,7 @@ export default function ReviewCommentsEditor({ requestId, rows, editable }: { re
       )}
 
       {editable && form && (
-        <div className="mt-5 border border-gold/40 bg-sand/50 p-5">
+        <div className="mt-5 border border-ies-gold/40 bg-sand/50 p-5 rounded-lg">
           <div className="grid gap-4 sm:grid-cols-4">
             <div>
               <label htmlFor="c-disc" className={labelClass}>

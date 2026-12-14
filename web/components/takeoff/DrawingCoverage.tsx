@@ -19,16 +19,16 @@ export default function DrawingCoverage({ counts, groups }: { counts: Record<str
   const selected = Array.isArray(groups) && groups.length ? groupKeys.filter((g) => (groups as string[]).includes(g)) : groupKeys;
   const c = drawingCoverage(counts, selected as GroupKey[]);
   return (
-    <div className="border border-info/25 bg-info-soft/50 p-4 sm:p-5">
+    <div className="border border-info/25 bg-info-soft/50 p-4 sm:p-5 rounded-lg">
       <p className="text-sm font-bold text-info">أثر المخططات المتوفرة على الحصر</p>
       <p className="mt-1 text-xs leading-6 text-muted">
         المخطط المعماري مطلوب. ما يتوفر مخططه يُحصر بالأبعاد الفعلية، وما ينقص يُقدَّر ويُذكر في التقرير. إن لم تتوفر إلا مخططات قليلة فمسار «بمخططات محدودة» أنسب.
       </p>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {c.groups.map((g) => (
-          <li key={g.key} className="flex items-center justify-between gap-3 border border-charcoal/10 bg-white px-3 py-2 text-sm">
+          <li key={g.key} className="flex items-center justify-between gap-3 ies-card px-3 py-2 text-sm">
             <span className="text-charcoal">{g.title}</span>
-            <span className={`inline-flex items-center gap-1 whitespace-nowrap border px-2 py-0.5 text-xs ${tone[g.status]}`}>
+            <span className={`inline-flex items-center gap-1 whitespace-nowrap border px-2 py-0.5 text-xs ${tone[g.status]} rounded-full`}>
               {icon[g.status]}
               {coverageLabels[g.status]}
             </span>

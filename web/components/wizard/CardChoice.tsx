@@ -39,11 +39,11 @@ export default function CardChoice({
         {field.options.map((o) => {
           const checked = value === o.value;
           const Icon = reviewIcon(o.icon);
-          const tone = checked ? "border-gold bg-sand ring-1 ring-gold" : error ? "border-danger/40 bg-white hover:border-gold" : "border-charcoal/15 bg-white hover:border-gold";
+          const tone = checked ? "border-secondary bg-accent-soft ring-1 ring-secondary" : error ? "border-danger/40 bg-white hover:border-secondary/50" : "border-line bg-white hover:border-secondary/50";
           const dot = (
             <span
               aria-hidden
-              className={`flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors ${checked ? "border-gold bg-gold" : "border-charcoal/25 bg-white"}`}
+              className={`flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors ${checked ? "border-ies-gold bg-ies-gold" : "border-gray/50 bg-white"}`}
             >
               {checked && <Check className="size-3 text-charcoal" strokeWidth={3} />}
             </span>
@@ -59,7 +59,7 @@ export default function CardChoice({
                 onClick={() => onChange(o.value)}
                 className={`group relative flex h-full flex-col overflow-hidden border text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 ${tone}`}
               >
-                <span className="relative block aspect-[16/10] w-full overflow-hidden border-b border-charcoal/10 bg-sand">
+                <span className="relative block aspect-[16/10] w-full overflow-hidden border-b border-line bg-sand">
                   <Image src={o.image} alt="" fill unoptimized sizes="(min-width: 1024px) 300px, 50vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                   <span className="absolute end-2 top-2">{dot}</span>
                 </span>
@@ -78,12 +78,12 @@ export default function CardChoice({
               role="radio"
               aria-checked={checked}
               onClick={() => onChange(o.value)}
-              className={`group relative flex h-full flex-col items-start gap-2 border p-3 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 sm:gap-3 sm:p-5 ${tone}`}
+              className={`group relative flex h-full flex-col items-start gap-2 border p-3 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 sm:gap-3 sm:p-5 ${tone} rounded-lg`}
             >
               <span className="flex w-full items-start justify-between gap-3">
                 {Icon && (
                   <span
-                    className={`flex size-9 shrink-0 items-center justify-center transition-colors sm:size-11 ${checked ? "bg-gold text-charcoal" : "bg-sand text-charcoal group-hover:bg-gold/30"}`}
+                    className={`flex size-9 shrink-0 items-center justify-center transition-colors sm:size-11 ${checked ? "bg-gold text-white" : "bg-sand text-charcoal group-hover:bg-gold/30"}`}
                   >
                     <Icon aria-hidden className="size-5" strokeWidth={1.5} />
                   </span>

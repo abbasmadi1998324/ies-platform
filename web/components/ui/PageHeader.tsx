@@ -16,19 +16,20 @@ export default function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <section className="blueprint-grid border-b border-charcoal/10">
-      <div className="mx-auto max-w-7xl px-6 pb-10 pt-8">
+    <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-ies-ivory to-white dash:bg-white dash:bg-none">
+      <div aria-hidden className="blueprint-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)] dash:hidden" />
+      <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-7 sm:px-6 md:pb-12 dash:pb-6 dash:pt-5 md:dash:pb-7">
         {crumbs && (
-          <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
             {crumbs.map((c, i) => (
               <span key={i} className="flex items-center gap-1.5">
                 {i > 0 && <ChevronLeft aria-hidden className="size-3.5 ltr:rotate-180" />}
                 {c.href ? (
-                  <Link href={c.href} className="hover:text-charcoal">
+                  <Link href={c.href} className="rounded-sm transition-colors hover:text-ies-steel">
                     {c.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="text-charcoal">
+                  <span aria-current="page" className="text-ies-ink">
                     {c.label}
                   </span>
                 )}
@@ -36,10 +37,11 @@ export default function PageHeader({
             ))}
           </nav>
         )}
-        <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between dash:mt-3 dash:gap-4">
           <div className="max-w-3xl">
-            <h1 className="text-2xl font-bold leading-snug text-charcoal md:text-3xl">{title}</h1>
-            {description && <div className="mt-3 text-sm leading-7 text-muted">{description}</div>}
+            <span aria-hidden className="ies-line mb-4 animate-ies-draw dash:hidden" />
+            <h1 className="text-h2-m font-semibold text-ies-ink md:text-h1 dash:text-[22px] dash:leading-snug md:dash:text-[28px]">{title}</h1>
+            {description && <div className="mt-3 text-[15px] leading-8 text-muted dash:mt-1.5 dash:text-sm dash:leading-7">{description}</div>}
           </div>
           {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
         </div>

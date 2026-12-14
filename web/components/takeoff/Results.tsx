@@ -18,7 +18,7 @@ export const isServiceGroup = (g: GroupKey) => g === "electrical" || g === "plum
 
 export function BasisBadge({ basis, long = false }: { basis: Basis; long?: boolean }) {
   return (
-    <span title={basisLabels[basis]} className={`inline-flex items-center whitespace-nowrap border px-2 py-0.5 text-xs font-medium ${tones[basis]}`}>
+    <span title={basisLabels[basis]} className={`inline-flex items-center whitespace-nowrap border px-2 py-0.5 text-xs font-medium ${tones[basis]} rounded-full`}>
       {long ? basisLabels[basis] : basisShort[basis]}
     </span>
   );
@@ -42,7 +42,7 @@ export function BasisLegend({ counts }: { counts?: Record<Basis, number> }) {
 
 export function DerivedTable({ rows }: { rows: DerivedValue[] }) {
   return (
-    <dl className="grid gap-px border border-charcoal/10 bg-charcoal/10 sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((r) => (
         <div key={r.key} className="flex items-start justify-between gap-3 bg-white px-4 py-3">
           <dt className="text-xs leading-6 text-muted">{r.label}</dt>
@@ -61,7 +61,7 @@ export function DerivedTable({ rows }: { rows: DerivedValue[] }) {
 export function MaterialsTable({ rows }: { rows: MaterialSummary[] }) {
   if (!rows.length) return <p className="text-sm text-muted">لا توجد مواد محسوبة.</p>;
   return (
-    <div className="overflow-x-auto border border-charcoal/10">
+    <div className="overflow-x-auto border border-line">
       <table className="w-full min-w-[480px] text-sm">
         <thead className="bg-ok-soft text-xs text-ok">
           <tr>
@@ -71,7 +71,7 @@ export function MaterialsTable({ rows }: { rows: MaterialSummary[] }) {
             <th className="px-3 py-2.5 text-start font-semibold">المصدر</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-charcoal/10">
+        <tbody className="divide-y divide-line">
           {rows.map((m) => (
             <tr key={`${m.key}-${m.unit}`}>
               <td className="px-3 py-2 text-charcoal">{m.name}</td>
@@ -95,12 +95,12 @@ export function GroupsView({ groups, rateNames, open = false }: { groups: GroupR
     <div className="space-y-6">
       {groups.map((g) => (
         <section key={g.key} aria-labelledby={`grp-${g.key}`}>
-          <h3 id={`grp-${g.key}`} className="mb-2 flex items-center gap-2 text-sm font-bold text-charcoal">
-            <span aria-hidden className={`h-4 w-1 ${isServiceGroup(g.key) ? "bg-svc" : "bg-gold"}`} />
+          <h3 id={`grp-${g.key}`} className="mb-2 flex items-center gap-2 text-sm font-semibold text-charcoal">
+            <span aria-hidden className={`h-4 w-1 ${isServiceGroup(g.key) ? "bg-svc" : "bg-ies-gold"}`} />
             {g.title}
-            {isServiceGroup(g.key) && <span className="border border-svc/30 bg-svc-soft px-2 py-0.5 text-xs font-medium text-svc">مستنتجة من الفضاءات — ليست تفاصيل تنفيذية</span>}
+            {isServiceGroup(g.key) && <span className="border border-svc/30 bg-svc-soft px-2 py-0.5 text-xs font-medium text-svc rounded-full">مستنتجة من الفضاءات — ليست تفاصيل تنفيذية</span>}
           </h3>
-          <ul className={`divide-y divide-charcoal/10 border bg-white ${isServiceGroup(g.key) ? "border-svc/25" : "border-charcoal/10"}`}>
+          <ul className={`divide-y divide-line border bg-white ${isServiceGroup(g.key) ? "border-svc/25" : "border-line"}`}>
             {g.items.map((it) => (
               <li key={it.id}>
                 <details className="group" open={open}>
@@ -113,7 +113,7 @@ export function GroupsView({ groups, rateNames, open = false }: { groups: GroupR
                     <span className="w-10 shrink-0 text-xs text-muted">{it.unit}</span>
                     <BasisBadge basis={it.basis} />
                   </summary>
-                  <div className="space-y-3 border-t border-charcoal/5 bg-sand/30 px-4 py-3 text-xs leading-6 text-muted">
+                  <div className="space-y-3 border-t border-line bg-sand/30 px-4 py-3 text-xs leading-6 text-muted">
                     {it.missing && it.qty === null && (
                       <p className="text-charcoal">
                         <span className="font-semibold">المعلومة الناقصة: </span>
@@ -146,7 +146,7 @@ export function GroupsView({ groups, rateNames, open = false }: { groups: GroupR
                         </thead>
                         <tbody>
                           {it.materials.map((m) => (
-                            <tr key={m.key + m.name} className="border-t border-charcoal/5">
+                            <tr key={m.key + m.name} className="border-t border-line">
                               <td className="py-1 text-charcoal">{m.name}</td>
                               <td className="py-1 tabular-nums" dir="ltr">
                                 {fmtQ(m.net)}
@@ -183,13 +183,13 @@ export function NotesLists({ result }: { result: Pick<TakeoffResult, "missing" |
   );
 }
 
-const boxTone = { info: "border-info/25 bg-info-soft", warn: "border-warn/25 bg-warn-soft", none: "border-charcoal/10 bg-white" };
+const boxTone = { info: "border-info/25 bg-info-soft", warn: "border-warn/25 bg-warn-soft", none: "border-line bg-white" };
 const dotTone = { info: "bg-info", warn: "bg-warn", none: "bg-beige" };
 
 function ListBox({ title, hint, items, empty, tone = "none" }: { title: string; hint?: string; items: string[]; empty: string; tone?: keyof typeof boxTone }) {
   return (
-    <section className={`border p-4 ${boxTone[tone]}`}>
-      <h3 className={`text-sm font-bold ${tone === "info" ? "text-info" : tone === "warn" ? "text-warn" : "text-charcoal"}`}>{title}</h3>
+    <section className={`border p-4 ${boxTone[tone]} rounded-lg`}>
+      <h3 className={`text-sm font-semibold ${tone === "info" ? "text-info" : tone === "warn" ? "text-warn" : "text-charcoal"}`}>{title}</h3>
       {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
       {items.length ? (
         <ul className="mt-3 space-y-2 text-xs leading-6 text-charcoal">

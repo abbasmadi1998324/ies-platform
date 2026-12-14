@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ArrowLeft, Search, X } from "lucide-react";
+import { chip as chipClass } from "@/components/ui/controls";
 import { CategoryIcon, MODE_LABELS } from "@/components/market/bits";
 
 export type FinderCategory = {
@@ -43,12 +44,11 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
       );
   }, [categories, dq, cat, mode]);
 
-  const chip = (active: boolean) =>
-    `inline-flex min-h-9 items-center gap-1.5 rounded-sm border px-3 text-sm transition-colors ${active ? "border-charcoal bg-charcoal text-white" : "border-charcoal/15 bg-white text-charcoal hover:border-charcoal"}`;
+  const chip = (active: boolean) => chipClass(active, "pill");
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-6 border-b border-line bg-white/95 px-6 py-4 backdrop-blur xl:top-[72px]">
+      <div className="sticky top-[4.5rem] z-20 rounded-xl border border-line bg-white/95 p-3 shadow-sm backdrop-blur sm:p-4 xl:top-[5.25rem]">
         <div className="relative">
           <label htmlFor="svc-q" className="sr-only">
             ابحث في الخدمات
@@ -60,7 +60,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={`ابحث في ${total} خدمة… مثال: مخطط، إشراف، كهرباء`}
-            className="min-h-12 w-full rounded-sm border border-charcoal/15 bg-white py-3 pr-12 pl-12 text-base focus:border-gold focus:outline-none"
+            className="min-h-12 w-full rounded-lg border border-line bg-surface-2 py-3 pr-12 pl-12 text-base transition-colors focus:border-ies-gold focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold/15"
           />
           {q && (
             <button type="button" onClick={() => setQ("")} className="absolute top-1/2 left-2 flex size-9 -translate-y-1/2 items-center justify-center text-muted hover:text-charcoal" aria-label="مسح البحث">
@@ -95,7 +95,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((s) => (
               <li key={s.id}>
-                <Link href={`/services/${s.cat.slug}/${s.slug}`} className="group flex h-full flex-col border border-line bg-white p-5 transition-colors hover:border-gold">
+                <Link href={`/services/${s.cat.slug}/${s.slug}`} className="group flex h-full flex-col ies-card p-5 transition-[border-color,box-shadow] hover:border-khaki hover:shadow-md">
                   <span className="flex items-center gap-2 text-xs text-muted">
                     <CategoryIcon name={s.cat.icon} className="size-3.5" />
                     {s.cat.name}
@@ -104,7 +104,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
                   {s.description && <span className="mt-1 line-clamp-2 text-sm leading-6 text-muted">{s.description}</span>}
                   <span className="mt-auto flex flex-wrap gap-1.5 pt-3">
                     {s.deliveryModes.map((m) => (
-                      <span key={m} className="border border-charcoal/15 px-2 py-0.5 text-xs text-muted">
+                      <span key={m} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">
                         {MODE_LABELS[m] ?? m}
                       </span>
                     ))}
@@ -114,7 +114,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
             ))}
           </ul>
         ) : (
-          <div className="mt-8 border border-dashed border-charcoal/20 bg-surface-2 px-6 py-12 text-center">
+          <div className="mt-8 rounded-xl border border-dashed border-khaki bg-surface-2 px-6 py-12 text-center">
             <p className="font-semibold text-charcoal">لا توجد خدمة مطابقة</p>
             <p className="mt-2 text-sm text-muted">جرّب كلمة أخرى أو أزل التصفية.</p>
             <button
@@ -124,7 +124,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
                 setCat(null);
                 setMode(null);
               }}
-              className="mt-5 inline-flex min-h-11 items-center rounded-sm border border-charcoal px-5 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white"
+              className="mt-5 inline-flex min-h-11 items-center rounded-sm border border-primary px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-primary-strong hover:text-white"
             >
               عرض كل الخدمات
             </button>
@@ -133,9 +133,9 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {categories.map((c) => (
-            <section key={c.id} className="flex flex-col border border-line bg-white" aria-labelledby={`cat-${c.slug}`}>
-              <Link href={`/services/${c.slug}`} className="group flex items-start gap-4 border-b border-line p-6 transition-colors hover:bg-sand/50">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-charcoal text-gold">
+            <section key={c.id} className="flex flex-col ies-card" aria-labelledby={`cat-${c.slug}`}>
+              <Link href={`/services/${c.slug}`} className="group flex items-start gap-4 rounded-t-lg border-b border-line p-6 transition-colors hover:bg-sand/50">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-khaki">
                   <CategoryIcon name={c.icon} />
                 </span>
                 <span>
@@ -154,7 +154,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
                   </li>
                 ))}
               </ul>
-              <Link href={`/services/${c.slug}`} className="group mt-auto flex items-center justify-between border-t border-line px-6 py-3.5 text-sm font-semibold text-charcoal hover:text-gold-ink">
+              <Link href={`/services/${c.slug}`} className="group mt-auto flex items-center justify-between rounded-b-lg border-t border-line px-6 py-3.5 text-sm font-semibold text-charcoal transition-colors hover:bg-sand/50 hover:text-gold-ink">
                 {c.services.length > 8 ? `كل خدمات القسم (${c.services.length})` : "تفاصيل القسم"}
                 <ArrowLeft aria-hidden className="size-4 transition-transform group-hover:-translate-x-1 ltr:rotate-180" />
               </Link>

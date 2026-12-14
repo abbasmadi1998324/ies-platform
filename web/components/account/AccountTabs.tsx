@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { and, eq } from "drizzle-orm";
-import { Bell, LayoutDashboard, MailPlus, UserRound } from "lucide-react";
+import SideNav, { SideNavSkeleton } from "@/components/dashboard/SideNav";
 import { getCurrentUser, homeFor } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
 
@@ -14,7 +13,7 @@ type Tab = "home" | "notifications" | "invitations" | "account";
  */
 export default function AccountTabs({ current }: { current: Tab }) {
   return (
-    <Suspense fallback={<div className="h-[49px] border-b border-line bg-white" />}>
+    <Suspense fallback={<SideNavSkeleton />}>
       <Tabs current={current} />
     </Suspense>
   );
@@ -37,29 +36,19 @@ async function Tabs({ current }: { current: Tab }) {
       homeLabel = "لوحة الشركة";
     }
   }
-  const tabs: { key: Tab; href: string; label: string; icon: typeof Bell }[] = [
-    { key: "home", href: home, label: homeLabel, icon: LayoutDashboard },
-    { key: "notifications", href: "/notifications", label: "الإشعارات", icon: Bell },
-    { key: "invitations", href: "/invitations", label: "الدعوات", icon: MailPlus },
-    { key: "account", href: "/account", label: "حسابي", icon: UserRound },
+  const tabs: { key: Tab; href: string; label: string; icon: string }[] = [
+    { key: "home", href: home, label: homeLabel, icon: "LayoutDashboard" },
+    { key: "notifications", href: "/notifications", label: "الإشعارات", icon: "Bell" },
+    { key: "invitations", href: "/invitations", label: "الدعوات", icon: "MailPlus" },
+    { key: "account", href: "/account", label: "حسابي", icon: "UserRound" },
   ];
+  const current_ = tabs.find((t) => t.key === current)?.href ?? "";
   return (
-    <nav aria-label="أقسام الحساب" className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-6">
-        {tabs.map((t) => (
-          <Link
-            key={t.key}
-            href={t.href}
-            aria-current={t.key === current ? "page" : undefined}
-            className={`-mb-px flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm transition-colors ${
-              t.key === current ? "border-gold font-semibold text-charcoal" : "border-transparent text-muted hover:text-charcoal"
-            }`}
-          >
-            <t.icon aria-hidden className="size-4" />
-            {t.label}
-          </Link>
-        ))}
-      </div>
-    </nav>
+    <SideNav
+      label="أقسام الحساب"
+      title="حسابي"
+      current={current_}
+      groups={[{ key: "account", items: tabs.map(({ href, label, icon }) => ({ href, label, icon })) }]}
+    />
   );
 }

@@ -53,11 +53,16 @@ const log = []; const check = (name, ok, extra) => { log.push({ name, ok: !!ok, 
 const helpers = `
 window.__set = (el, v) => { const proto = el.tagName==='SELECT'?HTMLSelectElement.prototype: el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto,'value').set.call(el, v); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
 window.__btn = (t) => [...document.querySelectorAll('button,a')].find(b => b.textContent.trim().includes(t) && !b.disabled);
-window.__click = (t) => { const b = window.__btn(t); if (!b) return false; b.click(); return true; };
+// التبويبات: يُفتح تبويب العنصر قبل استخدامه كما يفعل المستخدم
+window.__reveal = (el) => { const p = el && el.closest('[role=tabpanel][hidden]'); if (p) document.getElementById(p.getAttribute('aria-labelledby'))?.click(); return el; };
+window.__click = (t) => { const b = window.__btn(t); if (!b) return false; window.__reveal(b); b.click(); return true; };
 `;
 const h = () => ev(helpers);
+// نص الصفحة بكل تبويباتها: تُظهر لوحات التبويبات المخفية لحظة القراءة ثم تُعاد كما كانت (التبويبات تنظيم عرض فقط؛ المحتوى نفسه مرسوم في الصفحة)
+const ALL_TEXT = (root) => `(() => { const ps = [...document.querySelectorAll('[role=tabpanel][hidden]')]; ps.forEach((p) => (p.hidden = false)); const t = ${root}.innerText; ps.forEach((p) => (p.hidden = true)); return t; })()`;
+
 const click = async (t) => { await h(); const ok = await ev(`window.__click(${JSON.stringify(t)})`); if (!ok) throw new Error("زر غير موجود: " + t); };
-const fill = async (selector, v) => { await h(); await ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error("no element: " + ${JSON.stringify(selector)} + " @ " + location.pathname); window.__set(el, ${JSON.stringify(v)}); })()`); };
+const fill = async (selector, v) => { await h(); await ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error("no element: " + ${JSON.stringify(selector)} + " @ " + location.pathname); window.__reveal(el); window.__set(el, ${JSON.stringify(v)}); })()`); };
 
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable"); await send("DOM.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -88,7 +93,7 @@ const pwLogin = async (phone, pw) => {
   await send("Network.clearBrowserCookies"); await go("/login");
   await fill("input[name=phone]", phone); await fill("input[name=password]", pw);
   await submitForm("input[name=phone]");
-  await waitFor(`!location.pathname.startsWith("/login") || !!document.querySelector("[role=alert], input[name=code], input[name=confirm]") || document.body.innerText.includes("تواصل مع")`, 15000);
+  await waitFor(`!location.pathname.startsWith("/login") || !!document.querySelector("[role=alert], input[name=code], input[name=confirm]") || ${ALL_TEXT("document.body")}.includes("تواصل مع")`, 15000);
   await sleep(1200);
   return ev("location.pathname");
 };
@@ -107,7 +112,7 @@ try {
   check("التسجيل: خطوة رمز التحقق بعد البيانات", !!regCode && (await mainText()).includes("أرسلنا رمز تحقق"));
   check("التسجيل: لا جلسة قبل تأكيد الرمز", !(await cookie()));
   await fill("input[name=code]", wrongOf(regCode)); await submitForm("input[name=code]");
-  await waitFor(`document.body.innerText.includes("الرمز غير صحيح")`, 10000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("الرمز غير صحيح")`, 10000);
   check("التسجيل: رمز خاطئ مرفوض ولا حساب", (await ev("location.pathname")) === "/register" && !(await cookie()));
   await fill("input[name=code]", regCode); await submitForm("input[name=code]");
   await waitFor(`!location.pathname.startsWith("/register")`, 15000); await sleep(1200);
@@ -131,7 +136,7 @@ try {
   await waitFor(`location.pathname.startsWith("/my-requests/")`, 15000); await sleep(1200);
   const setFile = async (path) => { const r = await send("Runtime.evaluate", { expression: `document.querySelector("[data-testid=request-file]")`, returnByValue: false }); await send("DOM.setFileInputFiles", { files: [path], objectId: r.result.result.objectId }); };
   await setFile(BIG);
-  await waitFor(`document.body.innerText.includes("big-plan.pdf")`, 60000); await sleep(800);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("big-plan.pdf")`, 60000); await sleep(800);
   check("رفع ملف 6 ميغابايت مباشرة إلى التخزين", (await mainText()).includes("big-plan.pdf"));
   const href = await ev(`document.querySelector("a[href^='/api/market/files/']")?.getAttribute("href")`);
   const got = await ev(`fetch(${JSON.stringify(href)}).then(r => r.ok ? r.blob() : null).then(b => b ? b.size : -1)`);
@@ -169,10 +174,10 @@ try {
     const lc = await devCode();
     await fill("input[name=password]", PW); await fill("input[name=confirm]", PW); await fill("input[name=code]", wrongOf(lc));
     await submitForm("input[name=confirm]", "button[value=setup]");
-    await waitFor(`document.body.innerText.includes("الرمز غير صحيح")`, 10000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("الرمز غير صحيح")`, 10000);
     check("حساب قديم: رمز خاطئ لا يعيّن كلمة المرور", (await ev("location.pathname")) === "/login" && !(await cookie()));
     await submitForm("input[name=confirm]", "button[value=resend]");
-    await waitFor(`document.body.innerText.includes("انتظر")`, 10000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("انتظر")`, 10000);
     check("حساب قديم: إعادة الإرسال الفورية مرفوضة (60 ثانية)", (await mainText()).includes("انتظر"));
     await fill("input[name=password]", PW); await fill("input[name=confirm]", PW); await fill("input[name=code]", lc);
     await submitForm("input[name=confirm]", "button[value=setup]");
@@ -199,7 +204,7 @@ try {
     await waitFor(`location.pathname.startsWith("/my-requests/")`, 15000); await sleep(1200);
     const req = await ev("location.pathname");
     await click("إرسال الطلب");
-    await waitFor(`document.body.innerText.includes("وثّق رقم هاتفك")`, 10000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("وثّق رقم هاتفك")`, 10000);
     check("غير موثّق: نشر الطلب مرفوض والمسودة محفوظة", (await mainText()).includes("وثّق رقم هاتفك") && (await mainText()).includes("مسودة"), req);
 
     await go(`/account/verify-phone?next=${encodeURIComponent(req)}`);
@@ -207,7 +212,7 @@ try {
     await waitFor(`!!document.querySelector("input[name=code]")`, 10000);
     const vc = await devCode();
     await fill("input[name=code]", wrongOf(vc)); await submitForm("input[name=code]", "button[value=verify]");
-    await waitFor(`document.body.innerText.includes("الرمز غير صحيح")`, 10000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("الرمز غير صحيح")`, 10000);
     check("توثيق الرقم: رمز خاطئ مرفوض", (await mainText()).includes("الرمز غير صحيح"));
     await fill("input[name=code]", vc); await submitForm("input[name=code]", "button[value=verify]");
     await waitFor(`location.pathname === ${JSON.stringify(req)}`, 15000); await sleep(1200);
@@ -226,7 +231,7 @@ try {
     const btnSel = (phone) => `[...document.querySelectorAll("main li")].find(li => li.querySelector("span[dir=ltr]")?.innerText.replace(/[^0-9]/g, "") === ${JSON.stringify(phone)})?.querySelector("button[type=button]:not([disabled])") && [...[...document.querySelectorAll("main li")].find(li => li.querySelector("span[dir=ltr]")?.innerText.replace(/[^0-9]/g, "") === ${JSON.stringify(phone)}).querySelectorAll("button")].find(b => b.textContent.includes("توثيق يدوي"))`;
     promptAnswer = "قصير";
     await ev(`(${btnSel(target.phone)}).click()`);
-    await waitFor(`document.body.innerText.includes("10 أحرف على الأقل")`, 10000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("10 أحرف على الأقل")`, 10000);
     check("التوثيق اليدوي: السبب إلزامي", (await mainText()).includes("10 أحرف على الأقل"));
     promptAnswer = "اتصال بالرقم المسجّل نفسه ومطابقة الاسم والهوية — اختبار آلي";
     await ev(`(${btnSel(target.phone)}).click()`);

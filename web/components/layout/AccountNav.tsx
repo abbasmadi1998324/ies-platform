@@ -12,7 +12,7 @@ export default async function AccountNav() {
     return (
       <Link
         href="/login"
-        className="inline-flex items-center gap-2 rounded-sm bg-charcoal px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gold hover:text-charcoal"
+        className="inline-flex items-center gap-2 min-h-10 rounded-sm bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong"
       >
         <LogIn aria-hidden className="size-4" />
         الدخول
@@ -45,12 +45,12 @@ export default async function AccountNav() {
     <div className="flex items-center gap-2">
       <Link
         href="/notifications"
-        className="relative flex size-10 items-center justify-center rounded-sm border border-charcoal/15 text-charcoal transition-colors hover:border-charcoal"
+        className="relative flex size-10 items-center justify-center rounded-sm border border-line bg-white text-primary transition-colors hover:border-secondary/45 hover:bg-accent-soft/60"
         aria-label={n ? `الإشعارات (${n} غير مقروءة)` : "الإشعارات"}
       >
         <Bell aria-hidden className="size-4" />
         {n > 0 && (
-          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-charcoal">
+          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-white">
             {n > 99 ? "99+" : n}
           </span>
         )}
@@ -58,18 +58,18 @@ export default async function AccountNav() {
       {inv > 0 && (
         <Link
           href="/invitations"
-          className="relative flex size-10 items-center justify-center rounded-sm border border-gold/60 text-charcoal transition-colors hover:border-charcoal"
+          className="relative flex size-10 items-center justify-center rounded-sm border border-secondary/40 bg-accent-soft text-primary transition-colors hover:border-secondary"
           aria-label={`دعوات الانضمام (${inv})`}
           title="دعوات الانضمام إلى فريق شركة"
           data-testid="nav-invitations"
         >
           <MailPlus aria-hidden className="size-4" />
-          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-charcoal">{inv > 99 ? "99+" : inv}</span>
+          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-white">{inv > 99 ? "99+" : inv}</span>
         </Link>
       )}
       <Link
         href="/account"
-        className="flex size-10 items-center justify-center rounded-sm border border-charcoal/15 text-charcoal transition-colors hover:border-charcoal"
+        className="flex size-10 items-center justify-center rounded-sm border border-line bg-white text-primary transition-colors hover:border-secondary/45 hover:bg-accent-soft/60"
         aria-label="حسابي"
         title="حسابي"
       >
@@ -77,10 +77,10 @@ export default async function AccountNav() {
       </Link>
       <Link
         href={home}
-        className="inline-flex items-center gap-2 rounded-sm bg-charcoal px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gold hover:text-charcoal"
+        className="inline-flex items-center gap-2 min-h-10 rounded-sm bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-strong xl:max-2xl:px-3"
       >
         <LayoutDashboard aria-hidden className="size-4" />
-        <span className="max-w-32 truncate">
+        <span className="max-w-32 truncate xl:max-2xl:sr-only">
           {user.role === "admin" ? "لوحة الإدارة" : user.role === "engineer" ? "مهامي" : isProvider ? "لوحتي" : "طلباتي"}
         </span>
       </Link>

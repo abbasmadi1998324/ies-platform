@@ -16,7 +16,7 @@ export default function LegacyPage() {
         description="أقسام النموذج السابق (قبل التحول إلى سوق الخدمات الهندسية). لم يُحذف شيء: الطلبات القائمة تبقى متاحة لأصحابها، وبعض الأقسام ما زال يستقبل طلبات جديدة حتى يحل محلها مسار السوق."
       />
       <div className="mx-auto max-w-5xl px-6 py-10">
-        <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+        <ul className="divide-y divide-line ies-card">
           {legacySections.map((s) => (
             <li key={s.key} className="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between">
               <div>
@@ -29,12 +29,12 @@ export default function LegacyPage() {
               </div>
               <div className="flex shrink-0 gap-2 text-sm">
                 {s.href !== "/legacy" && (
-                  <Link href={s.href} className="border border-charcoal px-4 py-2 text-charcoal hover:bg-charcoal hover:text-white">
+                  <Link href={s.href} className="rounded-sm border border-line bg-white px-4 py-2 text-charcoal transition hover:border-primary hover:bg-primary-strong hover:text-white">
                     فتح
                   </Link>
                 )}
                 {s.replacement && (
-                  <Link href={s.replacement.href} className="bg-gold px-4 py-2 text-charcoal hover:bg-charcoal hover:text-white">
+                  <Link href={s.replacement.href} className="rounded-sm bg-gold px-4 py-2 text-white transition hover:bg-primary-strong hover:text-white">
                     البديل: {s.replacement.label}
                   </Link>
                 )}

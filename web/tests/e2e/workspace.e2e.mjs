@@ -52,11 +52,13 @@ const log = []; const check = (name, ok, extra) => { log.push({ name, ok: !!ok, 
 const helpers = `
 window.__set = (el, v) => { const proto = el.tagName==='SELECT'?HTMLSelectElement.prototype: el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto,'value').set.call(el, v); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
 window.__btn = (t) => [...document.querySelectorAll('button,a')].find(b => b.textContent.trim().includes(t) && !b.disabled);
-window.__click = (t) => { const b = window.__btn(t); if (!b) return false; b.click(); return true; };
+// التبويبات: يُفتح تبويب العنصر قبل استخدامه كما يفعل المستخدم
+window.__reveal = (el) => { const p = el && el.closest('[role=tabpanel][hidden]'); if (p) document.getElementById(p.getAttribute('aria-labelledby'))?.click(); return el; };
+window.__click = (t) => { const b = window.__btn(t); if (!b) return false; window.__reveal(b); b.click(); return true; };
 `;
 const h = () => ev(helpers);
 const click = async (t) => { await h(); const ok = await ev(`window.__click(${JSON.stringify(t)})`); if (!ok) throw new Error("زر غير موجود: " + t); };
-const fill = async (selector, v) => { await h(); await ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error("no element: " + ${JSON.stringify(selector)} + " @ " + location.pathname); window.__set(el, ${JSON.stringify(v)}); })()`); };
+const fill = async (selector, v) => { await h(); await ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error("no element: " + ${JSON.stringify(selector)} + " @ " + location.pathname); window.__reveal(el); window.__set(el, ${JSON.stringify(v)}); })()`); };
 
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable"); await send("DOM.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -70,7 +72,9 @@ async function as(phone, path) {
 
 const PNG = join(OUT, "photo.png");
 writeFileSync(PNG, Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082", "hex"));
-const mainText = () => ev(`document.querySelector('main').innerText`);
+// نص الصفحة بكل تبويباتها: تُظهر لوحات التبويبات المخفية لحظة القراءة ثم تُعاد كما كانت (التبويبات تنظيم عرض فقط؛ المحتوى نفسه مرسوم في الصفحة)
+const ALL_TEXT = (root) => `(() => { const ps = [...document.querySelectorAll('[role=tabpanel][hidden]')]; ps.forEach((p) => (p.hidden = false)); const t = ${root}.innerText; ps.forEach((p) => (p.hidden = true)); return t; })()`;
+const mainText = () => ev(ALL_TEXT("document.querySelector('main')"));
 const loginAdmin = async () => {
   await send("Network.clearBrowserCookies"); await go("/login");
   await fill("input[name=phone]", "07700000001");
@@ -103,14 +107,14 @@ const register = async (phone, name, type, gov = "بغداد", next = "") => {
   if (p !== "/register") sessions[phone] = (await send("Network.getCookies", { urls: [BASE] })).result.cookies.find((c) => c.name === "eng_session")?.value;
   return p;
 };
-const saved = () => waitFor(`document.body.innerText.includes("تم الحفظ") || document.body.innerText.includes("تم حفظ")`, 12000);
+const saved = () => waitFor(`${ALL_TEXT("document.body")}.includes("تم الحفظ") || ${ALL_TEXT("document.body")}.includes("تم حفظ")`, 12000);
 const pickSvc = (name) => ev(`(() => { const l = [...document.querySelectorAll("main label")].find(l => l.textContent.trim().startsWith(${JSON.stringify(name)})); if (!l) return false; const i = l.querySelector("input"); if (!i.checked) i.click(); return true; })()`);
 const uploadDoc = async () => {
   await go("/provider/verification");
   const r = await send("Runtime.evaluate", { expression: `document.querySelector("input[type=file]")`, returnByValue: false });
   await send("DOM.setFileInputFiles", { files: [PDF], objectId: r.result.result.objectId });
   await click("رفع");
-  await waitFor(`document.body.innerText.includes("plan.pdf")`, 15000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("plan.pdf")`, 15000);
 };
 const SVC = "تصميم البيوت متعددة الطوابق";
 const SVC_PATH = "/services/architectural-design/multi-storey-house";
@@ -129,7 +133,7 @@ async function setupEngineer(phone, name, gov, services) {
   await sleep(300); await click("حفظ الخدمات"); await saved();
   await uploadDoc();
   await go("/provider"); await click("إرسال الملف للمراجعة");
-  await waitFor(`document.body.innerText.includes("بانتظار التحقق")`, 15000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("بانتظار التحقق")`, 15000);
 }
 async function setupCompany(phone, owner, company, gov, services) {
   await send("Network.clearBrowserCookies");
@@ -145,7 +149,7 @@ async function setupCompany(phone, owner, company, gov, services) {
   await sleep(300); await click("حفظ الخدمات"); await saved();
   await uploadDoc();
   await go("/provider"); await click("إرسال الملف للمراجعة");
-  await waitFor(`document.body.innerText.includes("بانتظار التحقق")`, 15000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("بانتظار التحقق")`, 15000);
 }
 async function approve(name) {
   await loginAdmin();
@@ -153,7 +157,7 @@ async function approve(name) {
   await ev(`[...document.querySelectorAll("main a")].find(a => a.textContent.includes(${JSON.stringify(name)})).click()`);
   await waitFor(`/^\\/admin\\/providers\\/(engineer|company)\\//.test(location.pathname)`); await sleep(1500);
   await fill("select#ps", "active");
-  await click("حفظ القرار"); await waitFor(`document.body.innerText.includes("تم الحفظ")`, 10000); await sleep(800);
+  await click("حفظ القرار"); await waitFor(`${ALL_TEXT("document.body")}.includes("تم الحفظ")`, 10000); await sleep(800);
 }
 
 const ENGA = rnd(), COB = rnd(), ENGC = rnd(), CUST = rnd(), OTHERC = rnd();
@@ -210,7 +214,7 @@ try {
   // رفع ملف
   const fr = await send("Runtime.evaluate", { expression: `document.querySelector("[data-testid=request-file]")`, returnByValue: false });
   await send("DOM.setFileInputFiles", { files: [PNG, PDF], objectId: fr.result.result.objectId });
-  await waitFor(`document.body.innerText.includes("plan.pdf") && document.body.innerText.includes("photo.png")`, 20000); await sleep(800);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("plan.pdf") && ${ALL_TEXT("document.body")}.includes("photo.png")`, 20000); await sleep(800);
   check("رفع ملفات الطلب (صورة + PDF)", (await mainText()).includes("الملفات (2)"));
   writeFileSync(join(OUT, "fake.pdf"), "not a pdf");
   const fr2 = await send("Runtime.evaluate", { expression: `document.querySelector("[data-testid=request-file]")`, returnByValue: false });
@@ -227,7 +231,7 @@ try {
   t = await mainText();
   check("المسودة والملفات انتقلت إلى الحساب", t.includes("تصميم منزل طابقين") && t.includes("الملفات (2)"));
   await click("إرسال الطلب");
-  await waitFor(`document.body.innerText.includes("منشور ويستقبل العروض")`, 15000); await sleep(800);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("منشور ويستقبل العروض")`, 15000); await sleep(800);
   t = await mainText();
   check("إرسال الطلب ← منشور ويستقبل العروض", t.includes("منشور ويستقبل العروض") && t.includes("لم تصل عروض بعد"));
   check("لا تعديل ولا إزالة ملفات بعد الإرسال", !(await ev(`!!window.__btn && !!window.__btn("تعديل المسودة")`)) && !t.includes("إزالة"));
@@ -262,7 +266,7 @@ try {
   await fill("input[name=revisionsIncluded]", "2");
   await fill("textarea[name=paymentTerms]", "50% عند الاتفاق و50% عند التسليم");
   await submitForm("input[name=price]");
-  await waitFor(`document.body.innerText.includes("قُدّم العرض")`, 15000); await sleep(1000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("قُدّم العرض")`, 15000); await sleep(1000);
   check("تقديم العرض الأول", (await mainText()).includes("قُدّم العرض"));
   await go("/provider/requests?tab=proposals");
   check("العرض في «عروضي»", (await mainText()).includes("2,000,000 د.ع"));
@@ -278,7 +282,7 @@ try {
   await fill("input[name=revisionsIncluded]", "3");
   await fill("textarea[name=exclusions]", "لا يشمل التصميم الإنشائي");
   await submitForm("input[name=price]");
-  await waitFor(`document.body.innerText.includes("قُدّم العرض")`, 15000); await sleep(800);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("قُدّم العرض")`, 15000); await sleep(800);
   check("تقديم العرض الثاني", (await mainText()).includes("قُدّم العرض"));
 
   /* 7) العميل: عرضان + مقارنة */
@@ -301,7 +305,7 @@ try {
   check("صفحة العرض: الشروط والملف المهني", (await mainText()).includes("50% عند الاتفاق") && (await ev(`!!document.querySelector("a[href^='/engineers/']")`)));
   await fill("textarea[name=body]", "هل يشمل العرض مخطط الحديقة الأمامية؟");
   await submitForm("textarea[name=body]");
-  await waitFor(`document.body.innerText.includes("مخطط الحديقة")`, 10000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("مخطط الحديقة")`, 10000);
   check("العميل يرسل سؤالاً", (await mainText()).includes("هل يشمل العرض مخطط الحديقة"));
   await go(links[1]);
   await click("طلب تعديل");
@@ -309,7 +313,7 @@ try {
   check("طلب التعديل بلا ملاحظة ممنوع", (await mainText()).includes("اكتب ما تريد تعديله"));
   await fill("textarea#decision-note", "نرجو تقليل المدة إلى 25 يوماً");
   await click("إرسال طلب التعديل");
-  await waitFor(`document.body.innerText.includes("بانتظار النسخة المعدّلة")`, 10000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("بانتظار النسخة المعدّلة")`, 10000);
   check("طلب تعديل العرض الثاني", (await mainText()).includes("طلبت تعديل العرض"));
   check("لا قبول للعرض أثناء انتظار التعديل", !(await btnExists("قبول العرض")));
   await go(reqUrl);
@@ -322,7 +326,7 @@ try {
   check("النموذج معبأ بالعرض الحالي", (await ev(`document.querySelector("input[name=price]").value`)) === "1800000");
   await fill("input[name=durationDays]", "25");
   await submitForm("input[name=price]");
-  await waitFor(`document.body.innerText.includes("حُفظت النسخة المعدلة")`, 15000); await sleep(800);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("حُفظت النسخة المعدلة")`, 15000); await sleep(800);
   check("حفظ النسخة المعدلة", (await mainText()).includes("النسخة 2"));
 
   /* 10) المهندس يرد على السؤال */
@@ -331,7 +335,7 @@ try {
   check("المهندس يرى سؤال العميل", t.includes("هل يشمل العرض مخطط الحديقة"));
   await fill("textarea[name=body]", "نعم، يشمل مخطط الحديقة الأمامية.");
   await submitForm("textarea[name=body]");
-  await waitFor(`document.body.innerText.includes("يشمل مخطط الحديقة الأمامية")`, 10000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("يشمل مخطط الحديقة الأمامية")`, 10000);
   check("المهندس يرد", (await mainText()).includes("يشمل مخطط الحديقة الأمامية"));
 
   /* 11) الخصوصية: عميل آخر */
@@ -349,7 +353,7 @@ try {
   check("العميل يرى النسخة 2 والنسخ السابقة", t.includes("النسخة 2") && t.includes("النسخ السابقة") && t.includes("25 يوماً"));
   await click("قبول العرض");
   await click("تأكيد قبول العرض");
-  await waitFor(`document.body.innerText.includes("مقبول")`, 15000); await sleep(1000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("مقبول")`, 15000); await sleep(1000);
   await go(reqUrl);
   t = await mainText();
   check("بعد القبول: بانتظار الاتفاق", t.includes("بانتظار الاتفاق") && t.includes(`اخترت عرض ${B_NAME}`));
@@ -413,7 +417,7 @@ try {
   check("الرفض بلا سبب ممنوع", (await mainText()).includes("اكتب سبب الرفض"));
   await fill("textarea#reject-reason", "نحتاج تقسيم العمل إلى مرحلتين وتعديل السعر");
   await click("تأكيد الرفض");
-  await waitFor(`document.body.innerText.includes("رفضها مقدم الخدمة")`, 15000); await sleep(800);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("رفضها مقدم الخدمة")`, 15000); await sleep(800);
   t = await mainText();
   check("النسخة 1 مرفوضة مع السبب", t.includes("رفضها مقدم الخدمة: نحتاج تقسيم العمل") && t.includes("لا توجد نسخة بانتظار الموافقة"));
 
@@ -424,11 +428,11 @@ try {
   await fill("input[name=m1_title]", "المخططات النهائية"); await fill("input[name=m1_percent]", "50");
   await fill("#ag-change", "تقسيم العمل إلى مرحلتين وتعديل السعر");
   await submitForm("#ag-price");
-  await waitFor(`document.body.innerText.includes("مجموع نسب المراحل")`, 10000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("مجموع نسب المراحل")`, 10000);
   check("مراحل لا يساوي مجموعها 100% مرفوضة", (await mainText()).includes("مجموع نسب المراحل يجب أن يكون 100%"));
   await fill("input[name=m1_percent]", "60");
   await submitForm("#ag-price");
-  await waitFor(`document.body.innerText.includes("أُرسلت النسخة 2")`, 15000); await sleep(1000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("أُرسلت النسخة 2")`, 15000); await sleep(1000);
   await go(PAG);
   t = await mainText();
   check("النسخة 2 بانتظار الموافقة مع بيان التغيير", t.includes("النسخة 2 — بانتظار موافقة الطرفين") && t.includes("تغيّر عن النسخة 1") && t.includes("السعر") && t.includes("مراحل التنفيذ"));
@@ -446,7 +450,7 @@ try {
   // 6) مقدم الخدمة يوافق ← سارية + PDF
   await as(COB, PAG);
   await approveAg(2);
-  await waitFor(`document.body.innerText.includes("سارية بموافقة الطرفين")`, 30000); await sleep(1000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("سارية بموافقة الطرفين")`, 30000); await sleep(1000);
   await go(PAG);
   t = await mainText();
   check("النسخة 2 سارية بموافقة الطرفين", t.includes("النسخة 2 سارية بموافقة الطرفين") && t.includes("بانتظار الدفع"));
@@ -470,7 +474,7 @@ try {
   await fill("#ag-duration", "30");
   await fill("#ag-change", "تمديد المدة إلى 30 يوماً بسبب إضافة مخطط الحديقة");
   await submitForm("#ag-duration");
-  await waitFor(`document.body.innerText.includes("أُرسلت النسخة 3")`, 15000); await sleep(800);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("أُرسلت النسخة 3")`, 15000); await sleep(800);
   await go(AG);
   t = await mainText();
   check("بعد الاعتماد: النسخة 3 معلّقة والنسخة 2 تبقى سارية", t.includes("توجد نسخة معدّلة (3)") && t.includes("تبقى النسخة 2 سارية") && t.includes("النسخة السارية (2)"));
@@ -479,13 +483,13 @@ try {
   await openForm();
   await fill("#ag-change", "إعادة إرسال النص نفسه");
   await submitForm("#ag-duration");
-  await waitFor(`document.body.innerText.includes("لم تغيّر شيئاً")`, 10000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("لم تغيّر شيئاً")`, 10000);
   check("لا نسخة جديدة بلا تغيير", (await mainText()).includes("لم تغيّر شيئاً في النسخة الحالية"));
   await go(AG);
   await approveAg(3);
   await as(COB, PAG);
   await approveAg(3);
-  await waitFor(`document.body.innerText.includes("النسخة 3 سارية")`, 30000);
+  await waitFor(`${ALL_TEXT("document.body")}.includes("النسخة 3 سارية")`, 30000);
   await go(PAG);
   t = await mainText();
   check("النسخة 3 سارية بموافقة الطرفين", t.includes("النسخة 3 سارية بموافقة الطرفين") && t.includes("النسخة السارية (3)"));
@@ -570,7 +574,7 @@ try {
     await waitFor(`!!document.querySelector("main input[type=checkbox]")`, 5000);
     await ev(`document.querySelector("main input[type=checkbox]").click()`);
     await click("تأكيد الموافقة");
-    await waitFor(`document.body.innerText.includes("لم تعد بانتظار الموافقة")`, 15000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("لم تعد بانتظار الموافقة")`, 15000);
     check("الموافقة من الصفحة القديمة مرفوضة برسالة واضحة", (await mainText()).includes("هذه النسخة لم تعد بانتظار الموافقة"));
     const wrongHash = await approveAs(COB, PAG, { agreementId: agId, version: 6, termsHash: h5, confirm: true });
     check("الموافقة على النسخة الحالية ببصمة نص قديم مرفوضة", !wrongHash.ok && String(wrongHash.error).includes("تغيّر نص النسخة"), wrongHash);
@@ -672,7 +676,7 @@ try {
     check("زر السماح معطّل قبل الإقرار", await ev(`[...document.querySelectorAll("main button")].find(b => b.textContent.includes("السماح ببدء العمل")).disabled`));
     await ev(`document.querySelector("main input[type=checkbox]").click()`);
     await click("السماح ببدء العمل");
-    await waitFor(`document.body.innerText.includes("أذن العميل ببدء العمل")`, 15000); await sleep(800);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("أذن العميل ببدء العمل")`, 15000); await sleep(800);
     t = await mainText();
     check("إذن العميل مسجّل مع وقته", t.includes("إذن العميل ببدء العمل —") && t.includes("بانتظار إعلان مقدم الخدمة"));
     const twice = await call(CUST, W, "authorizeStart", { workspaceId: wsId, confirm: true });
@@ -687,7 +691,9 @@ try {
     await go(WSP);
     t = await mainText();
     check("الطلب «قيد التنفيذ» بعد الإعلان", t.includes("قيد التنفيذ") && !t.includes("بانتظار الدفع"));
-    check("السجل: الإذن ثم البدء (مرة واحدة)", countIn(t, "أعلن مقدم الخدمة بدء التنفيذ") === 1 && t.includes("أذن العميل ببدء العمل"));
+    // نظرة عامة تكرر آخر 4 أحداث عمداً؛ العدّ داخل السجل الكامل فقط
+    const logT = await ev(ALL_TEXT("document.querySelector('[data-testid=ws-timeline]')"));
+    check("السجل: الإذن ثم البدء (مرة واحدة)", countIn(logT, "أعلن مقدم الخدمة بدء التنفيذ") === 1 && t.includes("أذن العميل ببدء العمل"));
     await as(CUST, reqUrl);
     t = await mainText();
     check("صفحة الطلب: قيد التنفيذ ولا حالة «مدفوع»", t.includes("قيد التنفيذ") && !/(^|\s)مدفوع/.test(t));
@@ -785,7 +791,7 @@ try {
     t = await mainText();
     check("رفع ملف من قسم الملفات", t.includes("plan.pdf") && t.includes("رُفع ملف"));
     await setFileOn("[data-testid=ws-file]", [FAKE]);
-    await waitFor(`document.body.innerText.includes("لا يطابق صيغته")`, 15000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("لا يطابق صيغته")`, 15000);
     check("ملف محتواه لا يطابق امتداده مرفوض", (await mainText()).includes("محتوى الملف لا يطابق صيغته"));
     const exe = await call(PM, WSP, "startWorkspaceUpload", { workspaceId: wsId, name: "virus.exe", size: 1000 });
     check("صيغة غير مسموحة مرفوضة", err(exe, "صيغة غير مدعومة"), exe);
@@ -815,7 +821,7 @@ try {
     await setFileOn(`[data-testid="submit-file-${ids[0]}"]`, [PNG]);
     check("المرفق جاهز قبل التسليم", (await mainText()).includes("photo.png"));
     await click("تسليم للعميل");
-    await waitFor(`document.body.innerText.includes("بانتظار مراجعة العميل")`, 15000); await sleep(800);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("بانتظار مراجعة العميل")`, 15000); await sleep(800);
     t = await mainText();
     check("المرحلة مسلّمة مع ملفها", t.includes("مسلّمة — بانتظار مراجعة العميل") && t.includes("المساقط والواجهة الأمامية"));
     const subId = await ev(`document.querySelector('[data-stage-id="${ids[0]}"] [data-submission-id]')?.dataset.submissionId`);
@@ -826,11 +832,11 @@ try {
     await go(W);
     await click("طلب تعديل على التسليم");
     await click("إرسال طلب التعديل");
-    await waitFor(`document.body.innerText.includes("اكتب ما المطلوب تعديله")`, 8000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("اكتب ما المطلوب تعديله")`, 8000);
     check("طلب تعديل التسليم بلا سبب مرفوض", (await mainText()).includes("اكتب ما المطلوب تعديله"));
     await fill(`#reject-${subId}`, "أضف مسقط السطح");
     await click("إرسال طلب التعديل");
-    await waitFor(`document.body.innerText.includes("طُلب تعديله")`, 15000); await sleep(800);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("طُلب تعديله")`, 15000); await sleep(800);
     t = await mainText();
     check("التسليم مرفوض مع السبب والمرحلة عادت قيد التنفيذ", t.includes("طُلب تعديله") && t.includes("ملاحظة العميل: أضف مسقط السطح") && (await ev(`document.querySelector('[data-stage-id="${ids[0]}"] [data-testid=stage-status]').innerText`)) === "قيد التنفيذ");
     const resub = await call(PM, WSP, "submitStage", { workspaceId: wsId, stageId: ids[0], note: "أضفت مسقط السطح", fileIds: [] });
@@ -877,7 +883,7 @@ try {
     await fill("#ws-message", "أرسلت ملاحظات الواجهة، بانتظار التحديث.");
     await fill("#ws-message-stage", ids[0]);
     await ev(`[...document.querySelectorAll("main button")].find(b => b.textContent.trim() === "إرسال").click()`);
-    await waitFor(`document.body.innerText.includes("أرسلت ملاحظات الواجهة")`, 15000); await sleep(600);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("أرسلت ملاحظات الواجهة")`, 15000); await sleep(600);
     t = await mainText();
     check("رسالة العميل مع ربطها بالمرحلة", t.includes("أرسلت ملاحظات الواجهة") && t.includes("1. التصميم الأولي"));
     check("المحادثة لا تكشف مراسلات العميل مع مقدم خدمة آخر", !t.includes("هل يشمل العرض مخطط الحديقة") && !t.includes("يشمل مخطط الحديقة الأمامية"));
@@ -893,7 +899,7 @@ try {
     await as(CUST, links[1]);
     await fill("textarea[name=body]", "سؤال عبر صفحة العرض بعد الاتفاق");
     await submitForm("textarea[name=body]");
-    await waitFor(`document.body.innerText.includes("من مساحة العمل")`, 10000);
+    await waitFor(`${ALL_TEXT("document.body")}.includes("من مساحة العمل")`, 10000);
     check("صفحة العرض توجّه المراسلة إلى مساحة العمل بعد الاتفاق", (await mainText()).includes("بعد اعتماد الاتفاق تتم المراسلة من مساحة العمل"));
 
     // 10) إخفاء الملفات

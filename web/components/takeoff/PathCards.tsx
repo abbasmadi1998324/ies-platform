@@ -33,9 +33,9 @@ export default function PathCards({ headingId }: { headingId?: string }) {
     <ul className="grid gap-4 md:grid-cols-2" aria-labelledby={headingId}>
       {takeoffPaths.map((p) => (
         <li key={p.key}>
-          <Link href={p.href} className="group relative flex h-full flex-col border border-charcoal/10 bg-white p-6 transition-colors hover:border-gold md:p-7">
-            <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gold opacity-0 transition-opacity group-hover:opacity-100" />
-            <span className="flex size-12 items-center justify-center bg-sand text-charcoal transition-colors group-hover:bg-gold">
+          <Link href={p.href} className="group relative flex h-full flex-col overflow-hidden ies-card p-6 transition-[border-color,box-shadow] hover:border-khaki hover:shadow-md md:p-7">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-olive opacity-0 transition-opacity group-hover:opacity-100" />
+            <span className="flex size-14 items-center justify-center rounded-xl bg-primary text-khaki transition-colors group-hover:bg-primary-strong group-hover:text-white">
               <p.icon aria-hidden className="size-6" strokeWidth={1.5} />
             </span>
             <span className="mt-5 text-lg font-bold text-charcoal">{p.title}</span>
@@ -43,7 +43,7 @@ export default function PathCards({ headingId }: { headingId?: string }) {
             <ul className="mt-4 space-y-1.5 text-xs leading-6 text-charcoal">
               {p.points.map((pt) => (
                 <li key={pt} className="flex items-center gap-2">
-                  <span aria-hidden className="size-1.5 shrink-0 bg-beige" />
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-olive" />
                   {pt}
                 </li>
               ))}

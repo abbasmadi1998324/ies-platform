@@ -20,7 +20,7 @@ export default function RateEditor({ rate, defaults }: { rate: Rate; defaults: R
   const id = rate.key.replace(/\./g, "-");
 
   return (
-    <details className="group border border-charcoal/10 bg-white">
+    <details className="group ies-card">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 px-4 py-3 hover:bg-sand/60 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-charcoal">{rate.name}</span>
@@ -28,14 +28,14 @@ export default function RateEditor({ rate, defaults }: { rate: Rate; defaults: R
             {rate.params.length ? rate.params.map((p) => `${p.label}: ${p.value}`).join(" · ") : "بدون معاملات"} · هدر {rate.wastePct}%
           </span>
         </span>
-        <span className={`border px-2 py-0.5 text-xs ${rate.approved ? "border-charcoal bg-charcoal text-white" : "border-gold bg-gold/15 text-charcoal"}`}>
+        <span className={`border px-2 py-0.5 text-xs ${rate.approved ? "border-primary bg-primary text-white" : "border-gold bg-gold/15 text-charcoal"}`}>
           {rate.approved ? "معتمد" : "بانتظار الاعتماد"}
         </span>
         <span className="text-xs text-muted tabular-nums">
           إصدار {rate.version} · {rate.updatedAt}
         </span>
       </summary>
-      <div className="space-y-4 border-t border-charcoal/10 p-4">
+      <div className="space-y-4 border-t border-line p-4">
         <dl className="grid gap-2 text-xs leading-6 text-muted sm:grid-cols-2">
           <div>
             <dt className="font-semibold text-charcoal">المواد المرتبطة</dt>
@@ -92,7 +92,7 @@ export default function RateEditor({ rate, defaults }: { rate: Rate; defaults: R
             <input id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className={inputClass()} />
           </div>
           <label className="flex items-center gap-2 self-end pb-2.5 text-sm text-charcoal">
-            <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} className="size-4 accent-[#C6A45C]" />
+            <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} className="size-4 accent-gold" />
             اعتماد هندسي لهذا المعدل
           </label>
         </div>

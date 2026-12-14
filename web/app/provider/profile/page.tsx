@@ -27,7 +27,7 @@ async function Content() {
     const e = p.engineer.profile;
     return (
       <ProviderShell title="الملف المهني" description="ما يراه العملاء في صفحتك العامة. رقم هاتفك ووثائقك لا تظهر للعموم." current="/provider/profile">
-        <div className="border border-charcoal/10 bg-white p-6">
+        <div className="ies-card p-6">
           <EngineerProfileForm
             specialties={specialties}
             governorates={governorates}
@@ -64,7 +64,7 @@ async function Content() {
   const readOnly = p.kind === "company" && !p.ctx.canEdit;
   return (
     <ProviderShell title={co ? "ملف الشركة" : "إنشاء ملف الشركة"} description="ما يراه العملاء في صفحة الشركة العامة." current="/provider/profile" company>
-      <div className="border border-charcoal/10 bg-white p-6">
+      <div className="ies-card p-6">
         {readOnly ? (
           <p className="text-sm text-muted">تعديل ملف الشركة لمالك الحساب أو مدير الشركة.</p>
         ) : (

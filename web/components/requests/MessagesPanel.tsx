@@ -41,7 +41,7 @@ export default function MessagesPanel({
           {messages.map((m) => (
             <li
               key={m.id}
-              className={`max-w-[85%] border p-3.5 text-sm ${m.mine ? "ms-auto border-gold/40 bg-sand" : "border-charcoal/10 bg-white"} ${
+              className={`max-w-[85%] border p-3.5 text-sm ${m.mine ? "ms-auto border-ies-gold/40 bg-sand" : "border-line bg-white"} ${
                 m.internal ? "border-dashed" : ""
               }`}
             >

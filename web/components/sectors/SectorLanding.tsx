@@ -35,14 +35,14 @@ export default function SectorLanding({
   const soon = s.status === "soon";
   return (
     <>
-      <section className="blueprint-grid-dark bg-charcoal text-white">
+      <section className="blueprint-grid border-b border-line bg-white text-ink">
         <div className="mx-auto max-w-7xl px-6 pb-14 pt-8">
-          <nav aria-label="مسار التنقل" className="flex items-center gap-1.5 text-sm text-white/60">
-            <Link href="/" className="hover:text-white">
+          <nav aria-label="مسار التنقل" className="flex items-center gap-1.5 text-sm text-muted">
+            <Link href="/" className="hover:text-primary">
               الرئيسية
             </Link>
             <span aria-hidden>/</span>
-            <span aria-current="page" className="text-white">
+            <span aria-current="page" className="font-medium text-ink">
               {s.name}
             </span>
           </nav>
@@ -50,17 +50,17 @@ export default function SectorLanding({
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-3">
                 <IconTile icon={s.icon} tone="gold" size="lg" />
-                <span className="text-sm tracking-wide text-beige" dir="ltr">
+                <span className="text-sm tracking-wide text-gray" dir="ltr">
                   {s.latin}
                 </span>
                 {soon ? (
-                  <span className="border border-white/25 px-2 py-0.5 text-xs text-white/75">قريباً</span>
+                  <span className="border border-dashed border-line px-2 py-0.5 text-xs text-muted rounded-full">قريباً</span>
                 ) : (
-                  <span className="border border-gold/50 px-2 py-0.5 text-xs text-gold">متاح جزئياً</span>
+                  <span className="border border-secondary/30 bg-accent-soft px-2 py-0.5 text-xs text-secondary-ink rounded-full">متاح جزئياً</span>
                 )}
               </div>
-              <h1 className="mt-6 text-3xl font-bold leading-snug md:text-5xl md:leading-tight">{headline}</h1>
-              <p className="mt-5 max-w-2xl text-base leading-8 text-white/75 md:text-lg md:leading-9">{intro}</p>
+              <h1 className="mt-6 text-3xl font-semibold leading-snug text-primary md:text-5xl md:leading-tight">{headline}</h1>
+              <p className="mt-5 max-w-2xl text-base leading-8 text-muted md:text-lg md:leading-9">{intro}</p>
             </div>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function SectorLanding({
           <SectionTitle id="now-title" eyebrow="متاح الآن" title="ابدأ بما يعمل اليوم" />
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {available.map((a) => (
-              <Link key={a.href} href={a.href} className="group flex items-center gap-4 border border-line bg-white p-6 transition-colors hover:border-gold">
+              <Link key={a.href} href={a.href} className="group flex items-center gap-4 ies-card p-6 transition-colors hover:border-ies-gold">
                 <IconTile icon={a.icon} size="lg" />
                 <span className="flex-1">
                   <span className="flex items-center gap-2 font-bold text-charcoal">
@@ -106,9 +106,9 @@ export default function SectorLanding({
         <SectionTitle id="who-title" eyebrow="لمن هذا القسم" title="يخدم القسم" />
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {audience.map((a) => (
-            <li key={a.title} className="border border-line bg-white p-6">
+            <li key={a.title} className="ies-card p-6">
               <IconTile icon={a.icon} tone="light" />
-              <h3 className="mt-4 font-bold text-charcoal">{a.title}</h3>
+              <h3 className="mt-4 font-semibold text-charcoal">{a.title}</h3>
               <p className="mt-2 text-sm leading-7 text-muted">{a.text}</p>
             </li>
           ))}
@@ -126,15 +126,15 @@ export default function SectorLanding({
           />
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {contents.map((c) => (
-              <div key={c.title} className="border border-line bg-white p-6">
+              <div key={c.title} className="ies-card p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-bold text-charcoal">{c.title}</h3>
+                  <h3 className="font-semibold text-charcoal">{c.title}</h3>
                   <SoonBadge />
                 </div>
                 <ul className="mt-4 space-y-2.5">
                   {c.items.map((i) => (
                     <li key={i} className="flex gap-2 text-sm leading-6 text-muted">
-                      <span aria-hidden className="mt-2.5 size-1.5 shrink-0 bg-gold" />
+                      <span aria-hidden className="mt-2.5 size-1.5 shrink-0 bg-ies-gold" />
                       {i}
                     </li>
                   ))}
@@ -166,14 +166,14 @@ export default function SectorLanding({
       <section className="border-t border-line bg-surface-2">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-charcoal">في الأثناء، المنصة تعمل لمشروعك</h2>
+            <h2 className="text-xl font-semibold text-primary">في الأثناء، المنصة تعمل لمشروعك</h2>
             <p className="mt-2 text-sm leading-7 text-muted">أدوات IES المجانية والسوق الهندسي متاحان الآن بالحساب نفسه.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/tools" className="inline-flex min-h-11 items-center rounded-sm bg-gold px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white">
+            <Link href="/tools" className="inline-flex min-h-11 items-center rounded-sm bg-gold px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white">
               الأدوات المجانية
             </Link>
-            <Link href="/services" className="inline-flex min-h-11 items-center rounded-sm border border-charcoal px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-charcoal hover:text-white">
+            <Link href="/services" className="inline-flex min-h-11 items-center rounded-sm border border-primary px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-primary-strong hover:text-white">
               السوق الهندسي
             </Link>
           </div>

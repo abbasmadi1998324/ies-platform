@@ -24,7 +24,7 @@ import {
   submitStage,
 } from "@/lib/actions/workspace";
 import { directUpload } from "@/components/uploads/directUpload";
-import { btn, inputClass, labelClass } from "@/components/ui/controls";
+import { btn, inputClass, labelClass, chip } from "@/components/ui/controls";
 import { ErrorText } from "@/components/auth/FormBits";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -81,7 +81,7 @@ function Attach({ att, accept, testId }: { att: ReturnType<typeof useAttachments
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div className="space-y-2">
-      <label className={`${btn.ghost} cursor-pointer border border-dashed border-charcoal/20`}>
+      <label className={`${btn.ghost} cursor-pointer border border-dashed border-line`}>
         {att.busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Paperclip aria-hidden className="size-4" />}
         {att.busy ? "جارٍ رفع الملف…" : "إرفاق ملفات"}
         <input
@@ -101,7 +101,7 @@ function Attach({ att, accept, testId }: { att: ReturnType<typeof useAttachments
       {att.files.length > 0 && (
         <ul className="flex flex-wrap gap-2 text-xs">
           {att.files.map((f) => (
-            <li key={f.id} className="flex items-center gap-1 border border-charcoal/15 bg-sand px-2 py-1">
+            <li key={f.id} className="flex items-center gap-1 border border-line bg-sand px-2 py-1">
               {f.name}
               <button type="button" onClick={() => att.remove(f.id)} aria-label={`إزالة ${f.name} من المرفقات`} className="text-muted hover:text-danger">
                 <X aria-hidden className="size-3" />
@@ -121,7 +121,7 @@ export function AuthorizeStart({ workspaceId }: { workspaceId: string }) {
   const [confirm, setConfirm] = useState(false);
   const { pending, error, exec } = useAction();
   return (
-    <div className="space-y-3 border border-charcoal/15 bg-sand p-4">
+    <div className="space-y-3 border border-line bg-sand p-4 rounded-lg">
       <label className="flex items-start gap-3 text-sm leading-7 text-charcoal">
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} className="mt-1.5 size-4 accent-gold" />
         <span>أسمح لمقدم الخدمة ببدء العمل وفق النسخة السارية من الاتفاق. أعلم أن الدفع الإلكتروني غير مفعّل في المنصة حالياً، وأن المنصة لا تحصّل أي مبلغ ولا تسجّل الطلب مدفوعاً.</span>
@@ -165,7 +165,7 @@ export function SubmitStage({ workspaceId, stageId, accept }: { workspaceId: str
   const att = useAttachments(workspaceId, stageId);
   const { pending, error, exec } = useAction();
   return (
-    <details className="border border-charcoal/15 p-4">
+    <details className="border border-line p-4 rounded-lg">
       <summary className="cursor-pointer text-sm font-semibold text-charcoal">تسليم المرحلة للمراجعة</summary>
       <div className="mt-4 space-y-3">
         <label htmlFor={`submit-note-${stageId}`} className={labelClass}>
@@ -203,7 +203,7 @@ export function DecideSubmission({ workspaceId, submissionId }: { workspaceId: s
           </button>
         </div>
       ) : (
-        <div className="space-y-2 border border-danger/25 bg-danger/5 p-3">
+        <div className="space-y-2 border border-danger/25 bg-danger-soft p-3 rounded-lg">
           <label htmlFor={`reject-${submissionId}`} className={labelClass}>
             ما المطلوب تعديله
           </label>
@@ -232,7 +232,7 @@ export function OpenWorkItem({ workspaceId, stages, changesLeft, started, accept
   const att = useAttachments(workspaceId);
   const { pending, error, exec } = useAction();
   return (
-    <details className="border border-charcoal/15 p-4">
+    <details className="border border-line p-4 rounded-lg">
       <summary className="cursor-pointer text-sm font-semibold text-charcoal">طلب توضيح أو تعديل جديد</summary>
       <div className="mt-4 space-y-3">
         <fieldset className="flex flex-wrap gap-4 text-sm">
@@ -359,7 +359,7 @@ export function MessageComposer({ workspaceId, stages, accept }: { workspaceId: 
       }
     });
   return (
-    <div className="space-y-2 border-t border-charcoal/10 pt-4">
+    <div className="space-y-2 border-t border-line pt-4">
       <label htmlFor="ws-message" className="sr-only">
         رسالتك
       </label>
@@ -456,7 +456,7 @@ export function FinalDelivery({ workspaceId, accept }: { workspaceId: string; ac
   const att = useAttachments(workspaceId);
   const { pending, error, exec } = useAction();
   return (
-    <div className="space-y-3 border border-charcoal/15 bg-sand p-4" data-testid="final-delivery-form">
+    <div className="space-y-3 border border-line bg-sand p-4 rounded-lg" data-testid="final-delivery-form">
       <label htmlFor="final-note" className={labelClass}>
         ملخص التسليم النهائي وما يشمله
       </label>
@@ -485,7 +485,7 @@ export function DecideFinal({ workspaceId, submissionId, changesLeft }: { worksp
   const [confirm, setConfirm] = useState(false);
   const { pending, error, exec } = useAction();
   return (
-    <div className="space-y-3 border border-gold/40 bg-gold/5 p-4" data-testid="final-decision">
+    <div className="space-y-3 border border-ies-gold/40 bg-ies-gold/5 p-4 rounded-lg" data-testid="final-decision">
       <fieldset className="flex flex-wrap gap-4 text-sm">
         <legend className="sr-only">قرارك</legend>
         <label className="flex items-center gap-2">
@@ -527,7 +527,7 @@ export function RateForm({ workspaceId, target }: { workspaceId: string; target:
       <fieldset className="flex flex-wrap gap-2 text-sm">
         <legend className="mb-2 text-sm font-semibold text-charcoal">تقييمك لـ{target}</legend>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className={`flex cursor-pointer items-center gap-1 border px-3 py-1.5 ${rating === n ? "border-gold bg-gold/10" : "border-charcoal/15"}`}>
+          <label key={n} className={`${chip(rating === n)} cursor-pointer`}>
             <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
             {n} / 5
           </label>
@@ -564,7 +564,7 @@ export function OpenDisputeForm({
   const att = useAttachments(workspaceId, undefined, "dispute");
   const { pending, error, exec } = useAction();
   return (
-    <details className="border border-danger/25 p-4">
+    <details className="border border-danger/25 p-4 rounded-lg">
       <summary className="cursor-pointer text-sm font-semibold text-charcoal">{allowDispute ? "فتح نزاع أو تقديم شكوى" : "تقديم شكوى"}</summary>
       <div className="mt-4 space-y-3">
         {allowDispute && (

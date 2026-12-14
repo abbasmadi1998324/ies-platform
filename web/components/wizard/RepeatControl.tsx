@@ -29,7 +29,7 @@ export default function RepeatControl({
       <FieldLabel field={field} required={required} as="label" />
       <div className="space-y-3">
         {rows.map((row, i) => (
-          <div key={i} className="border border-charcoal/10 bg-sand/50 p-4">
+          <div key={i} className="border border-line bg-sand/50 p-4 rounded-lg">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-semibold text-muted">
                 {field.itemLabel} {i + 1}

@@ -43,10 +43,10 @@ async function MyEstimates() {
   if (!rows.length) return null;
   return (
     <section aria-labelledby="mine-title">
-      <h2 id="mine-title" className="mb-3 text-base font-bold text-charcoal">
+      <h2 id="mine-title" className="mb-3 text-base font-semibold text-primary">
         تقارير الحصر بمخططات محدودة
       </h2>
-      <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+      <ul className="divide-y divide-line ies-card">
         {rows.map((r) => (
           <li key={r.id}>
             <Link href={`/quantities/estimates/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-sand">

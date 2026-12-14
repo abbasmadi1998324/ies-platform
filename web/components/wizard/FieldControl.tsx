@@ -187,13 +187,13 @@ function Chip({ checked, multi, label, onToggle, strong }: { checked: boolean; m
       aria-checked={checked}
       onClick={onToggle}
       className={`flex items-center gap-2 rounded-sm border px-3.5 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 ${
-        checked ? "border-gold bg-sand text-charcoal" : "border-charcoal/15 bg-white text-charcoal hover:border-charcoal/40"
+        checked ? "border-secondary bg-accent-soft font-medium text-primary" : "border-line bg-white text-ink hover:border-secondary/50"
       } ${strong ? "font-semibold" : ""}`}
     >
       <span
         aria-hidden
         className={`flex size-4 items-center justify-center border transition-colors ${multi ? "rounded-[2px]" : "rounded-full"} ${
-          checked ? "border-gold bg-gold" : "border-charcoal/30 bg-white"
+          checked ? "border-ies-gold bg-ies-gold" : "border-gray/50 bg-white"
         }`}
       >
         {checked && <Check className="size-3 text-charcoal" strokeWidth={3} />}

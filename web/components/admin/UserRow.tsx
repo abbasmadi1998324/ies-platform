@@ -20,7 +20,7 @@ export default function UserRow({
   const typeLabel = user.accountType === "engineer" ? "مهندس مستقل" : user.accountType === "company" ? "شركة" : user.accountType === "customer" ? "عميل" : null;
   const a = useAction();
   return (
-    <li className={`grid gap-3 px-5 py-4 md:grid-cols-[1fr_160px_140px] md:items-center ${user.isActive ? "" : "bg-sand/60"}`}>
+    <li className={`grid gap-3 px-5 py-3 transition-colors hover:bg-surface-2 md:grid-cols-[1fr_15rem_140px] md:items-center ${user.isActive ? "" : "bg-danger-soft/50"}`}>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold text-charcoal">
           {user.name} {self && <span className="text-xs font-normal text-muted">(أنت)</span>}
@@ -60,7 +60,7 @@ export default function UserRow({
         disabled={self || a.pending}
         onClick={() => a.run(() => updateUser(user.id, { isActive: !user.isActive }))}
         className={`rounded-sm border px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
-          user.isActive ? "border-danger/40 text-danger hover:bg-danger hover:text-white" : "border-charcoal/20 text-charcoal hover:border-charcoal"
+          user.isActive ? "border-danger/40 text-danger hover:bg-danger hover:text-white" : "border-line text-charcoal hover:border-primary"
         }`}
       >
         {user.isActive ? "إيقاف الحساب" : "إعادة التفعيل"}

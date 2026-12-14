@@ -39,7 +39,7 @@ async function Content({ params, searchParams }: { params: Promise<{ slug: strin
     if (r.request.status !== "draft") {
       return (
         <div className="mx-auto max-w-3xl px-6 py-16">
-          <p className="border border-info/25 bg-info-soft p-4 text-sm text-info">لا يمكن تعديل الطلب بعد إرساله. <Link href={`/my-requests/${edit}`} className="font-semibold underline">العودة إلى الطلب</Link></p>
+          <p className="border border-info/25 bg-info-soft p-4 text-sm text-info rounded-lg">لا يمكن تعديل الطلب بعد إرساله. <Link href={`/my-requests/${edit}`} className="font-semibold underline">العودة إلى الطلب</Link></p>
         </div>
       );
     }
@@ -58,23 +58,23 @@ async function Content({ params, searchParams }: { params: Promise<{ slug: strin
       <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_300px]">
         <div>
           {user?.role === "admin" ? (
-            <p className="border border-warn/30 bg-warn-soft p-4 text-sm text-warn">حساب الإدارة لا يقدّم طلبات خدمة.</p>
+            <p className="border border-warn/30 bg-warn-soft p-4 text-sm text-warn rounded-lg">حساب الإدارة لا يقدّم طلبات خدمة.</p>
           ) : (
             <RequestForm serviceId={s.id} requestId={requestId} deliveryModes={s.deliveryModes} fields={form.fields} governorates={governorates} initial={initial} />
           )}
         </div>
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="border border-charcoal/10 bg-white p-5 text-sm leading-7">
+          <div className="ies-card p-5 text-sm leading-7">
             <p className="font-bold text-charcoal">{s.name}</p>
             <p className="mt-1 text-muted">{c.name}</p>
             {s.requiresVerification && <p className="mt-3 text-charcoal">يصل هذا الطلب إلى مقدمي خدمة تحققت المنصة من مؤهلاتهم فقط.</p>}
           </div>
           {s.notice && (
-            <p className="flex gap-2 border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn">
+            <p className="flex gap-2 border border-warn/30 bg-warn-soft p-4 text-sm leading-7 text-warn rounded-lg">
               <AlertTriangle aria-hidden className="mt-1 size-4 shrink-0" /> {s.notice}
             </p>
           )}
-          <p className="flex gap-2 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info">
+          <p className="flex gap-2 border border-info/25 bg-info-soft p-4 text-sm leading-7 text-info rounded-lg">
             <Info aria-hidden className="mt-1 size-4 shrink-0" />
             لا تكتب رقم هاتفك أو بياناتك الشخصية في وصف الطلب؛ التواصل يتم داخل المنصة.
           </p>

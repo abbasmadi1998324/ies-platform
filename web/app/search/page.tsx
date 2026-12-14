@@ -3,9 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
-import { EmptyState, initialsOf, ProviderCard } from "@/components/market/bits";
+import { EmptyState, ProviderCard } from "@/components/market/bits";
 import { searchServices } from "@/lib/market/catalog";
-import { COMPANY_KINDS, searchCompanies, searchEngineers } from "@/lib/market/providers";
+import { searchCompanies, searchEngineers } from "@/lib/market/providers";
+import { companyCard, engineerCard } from "@/components/market/providerCards";
 import { one, type SP } from "@/lib/market/params";
 
 export const metadata: Metadata = { title: "البحث", robots: { index: false } };
@@ -32,9 +33,9 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
         <label className="relative flex-1">
           <span className="sr-only">كلمة البحث</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-muted" />
-          <input name="q" defaultValue={q} autoFocus placeholder="مثال: تصميم إنشائي، إشراف، حصر كميات، تكييف" className="w-full border border-charcoal/15 bg-white py-3 pr-11 pl-3 focus:border-gold focus:outline-none" />
+          <input name="q" defaultValue={q} autoFocus placeholder="مثال: تصميم إنشائي، إشراف، حصر كميات، تكييف" className="w-full rounded-sm border border-line bg-white py-3 pr-11 pl-3 focus:border-ies-gold focus:ring-4 focus:ring-gold/15 focus:outline-none" />
         </label>
-        <button type="submit" className="bg-charcoal px-6 font-semibold text-white hover:bg-gold hover:text-charcoal">
+        <button type="submit" className="rounded-sm bg-ies-gold px-6 font-semibold text-ies-charcoal transition hover:bg-ies-gold600 hover:text-ies-charcoal">
           بحث
         </button>
       </form>
@@ -46,8 +47,8 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
         <>
           {services.length > 0 && (
             <section>
-              <h2 className="mb-4 text-lg font-bold text-charcoal">الخدمات ({services.length})</h2>
-              <ul className="grid gap-px border border-charcoal/10 bg-charcoal/10 sm:grid-cols-2 lg:grid-cols-3">
+              <h2 className="mb-4 text-lg font-semibold text-primary">الخدمات ({services.length})</h2>
+              <ul className="grid gap-px overflow-hidden rounded-lg border border-line bg-line shadow-xs sm:grid-cols-2 lg:grid-cols-3">
                 {services.map((s) => (
                   <li key={s.slug} className="bg-white">
                     <Link href={`/services/${s.category}/${s.slug}`} className="block p-4 hover:bg-sand/50">
@@ -61,13 +62,13 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
           )}
           {engineers.length + companies.length > 0 && (
             <section>
-              <h2 className="mb-4 text-lg font-bold text-charcoal">مقدمو الخدمة ({engineers.length + companies.length})</h2>
+              <h2 className="mb-4 text-lg font-semibold text-primary">مقدمو الخدمة ({engineers.length + companies.length})</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {engineers.map((e) => (
-                  <ProviderCard key={e.slug} p={{ href: `/engineers/${e.slug}`, name: e.name, subtitle: e.title || e.specialty || "مهندس", place: e.governorate, verified: e.status === "verified", completed: e.completed, initials: initialsOf(e.name), tags: [] }} />
+                  <ProviderCard key={e.slug} p={engineerCard(e)} />
                 ))}
                 {companies.map((c) => (
-                  <ProviderCard key={c.slug} p={{ href: `/companies/${c.slug}`, name: c.name, subtitle: COMPANY_KINDS[c.kind] ?? "شركة", place: c.governorate, verified: c.status === "verified", completed: c.completed, initials: initialsOf(c.name), tags: [] }} />
+                  <ProviderCard key={c.slug} p={companyCard(c)} />
                 ))}
               </div>
             </section>

@@ -49,8 +49,8 @@ const toneClass: Record<string, string> = {
   muted: "bg-sand text-muted",
   wait: "bg-beige/20 text-charcoal",
   warn: "bg-danger/10 text-danger",
-  ok: "bg-charcoal text-white",
-  off: "border border-charcoal/15 text-muted",
+  ok: "bg-primary text-white",
+  off: "border border-line text-muted",
 };
 
 export default function SpecBuilder(props: Props) {
@@ -153,7 +153,7 @@ export default function SpecBuilder(props: Props) {
 
       {data.type && (
         <>
-          <nav aria-label="أقسام العقد" className="sticky top-[4.25rem] z-20 -mx-6 mt-10 flex gap-2 overflow-x-auto border-y border-charcoal/10 bg-white/95 px-6 py-3 backdrop-blur">
+          <nav aria-label="أقسام العقد" className="sticky top-[4.25rem] z-20 -mx-6 mt-10 flex gap-2 overflow-x-auto border-y border-line bg-white/95 px-6 py-3 backdrop-blur">
             {sections
               .filter((s) => s.key !== "type")
               .map((s, n) => {
@@ -163,9 +163,9 @@ export default function SpecBuilder(props: Props) {
                     key={s.key}
                     type="button"
                     onClick={() => jump(`sec-${s.key}`)}
-                    className="flex shrink-0 items-center gap-1.5 rounded-sm border border-charcoal/15 bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-charcoal hover:text-charcoal"
+                    className="flex shrink-0 items-center gap-1.5 rounded-sm border border-line bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary hover:text-charcoal"
                   >
-                    <span className="tabular-nums text-beige">{String(n + 1).padStart(2, "0")}</span>
+                    <span className="tabular-nums text-khaki">{String(n + 1).padStart(2, "0")}</span>
                     {s.label}
                     {s.key !== "review" &&
                       (c ? (
@@ -194,7 +194,7 @@ export default function SpecBuilder(props: Props) {
             <Section k="clauses">
               <StepClauses data={data} update={update} show={show} />
               <div className={`${card} mt-4 p-5`}>
-                <h3 className="text-sm font-bold text-charcoal">الشروط الفنية العامة (تدخل كل عقد)</h3>
+                <h3 className="text-sm font-semibold text-charcoal">الشروط الفنية العامة (تدخل كل عقد)</h3>
                 <ol className="mt-2 list-decimal space-y-1 ps-5 text-xs leading-6 text-muted">
                   {generalConditions.map((c) => (
                     <li key={c}>{c}</li>
@@ -225,12 +225,12 @@ export default function SpecBuilder(props: Props) {
           </div>
 
           {banner && (
-            <p role="alert" className="mt-6 flex items-start gap-2 border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+            <p role="alert" className="mt-6 flex items-start gap-2 border border-danger/30 bg-danger-soft p-4 text-sm text-danger rounded-lg">
               <AlertCircle className="mt-0.5 size-4 shrink-0" /> {banner}
             </p>
           )}
 
-          <div className="sticky bottom-0 z-10 -mx-6 mt-10 flex flex-col-reverse gap-3 border-t border-charcoal/10 bg-white/95 px-6 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          <div className="sticky bottom-0 z-10 -mx-6 mt-10 flex flex-col-reverse gap-3 border-t border-line bg-white/95 px-6 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3 text-xs text-muted" aria-live="polite">
               {save.status === "saving" && (
                 <>
@@ -274,7 +274,7 @@ export default function SpecBuilder(props: Props) {
 
 function Section({ k, children }: { k: SectionKey; children: ReactNode }) {
   return (
-    <div id={`sec-${k}`} className="scroll-mt-36 border-t border-charcoal/10 pt-10">
+    <div id={`sec-${k}`} className="scroll-mt-36 border-t border-line pt-10">
       {children}
     </div>
   );
@@ -296,7 +296,7 @@ export function StepType({ data, update }: { data: SpecData; update: Update }) {
               type="button"
               aria-pressed={active}
               onClick={() => update((d) => void (d.type = t.value as SpecType))}
-              className={`flex flex-col items-start gap-2 border p-5 text-start transition-colors ${active ? "border-charcoal bg-charcoal text-white" : "border-charcoal/15 bg-white hover:border-charcoal/40"}`}
+              className={`flex flex-col items-start gap-2 rounded-lg border p-5 text-start transition-colors ${active ? "border-primary bg-primary text-white" : "border-line bg-white hover:border-gray/50"}`}
             >
               <span className="text-base font-bold">{t.label}</span>
               <span className={`text-sm leading-7 ${active ? "text-white/80" : "text-muted"}`}>{t.description}</span>
@@ -308,11 +308,11 @@ export function StepType({ data, update }: { data: SpecData; update: Update }) {
         })}
       </div>
       {tender ? (
-        <div className="mt-6 border border-charcoal/10 bg-sand p-5 text-sm leading-7 text-muted">
+        <div className="mt-6 border border-line bg-sand p-5 text-sm leading-7 text-muted rounded-lg">
           أجب عن أسئلة «هل توجد…؟» ثم عن سؤال كل فقرة عمل. هذه الإجابات هي المواصفات التي يسعّر عليها المقاولون، وتُنقل كما هي إلى عقد المقاولة بعد اختيار العرض. الفقرة التي لا تخص مشروعك علّمها «غير منطبقة».
         </div>
       ) : (
-      <div className="mt-8 border border-charcoal/10 bg-sand p-5 text-sm leading-7 text-muted">
+      <div className="mt-8 border border-line bg-sand p-5 text-sm leading-7 text-muted rounded-lg">
         <p className="font-semibold text-charcoal">شلون يُبنى العقد؟</p>
         <p className="mt-1">
           العقد يتكون من فقرات عمل. كل فقرة فيها سؤال واضح (مثلاً: ما نوع الطابوق المعتمد؟). يجيب الطرف الأول، ثم يوافق الطرف الثاني أو يقترح تعديلاً، وتُكتب المواصفة النهائية المتفق
@@ -454,7 +454,7 @@ export function StepScope({ data, update, show }: { data: SpecData; update: Upda
                   type="button"
                   aria-pressed={on}
                   onClick={() => setHas(g.key, !on)}
-                  className={`rounded-sm border px-3 py-2 text-sm transition-colors ${on ? "border-charcoal bg-charcoal text-white" : "border-charcoal/15 bg-white text-charcoal hover:border-charcoal/40"}`}
+                  className={`rounded-sm border px-3 py-2 text-sm transition-colors ${on ? "border-primary bg-primary text-white" : "border-line bg-white text-charcoal hover:border-gray/50"}`}
                 >
                   {on ? "✓ " : "+ "}
                   {g.label}
@@ -468,7 +468,7 @@ export function StepScope({ data, update, show }: { data: SpecData; update: Upda
         </>
       )}
       <div className={card}>
-        <ul className="divide-y divide-charcoal/5">
+        <ul className="divide-y divide-line">
           {groups
             .filter((g) => !info.pick || data.groups[g.key]?.has === true)
             .map((g) => {
@@ -483,7 +483,7 @@ export function StepScope({ data, update, show }: { data: SpecData; update: Upda
                   )}
                   {info.pick && <p className="text-sm font-semibold text-charcoal">{g.label}</p>}
                   {gs?.has === true && g.subs?.length ? (
-                    <ul className="mt-3 space-y-2 border-s-2 border-gold/50 ps-4">
+                    <ul className="mt-3 space-y-2 border-s-2 border-ies-gold/50 ps-4">
                       {g.subs.map((s) => (
                         <li key={s.key} className="flex flex-wrap items-center justify-between gap-3">
                           <span className="text-sm text-charcoal">{s.question}</span>
@@ -521,7 +521,7 @@ export function StepScope({ data, update, show }: { data: SpecData; update: Upda
             </li>
           ))}
         </ul>
-        <div className="border-t border-charcoal/5 px-5 py-2.5">
+        <div className="border-t border-line px-5 py-2.5">
           <button type="button" className={btn.ghost} onClick={() => update((d) => void d.customGroups.push({ id: `cg_${newId()}` }))}>
             <Plus className="size-4" /> إضافة مجموعة أعمال أخرى
           </button>
@@ -598,7 +598,7 @@ function GroupCard({
     <div id={`grp-${g.key}`} className={`${card} scroll-mt-36`}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 bg-sand px-5 py-4 text-start">
         <span className="text-sm font-bold text-charcoal">
-          <span className="me-2 tabular-nums text-beige">{index + 1}</span>
+          <span className="me-2 tabular-nums text-khaki">{index + 1}</span>
           {g.label}
         </span>
         <span className="flex items-center gap-3 text-xs">
@@ -612,7 +612,7 @@ function GroupCard({
       {open && (
         <div className="space-y-3 p-4 sm:p-5">
           {needsResp && (
-            <div className="grid gap-4 border border-charcoal/10 p-4 sm:grid-cols-2">
+            <div className="grid gap-4 border border-line p-4 sm:grid-cols-2 rounded-lg">
               <Labeled label="مسؤولية توفير المواد لهذه المجموعة" missing={show(`groups.${g.key}.supply`)}>
                 <Choice
                   label="مسؤولية توفير المواد"
@@ -676,11 +676,11 @@ function ItemCard({
   const fid = `it-${i.id.replace(/[^\w-]/g, "-")}`;
 
   return (
-    <div className={`border ${red ? "border-danger/50" : "border-charcoal/10"} bg-white`} data-item={i.id}>
+    <div className={`border ${red ? "border-danger/50" : "border-line"} bg-white`} data-item={i.id}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-start">
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-charcoal">
-            <span className="ml-2 inline-block tabular-nums text-beige" dir="ltr">
+            <span className="ml-2 inline-block tabular-nums text-khaki" dir="ltr">
               {number}
             </span>
             {i.title}
@@ -691,7 +691,7 @@ function ItemCard({
         <span className={`shrink-0 rounded-sm px-2 py-0.5 text-xs font-medium ${toneClass[statusTone(i.status, tender)]}`}>{statusLabel(i.status, tender)}</span>
       </button>
       {open && (
-        <div className="space-y-4 border-t border-charcoal/10 px-4 py-4">
+        <div className="space-y-4 border-t border-line px-4 py-4">
           {custom && (
             <div className="grid gap-3 sm:grid-cols-2">
               <Labeled id={`${fid}-title`} label="عنوان الفقرة">
@@ -723,7 +723,7 @@ function ItemCard({
               </Labeled>
 
               {!tender && s.first?.trim() && (
-                <div className="border-s-2 border-gold/60 ps-4">
+                <div className="border-s-2 border-ies-gold/60 ps-4">
                   <p className="mb-2 text-sm font-medium text-charcoal">رد الطرف الثاني</p>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -735,7 +735,7 @@ function ItemCard({
                           x.final = x.first;
                         })
                       }
-                      className={`rounded-sm border px-3 py-1.5 text-sm ${s.second === "agree" ? "border-charcoal bg-charcoal text-white" : "border-charcoal/15 bg-white text-charcoal"}`}
+                      className={`rounded-sm border px-3 py-1.5 text-sm ${s.second === "agree" ? "border-primary bg-primary text-white" : "border-line bg-white text-charcoal"}`}
                     >
                       موافق
                     </button>
@@ -748,7 +748,7 @@ function ItemCard({
                           x.final = undefined;
                         })
                       }
-                      className={`rounded-sm border px-3 py-1.5 text-sm ${s.second === "propose" ? "border-danger bg-danger/10 text-danger" : "border-charcoal/15 bg-white text-charcoal"}`}
+                      className={`rounded-sm border px-3 py-1.5 text-sm ${s.second === "propose" ? "border-danger bg-danger/10 text-danger" : "border-line bg-white text-charcoal"}`}
                     >
                       اقتراح تعديل
                     </button>
@@ -778,7 +778,7 @@ function ItemCard({
               )}
 
               {!tender && i.status === "agreed" && (
-                <div className="border border-gold/50 bg-gold/5 p-3">
+                <div className="border border-ies-gold/50 bg-ies-gold/5 p-3 rounded-lg">
                   <p className="text-xs font-semibold text-charcoal">المواصفة النهائية المتفق عليها</p>
                   <p className="mt-1 whitespace-pre-line text-sm leading-7 text-charcoal">{s.final}</p>
                 </div>
@@ -802,7 +802,7 @@ function ItemCard({
             </>
           )}
 
-          <div className="flex flex-wrap items-center gap-4 border-t border-charcoal/5 pt-3 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-4 border-t border-line pt-3 text-xs text-muted">
             {(
               [
                 ["na", "غير منطبقة على مشروعنا"],
@@ -891,7 +891,7 @@ function StepReview({
       </div>
 
       {bySection.length ? (
-        <div className="border border-danger/30 bg-danger/5 p-5">
+        <div className="border border-danger/30 bg-danger-soft p-5 rounded-lg">
           <p className="text-sm font-bold text-danger">نقاط غير محسومة ({issues.length}) — لا يصدر العقد قبل حسمها</p>
           <div className="mt-3 space-y-4">
             {bySection.map((s) => (
@@ -913,23 +913,23 @@ function StepReview({
           </div>
         </div>
       ) : (
-        <p className="flex items-center gap-2 border border-charcoal/10 bg-sand p-4 text-sm text-charcoal">
+        <p className="flex items-center gap-2 border border-line bg-sand p-4 text-sm text-charcoal rounded-lg">
           <CheckCircle2 className="size-4 text-gold-ink" /> كل النقاط الإلزامية محسومة. العقد جاهز للإصدار.
         </p>
       )}
 
       {warnings.map((w) => (
-        <p key={w} className="flex items-start gap-2 border border-gold/40 bg-gold/5 p-4 text-sm text-charcoal">
+        <p key={w} className="flex items-start gap-2 border border-ies-gold/40 bg-ies-gold/5 p-4 text-sm text-charcoal rounded-lg">
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-gold-ink" /> {w}
         </p>
       ))}
 
       <div className={`${card} p-5`}>
-        <h3 className="text-sm font-bold text-charcoal">المرفقات والملاحق</h3>
+        <h3 className="text-sm font-semibold text-charcoal">المرفقات والملاحق</h3>
         <p className="mt-1 text-xs text-muted">تُذكر أسماؤها في العقد وتُرفق ورقياً عند التوقيع.</p>
         <ul className="mt-3 space-y-2">
           {data.annexes.map((a, n) => (
-            <li key={a} className="flex items-center justify-between gap-2 border border-charcoal/10 px-3 py-2 text-sm">
+            <li key={a} className="flex items-center justify-between gap-2 border border-line px-3 py-2 text-sm">
               <span>
                 {n + 1}. {a}
               </span>
@@ -943,7 +943,7 @@ function StepReview({
           {annexSuggestions
             .filter((s) => !data.annexes.includes(s))
             .map((s) => (
-              <button key={s} type="button" onClick={() => addAnnex(s)} className="rounded-sm border border-dashed border-charcoal/25 px-2.5 py-1 text-xs text-muted hover:border-charcoal hover:text-charcoal">
+              <button key={s} type="button" onClick={() => addAnnex(s)} className="rounded-sm border border-dashed border-gray/50 px-2.5 py-1 text-xs text-muted hover:border-primary hover:text-charcoal">
                 + {s}
               </button>
             ))}
@@ -972,7 +972,7 @@ function StepReview({
       </div>
 
       <div className={`${card} p-5`}>
-        <h3 className="text-sm font-bold text-charcoal">بيانات من يُصدر العقد</h3>
+        <h3 className="text-sm font-semibold text-charcoal">بيانات من يُصدر العقد</h3>
         <p className="mt-1 text-xs text-muted">لحفظ العقد في حسابك والرجوع إليه. لا يظهر رقمك في العقد إلا إذا كتبته في بيانات أحد الطرفين.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Labeled id="c-name" label="اسمك الكامل" missing={!!contactErrors["contact.name"]}>
@@ -1001,7 +1001,7 @@ function StepReview({
 
 function Stat({ label, value, danger }: { label: string; value: number; danger?: boolean }) {
   return (
-    <div className="border border-charcoal/10 bg-white p-4">
+    <div className="ies-card p-4">
       <p className="text-xs text-muted">{label}</p>
       <p className={`mt-1 text-2xl font-bold ${danger ? "text-danger" : "text-charcoal"}`}>{value}</p>
     </div>

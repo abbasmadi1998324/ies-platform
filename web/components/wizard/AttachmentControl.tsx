@@ -113,7 +113,7 @@ export default function AttachmentControl(props: Props) {
             pick(e.dataTransfer.files);
           }}
           className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed px-4 py-5 text-center transition-colors ${
-            error ? "border-danger bg-danger/5" : dragging ? "border-gold bg-sand" : "border-charcoal/20 bg-white hover:border-gold hover:bg-sand/60"
+            error ? "border-danger bg-danger-soft" : dragging ? "border-secondary bg-accent-soft" : "border-line bg-white hover:border-secondary/50 hover:bg-surface"
           }`}
         >
           <Paperclip aria-hidden className="size-5 text-muted" />
@@ -137,7 +137,7 @@ export default function AttachmentControl(props: Props) {
           {visible.map((f) => (
             <li
               key={f.key}
-              className={`flex items-center gap-3 border px-3 py-2 text-sm ${f.status === "error" ? "border-danger/30 bg-danger/5" : "border-charcoal/10 bg-white"}`}
+              className={`flex items-center gap-3 border px-3 py-2 text-sm ${f.status === "error" ? "border-danger/30 bg-danger-soft" : "border-line bg-white"}`}
             >
               {f.status === "uploading" ? (
                 <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-gold-ink" />
@@ -155,8 +155,8 @@ export default function AttachmentControl(props: Props) {
                   {f.status === "uploading" ? `جارٍ الرفع ${f.progress ?? 0}%` : f.status === "error" ? f.error : formatSize(f.size)}
                 </span>
                 {f.status === "uploading" && (
-                  <span className="mt-1 block h-0.5 bg-charcoal/10">
-                    <span className="block h-full bg-gold transition-all" style={{ width: `${f.progress ?? 0}%` }} />
+                  <span className="mt-1 block h-0.5 bg-primary/10">
+                    <span className="block h-full bg-ies-gold transition-all" style={{ width: `${f.progress ?? 0}%` }} />
                   </span>
                 )}
               </span>

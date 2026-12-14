@@ -21,7 +21,7 @@ export function YesNo({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex shrink-0 rounded-sm border ${missing ? "border-danger" : "border-charcoal/15"}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-flex shrink-0 rounded-sm border ${missing ? "border-danger" : "border-line"}`}>
       {[
         [true, yes],
         [false, no],
@@ -35,8 +35,8 @@ export function YesNo({
             aria-checked={active}
             onClick={() => onChange(v as boolean)}
             className={`min-w-14 px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 ${
-              active ? (v ? "bg-charcoal text-white" : "bg-sand text-charcoal") : "bg-white text-muted hover:text-charcoal"
-            } ${v ? "" : "border-s border-charcoal/15"}`}
+              active ? (v ? "bg-primary text-white" : "bg-sand text-charcoal") : "bg-white text-muted hover:text-charcoal"
+            } ${v ? "" : "border-s border-line"}`}
           >
             {text as string}
           </button>
@@ -72,10 +72,10 @@ export function Choice<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={`flex items-center gap-2 rounded-sm border px-3.5 py-2 text-start text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 ${
-              active ? "border-charcoal bg-charcoal text-white" : missing ? "border-danger bg-white text-charcoal" : "border-charcoal/15 bg-white text-charcoal hover:border-charcoal/40"
+              active ? "border-primary bg-primary text-white" : missing ? "border-danger bg-white text-charcoal" : "border-line bg-white text-charcoal hover:border-gray/50"
             }`}
           >
-            <span className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${active ? "border-gold bg-gold" : "border-charcoal/30"}`}>
+            <span className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${active ? "border-ies-gold bg-ies-gold" : "border-gray/50"}`}>
               {active && <Check className="size-3 text-charcoal" strokeWidth={3} />}
             </span>
             {o.label}

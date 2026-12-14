@@ -32,7 +32,7 @@ export default function ContractsPage() {
       <div className="mx-auto max-w-5xl space-y-10 px-6 py-10">
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {specTypes.map((t) => (
-            <Link key={t.value} href={`/contracts/new?type=${t.value}`} className="group border border-charcoal/10 bg-white p-5 transition-colors hover:border-charcoal/40">
+            <Link key={t.value} href={`/contracts/new?type=${t.value}`} className="group ies-card p-5 transition-colors hover:border-gray/50">
               <p className="font-bold text-charcoal">{t.label}</p>
               <p className="mt-2 text-sm leading-7 text-muted">{t.description}</p>
               <p className="mt-3 text-xs font-semibold text-charcoal underline-offset-4 group-hover:underline">ابدأ هذا العقد</p>
@@ -54,7 +54,7 @@ async function MyContracts() {
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <p className="border border-dashed border-charcoal/20 p-6 text-center text-sm text-muted">
+      <p className="border border-dashed border-line p-6 text-center text-sm text-muted rounded-lg">
         يمكنك البدء بدون تسجيل. لعرض عقودك السابقة{" "}
         <Link href="/login?next=/contracts" className="font-semibold text-charcoal underline underline-offset-4">
           سجّل الدخول
@@ -64,11 +64,11 @@ async function MyContracts() {
     );
   }
   const rows = await listContracts(user.id);
-  if (!rows.length) return <p className="border border-dashed border-charcoal/20 p-6 text-center text-sm text-muted">لا توجد عقود بعد.</p>;
+  if (!rows.length) return <p className="border border-dashed border-line p-6 text-center text-sm text-muted rounded-lg">لا توجد عقود بعد.</p>;
   return (
     <section>
-      <h2 className="mb-3 text-base font-bold text-charcoal">عقودي</h2>
-      <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white">
+      <h2 className="mb-3 text-base font-semibold text-primary">عقودي</h2>
+      <ul className="divide-y divide-line ies-card">
         {rows.map((c) => (
           <li key={c.id}>
             <Link href={`/contracts/${c.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-sand">
@@ -78,7 +78,7 @@ async function MyContracts() {
                   {c.number ? <span dir="ltr">{c.number}</span> : "بدون رقم"} · آخر تعديل {fmtDateTime(c.updatedAt)}
                 </span>
               </span>
-              <span className={`rounded-sm px-2 py-1 text-xs font-medium ${c.status === "issued" ? "bg-charcoal text-white" : "bg-sand text-muted"}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${c.status === "issued" ? "bg-primary text-white" : "bg-sand text-muted"}`}>
                 {c.status === "issued" ? "صادر" : "مسودة"}
               </span>
             </Link>

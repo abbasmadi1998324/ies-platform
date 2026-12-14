@@ -12,6 +12,7 @@ import { requestNumber } from "@/lib/market/requests";
 import { SIDE_NAMES } from "@/lib/market/workspace";
 import { fmtDateTime } from "@/lib/format";
 import { one } from "@/lib/market/params";
+import { chip } from "@/components/ui/controls";
 
 export const metadata: Metadata = { title: "النزاعات والشكاوى | لوحة الإدارة", robots: { index: false } };
 
@@ -41,11 +42,11 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   return (
     <div className="space-y-6">
       <nav aria-label="تصفية حسب الحالة" className="flex flex-wrap gap-2 text-sm">
-        <Link href="/admin/disputes" className={`border px-3 py-1.5 ${!status ? "border-gold bg-gold/10" : "border-charcoal/15"}`}>
+        <Link href="/admin/disputes" className={chip(!status)}>
           الكل
         </Link>
         {Object.entries(DISPUTE_STATUS_LABELS).map(([k, label]) => (
-          <Link key={k} href={`/admin/disputes?status=${k}`} className={`border px-3 py-1.5 ${status === k ? "border-gold bg-gold/10" : "border-charcoal/15"}`}>
+          <Link key={k} href={`/admin/disputes?status=${k}`} className={chip(status === k)}>
             {label}
           </Link>
         ))}
@@ -53,13 +54,13 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       {!rows.length ? (
         <EmptyState title="لا توجد نزاعات أو شكاوى" />
       ) : (
-        <ul className="divide-y divide-charcoal/10 border border-charcoal/10 bg-white" data-testid="disputes-list">
+        <ul className="divide-y divide-line ies-card" data-testid="disputes-list">
           {rows.map(({ d, requestNumber: n, requestStatus }) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 p-4 text-sm" data-dispute-id={d.id}>
               <Link href={`/admin/disputes/${d.id}`} className="font-semibold text-charcoal hover:text-gold-ink">
                 <span dir="ltr">{disputeNumber(d.number)}</span> · {DISPUTE_KIND_LABELS[d.kind]} · {DISPUTE_CATEGORIES[d.category] ?? d.category}
               </Link>
-              <span className="border border-charcoal/15 px-2 py-0.5 text-xs">{DISPUTE_STATUS_LABELS[d.status]}</span>
+              <span className="border border-line px-2 py-0.5 text-xs rounded-full">{DISPUTE_STATUS_LABELS[d.status]}</span>
               <RequestStatusPill status={requestStatus} />
               <span className="text-xs text-muted">
                 الطلب <span dir="ltr">{requestNumber(n)}</span> · فتحه {SIDE_NAMES[d.openedSide]} · {fmtDateTime(d.createdAt)}

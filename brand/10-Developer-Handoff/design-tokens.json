@@ -1,0 +1,362 @@
+{
+  "$description": "IES — Integrated Engineering Solutions design tokens v1.0",
+  "color": {
+    "brand": {
+      "ink": {
+        "value": "#16181B"
+      },
+      "charcoal": {
+        "value": "#222222"
+      },
+      "graphite": {
+        "value": "#2E3136"
+      },
+      "gold": {
+        "value": "#C6A45C"
+      },
+      "gold600": {
+        "value": "#A8873F"
+      },
+      "gold700": {
+        "value": "#7F6427"
+      },
+      "gold100": {
+        "value": "#F3EBDA"
+      },
+      "gold50": {
+        "value": "#FAF6EC"
+      },
+      "sand": {
+        "value": "#B5A38B"
+      },
+      "steel": {
+        "value": "#2E5E7E"
+      }
+    },
+    "neutral": {
+      "white": {
+        "value": "#FFFFFF"
+      },
+      "paper": {
+        "value": "#FBFAF7"
+      },
+      "ivory": {
+        "value": "#F7F4EE"
+      },
+      "line": {
+        "value": "#E4E0D8"
+      },
+      "gray400": {
+        "value": "#9A9EA4"
+      },
+      "gray600": {
+        "value": "#5F646B"
+      },
+      "graphite": {
+        "value": "#2E3136"
+      },
+      "charcoal": {
+        "value": "#222222"
+      },
+      "ink": {
+        "value": "#16181B"
+      }
+    },
+    "semantic": {
+      "bg": {
+        "value": "#FFFFFF"
+      },
+      "bg-alt": {
+        "value": "#FBFAF7"
+      },
+      "surface": {
+        "value": "#FFFFFF"
+      },
+      "surface-raised": {
+        "value": "#F7F4EE"
+      },
+      "text": {
+        "value": "#222222"
+      },
+      "text-strong": {
+        "value": "#16181B"
+      },
+      "text-muted": {
+        "value": "#5F646B"
+      },
+      "text-gold": {
+        "value": "#7F6427"
+      },
+      "text-on-gold": {
+        "value": "#222222"
+      },
+      "text-on-dark": {
+        "value": "#FFFFFF"
+      },
+      "border": {
+        "value": "#E4E0D8"
+      },
+      "border-strong": {
+        "value": "#CFC9BD"
+      },
+      "primary": {
+        "value": "#C6A45C"
+      },
+      "primary-hover": {
+        "value": "#A8873F"
+      },
+      "secondary": {
+        "value": "#222222"
+      },
+      "link": {
+        "value": "#2E5E7E"
+      },
+      "focus": {
+        "value": "#2E5E7E"
+      },
+      "success": {
+        "value": "#2F7A4D"
+      },
+      "warning": {
+        "value": "#8F6418"
+      },
+      "warning-fill": {
+        "value": "#B07A1E"
+      },
+      "error": {
+        "value": "#B3261E"
+      },
+      "info": {
+        "value": "#2E5E7E"
+      }
+    },
+    "sector": {
+      "tools": {
+        "value": "#7E6230"
+      },
+      "marketplace": {
+        "value": "#2D6A66"
+      },
+      "academy": {
+        "value": "#34507F"
+      },
+      "careers": {
+        "value": "#A0522D"
+      },
+      "digital": {
+        "value": "#6A4C7D"
+      },
+      "business": {
+        "value": "#46586B"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "arabic": {
+        "value": "'IBM Plex Sans Arabic', system-ui, sans-serif"
+      },
+      "latin": {
+        "value": "'IBM Plex Sans', system-ui, sans-serif"
+      },
+      "mono": {
+        "value": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    "weight": {
+      "light": {
+        "value": 300
+      },
+      "regular": {
+        "value": 400
+      },
+      "medium": {
+        "value": 500
+      },
+      "semibold": {
+        "value": 600
+      },
+      "bold": {
+        "value": 700
+      }
+    },
+    "scale": {
+      "display": {
+        "size": 56,
+        "lineHeight": 76,
+        "weight": 600,
+        "mobileSize": 36,
+        "mobileLineHeight": 50
+      },
+      "h1": {
+        "size": 40,
+        "lineHeight": 56,
+        "weight": 600,
+        "mobileSize": 30,
+        "mobileLineHeight": 44
+      },
+      "h2": {
+        "size": 32,
+        "lineHeight": 46,
+        "weight": 600,
+        "mobileSize": 26,
+        "mobileLineHeight": 38
+      },
+      "h3": {
+        "size": 24,
+        "lineHeight": 36,
+        "weight": 600,
+        "mobileSize": 21,
+        "mobileLineHeight": 32
+      },
+      "h4": {
+        "size": 20,
+        "lineHeight": 30,
+        "weight": 600,
+        "mobileSize": 18,
+        "mobileLineHeight": 28
+      },
+      "body-lg": {
+        "size": 18,
+        "lineHeight": 32,
+        "weight": 400,
+        "mobileSize": 17,
+        "mobileLineHeight": 30
+      },
+      "body": {
+        "size": 16,
+        "lineHeight": 28,
+        "weight": 400,
+        "mobileSize": 16,
+        "mobileLineHeight": 28
+      },
+      "small": {
+        "size": 14,
+        "lineHeight": 24,
+        "weight": 400,
+        "mobileSize": 14,
+        "mobileLineHeight": 24
+      },
+      "caption": {
+        "size": 12,
+        "lineHeight": 20,
+        "weight": 500,
+        "mobileSize": 12,
+        "mobileLineHeight": 20
+      },
+      "overline": {
+        "size": 12,
+        "lineHeight": 16,
+        "weight": 600,
+        "mobileSize": 11,
+        "mobileLineHeight": 16
+      }
+    }
+  },
+  "space": {
+    "0": {
+      "value": "0px"
+    },
+    "1": {
+      "value": "4px"
+    },
+    "2": {
+      "value": "8px"
+    },
+    "3": {
+      "value": "12px"
+    },
+    "4": {
+      "value": "16px"
+    },
+    "5": {
+      "value": "20px"
+    },
+    "6": {
+      "value": "24px"
+    },
+    "8": {
+      "value": "32px"
+    },
+    "10": {
+      "value": "40px"
+    },
+    "12": {
+      "value": "48px"
+    },
+    "16": {
+      "value": "64px"
+    },
+    "20": {
+      "value": "80px"
+    },
+    "24": {
+      "value": "96px"
+    },
+    "32": {
+      "value": "128px"
+    }
+  },
+  "radius": {
+    "none": {
+      "value": "0px"
+    },
+    "sm": {
+      "value": "6px"
+    },
+    "md": {
+      "value": "10px"
+    },
+    "lg": {
+      "value": "16px"
+    },
+    "xl": {
+      "value": "24px"
+    },
+    "full": {
+      "value": "9999px"
+    }
+  },
+  "shadow": {
+    "xs": {
+      "value": "0 1px 2px rgba(22,24,27,.05)"
+    },
+    "sm": {
+      "value": "0 1px 2px rgba(22,24,27,.04), 0 6px 16px -10px rgba(22,24,27,.14)"
+    },
+    "md": {
+      "value": "0 2px 4px rgba(22,24,27,.04), 0 18px 40px -22px rgba(22,24,27,.22)"
+    },
+    "focus": {
+      "value": "0 0 0 3px rgba(46,94,126,.28)"
+    }
+  },
+  "motion": {
+    "fast": {
+      "value": "120ms"
+    },
+    "base": {
+      "value": "200ms"
+    },
+    "slow": {
+      "value": "320ms"
+    },
+    "ease": {
+      "value": "cubic-bezier(.2,.7,.2,1)"
+    }
+  },
+  "layout": {
+    "container": {
+      "value": "1240px"
+    },
+    "gutter-desktop": {
+      "value": "32px"
+    },
+    "gutter-mobile": {
+      "value": "16px"
+    },
+    "header-height": {
+      "value": "76px"
+    }
+  }
+}

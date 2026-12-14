@@ -1,0 +1,29 @@
+GIMP Palette
+Name: IES
+Columns: 5
+#
+ 22  24  27	IES Ink
+ 34  34  34	Charcoal
+ 46  49  54	Graphite
+ 95 100 107	Engineering Gray
+154 158 164	Mist Gray
+228 224 216	Hairline
+247 244 238	Ivory
+251 250 247	Paper
+255 255 255	White
+198 164  92	IES Gold
+168 135  63	Gold Deep
+127 100  39	Gold Text
+243 235 218	Gold Tint
+181 163 139	Sand
+ 46  94 126	Steel Blue
+ 47 122  77	Status success
+143 100  24	Status warning
+179  38  30	Status error
+ 46  94 126	Status info
+126  98  48	Sector Tools
+ 45 106 102	Sector Marketplace
+ 52  80 127	Sector Academy
+160  82  45	Sector Careers
+106  76 125	Sector Digital
+ 70  88 107	Sector Business

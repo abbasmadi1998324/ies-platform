@@ -122,10 +122,10 @@ export default function PlanSpaces({
       {/* ───── المخطط المعماري ───── */}
       <section className="border border-info/25 bg-white" aria-labelledby="plan-h">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-info/20 bg-info-soft px-5 py-3.5">
-          <h3 id="plan-h" className="flex items-center gap-2 text-sm font-bold text-info">
+          <h3 id="plan-h" className="flex items-center gap-2 text-sm font-semibold text-info">
             <span aria-hidden className="h-4 w-1 bg-info" />
             المخطط المعماري
-            <span className="border border-info/30 bg-white px-1.5 py-0.5 text-xs font-medium">مطلوب</span>
+            <span className="border border-info/30 bg-white px-1.5 py-0.5 text-xs font-medium rounded-full">مطلوب</span>
           </h3>
           <p className="text-xs text-info">لا يُصدر أي حصر بدون المخطط المعماري</p>
         </header>
@@ -193,7 +193,7 @@ export default function PlanSpaces({
       {/* ───── جدول الفضاءات ───── */}
       <section className="border border-info/25 bg-white" aria-labelledby="spaces-h">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-info/20 bg-info-soft px-5 py-3.5">
-          <h3 id="spaces-h" className="flex items-center gap-2 text-sm font-bold text-info">
+          <h3 id="spaces-h" className="flex items-center gap-2 text-sm font-semibold text-info">
             <span aria-hidden className="h-4 w-1 bg-info" />
             فضاءات المخطط
           </h3>
@@ -203,7 +203,7 @@ export default function PlanSpaces({
         </header>
         <div className="space-y-5 p-5">
           {d.plan && d.plan.kind !== "dwg" && (
-            <div className="border border-warn/25 bg-warn-soft p-4">
+            <div className="border border-warn/25 bg-warn-soft p-4 rounded-lg">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="flex items-center gap-2 text-sm font-semibold text-warn">
                   <Sparkles aria-hidden className="size-4" /> استخراج آلي بالذكاء الاصطناعي
@@ -222,7 +222,7 @@ export default function PlanSpaces({
             </div>
           )}
           {d.extraction && d.extraction.warnings.length > 0 && (
-            <div className="border border-warn/25 bg-warn-soft p-4 text-xs leading-6 text-warn">
+            <div className="border border-warn/25 bg-warn-soft p-4 text-xs leading-6 text-warn rounded-lg">
               <p className="flex items-center gap-2 font-semibold">
                 <AlertTriangle aria-hidden className="size-4" /> ملاحظات الاستخراج الآلي — راجعها
               </p>
@@ -251,7 +251,7 @@ export default function PlanSpaces({
                 </div>
                 {err(`spaces.floor.${f.id}`) && <p className="text-xs text-danger">{err(`spaces.floor.${f.id}`)}</p>}
                 {rows.length > 0 && (
-                  <div className="overflow-x-auto border border-charcoal/10" key={rowsKey}>
+                  <div className="overflow-x-auto border border-line" key={rowsKey}>
                     <table className="w-full min-w-[640px] text-sm">
                       <thead className="bg-info-soft text-xs text-info">
                         <tr>
@@ -266,7 +266,7 @@ export default function PlanSpaces({
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-charcoal/10">
+                      <tbody className="divide-y divide-line">
                         {rows.map(({ x, i }) => {
                           const dimsErr = err(`spaces.${i}.dims`);
                           return (
@@ -314,7 +314,7 @@ export default function PlanSpaces({
                                   >
                                     {x.source === "ai" ? "آلي" : "مراجَع"}
                                   </span>
-                                  <button type="button" aria-label={`حذف ${x.name || "الفضاء"}`} onClick={() => remove(x.id)} className="p-1 text-danger hover:bg-danger/5">
+                                  <button type="button" aria-label={`حذف ${x.name || "الفضاء"}`} onClick={() => remove(x.id)} className="p-1 text-danger hover:bg-danger-soft">
                                     <Trash2 aria-hidden className="size-4" />
                                   </button>
                                 </div>
@@ -334,7 +334,7 @@ export default function PlanSpaces({
               </div>
             );
           })}
-          <p className="border-t border-charcoal/10 pt-3 text-xs leading-6 text-muted">
+          <p className="border-t border-line pt-3 text-xs leading-6 text-muted">
             <span className="font-semibold text-charcoal">لماذا الفضاءات؟</span> الجدران الداخلية تُحسب من محيطات الفضاءات الفعلية، والإنارة والبرايز والتكييف من وظيفة كل فضاء ومساحته
             ومحيطه، والصحيات من الحمامات والمطبخ — لا من مساحة البناء وحدها.
           </p>
