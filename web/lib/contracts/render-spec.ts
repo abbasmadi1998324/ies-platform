@@ -1,6 +1,7 @@
 import { clauseDefs, fmtMoney } from "./clauses";
 import { detailLabels, specTypeInfo } from "./library";
 import { activeGroups, execLabels, generalConditions, inContract, startLabels, supplyLabels, toNumber, type Party, type SpecData } from "./spec";
+import { letterhead } from "@/lib/print/brand";
 import { contractCss, esc, fmtContractDate, para } from "./style";
 import { amountInWords } from "./words";
 
@@ -111,13 +112,7 @@ ${d.money.payments.map((p, n) => `<tr><td class="n">${n + 1}</td><td>${para(p.wh
 <style>${opts.fontCss ?? ""}${contractCss}${EXTRA_CSS}</style></head>
 <body>
 ${opts.draft ? `<div class="draft">مسودة للمراجعة بين الطرفين — غير صالحة للتوقيع قبل إصدارها</div>` : ""}
-<header class="head">
-  <h1>${esc(title)}</h1>
-  <table class="meta"><tr>
-    <td><span>رقم العقد</span><b>${esc(opts.number ?? "يُحدد عند الإصدار")}</b></td>
-    <td><span>تاريخ التحرير</span><b>${fmtContractDate(d.contractDate)}</b></td>
-  </tr></table>
-</header>
+${letterhead({ title, rows: [["رقم العقد", `<b class="num">${esc(opts.number ?? "يُحدد عند الإصدار")}</b>`], ["تاريخ التحرير", `<b>${fmtContractDate(d.contractDate)}</b>`]] })}
 <section class="parties">
   ${partyBlock("الطرف الأول", firstRole, d.parties.first, false)}
   ${partyBlock("الطرف الثاني", secondRole, d.parties.second, true)}
@@ -199,5 +194,5 @@ function signCell(label: string, name: string | undefined) {
 }
 
 const EXTRA_CSS = `
-.resp { font-size: 10pt; color: #444; background: #FBFAF7; border: 1px solid #E4E0D8; padding: 3px 8px; margin: 2px 0 8px; }
+.resp { font-size: 10pt; color: #5A6473; background: #F4F7FB; border: 1px solid #E3E8EF; padding: 3px 8px; margin: 2px 0 8px; }
 `;

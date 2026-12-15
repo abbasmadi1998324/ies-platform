@@ -1,5 +1,6 @@
 import type { AgreementTerms } from "@/lib/db/agreement-schema";
 import { contractCss, esc, fmtContractDate, para } from "@/lib/contracts/style";
+import { letterhead } from "@/lib/print/brand";
 import { amountInWords } from "@/lib/contracts/words";
 
 /** مستند الاتفاق النهائي (نسخة اعتمدها الطرفان) — يُولَّد PDF منه بنفس محرك العقود */
@@ -24,8 +25,8 @@ const money = (n: number) => n.toLocaleString("en-US");
 const baghdad = new Intl.DateTimeFormat("ar-IQ-u-nu-latn", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Baghdad" });
 
 const EXTRA_CSS = `
-.hash { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 9pt; color: #444; word-break: break-all; }
-.approvals td { width: 50%; vertical-align: top; padding: 8px 12px; border: 1px solid #CFC9BD; }
+.hash { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 9pt; color: #5A6473; word-break: break-all; }
+.approvals td { width: 50%; vertical-align: top; padding: 8px 12px; border: 1px solid #E3E8EF; }
 .approvals { width: 100%; border-collapse: collapse; }
 `;
 
@@ -50,13 +51,13 @@ export function renderAgreementHtml(d: AgreementDoc, opts: { fontCss?: string } 
 <title>اتفاق تقديم خدمة هندسية — ${esc(d.number)}</title>
 <style>${opts.fontCss ?? ""}${contractCss}${EXTRA_CSS}</style></head>
 <body>
-<header class="head">
-  <h1>اتفاق تقديم خدمة هندسية</h1>
-  <table class="meta"><tr>
-    <td><span>رقم الاتفاق</span><b class="num">${esc(d.number)}</b></td>
-    <td><span>النسخة</span><b>${d.version}</b>${d.amends ? ` <span>(تعديل على النسخة ${d.amends.version})</span>` : ""}</td>
-  </tr></table>
-</header>
+${letterhead({
+  title: "اتفاق تقديم خدمة هندسية",
+  rows: [
+    ["رقم الاتفاق", `<b class="num">${esc(d.number)}</b>`],
+    ["النسخة", `<b>${d.version}</b>${d.amends ? ` (تعديل على النسخة ${d.amends.version})` : ""}`],
+  ],
+})}
 <section class="parties">
   <div class="party"><h3>الطرف الأول <small>(العميل)</small></h3><p>${esc(d.client.name)}</p></div>
   <div class="party"><h3>الطرف الثاني <small>(${esc(d.provider.kind)})</small></h3><p>${esc(d.provider.name)}</p></div>

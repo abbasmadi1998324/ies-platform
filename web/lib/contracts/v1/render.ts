@@ -1,3 +1,4 @@
+import { letterhead } from "@/lib/print/brand";
 import { contractCss } from "../style";
 import { clauseDefs, fmtMoney } from "../clauses";
 import { includedWorks, type IncludedWork } from "./validate";
@@ -138,13 +139,7 @@ ${d.money.payments.map((p, i) => `<tr><td class="n">${i + 1}</td><td>${para(p.wh
 <style>${opts.fontCss ?? ""}${contractCss}</style></head>
 <body>
 ${opts.draft ? `<div class="draft">مسودة للمراجعة بين الطرفين — غير صالحة للتوقيع قبل إصدارها</div>` : ""}
-<header class="head">
-  <h1>${esc(title)}</h1>
-  <table class="meta"><tr>
-    <td><span>رقم العقد</span><b>${esc(opts.number ?? "يُحدد عند الإصدار")}</b></td>
-    <td><span>تاريخ التحرير</span><b>${fmtContractDate(d.contractDate)}</b></td>
-  </tr></table>
-</header>
+${letterhead({ title, rows: [["رقم العقد", `<b class="num">${esc(opts.number ?? "يُحدد عند الإصدار")}</b>`], ["تاريخ التحرير", `<b>${fmtContractDate(d.contractDate)}</b>`]] })}
 
 <section class="parties">
   ${partyBlock("الطرف الأول", "صاحب العمل", first, false)}

@@ -2,12 +2,13 @@ import "server-only";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { printFooterTemplate } from "@/lib/print/brand";
 
 /**
  * توليد ملف PDF للعقد بمتصفح Chromium بدون واجهة (puppeteer-core).
  * - الإنتاج: يجب ضبط CHROMIUM_PATH (مسار Chrome/Chromium على الخادم).
  * - التطوير: يُستخدم Edge أو Chrome المثبت على الجهاز تلقائياً.
- * الخط (IBM Plex Sans Arabic) مضمَّن داخل الملف فلا يحتاج اتصالاً بالإنترنت.
+ * الخطوط (Noto Sans Arabic للنص وNoto Kufi Arabic للعناوين) مضمَّنة داخل الملف فلا تحتاج اتصالاً بالإنترنت.
  */
 
 const CANDIDATES = [
@@ -28,18 +29,33 @@ export function browserPath(): string | null {
 
 let fontCssCache: Promise<string> | null = null;
 
-/** تعريف الخط مضمّناً (base64) — يُستخدم في المعاينة وفي PDF */
+/**
+ * الخطوط المضمّنة (base64) — تُستخدم في المعاينة وفي PDF. تُضمَّن الأوزان المستعملة فقط:
+ * «IES Sans» = Noto Sans Arabic بوزنَي 400 و700، و«IES Kufi» = Noto Kufi Arabic بوزن 700 للعناوين،
+ * كلٌّ بمجموعتَي الحروف العربية واللاتينية. المتصفح يضمّن في PDF الحروف المستعملة فقط.
+ */
+const FONT_FACES = [
+  { family: "IES Sans", pkg: "noto-sans-arabic", weights: [400, 700] },
+  { family: "IES Kufi", pkg: "noto-kufi-arabic", weights: [700] },
+] as const;
+
+const RANGES = {
+  arabic: "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC",
+  latin: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+} as const;
+
 export function contractFontCss(): Promise<string> {
   fontCssCache ??= (async () => {
-    const dir = path.join(process.cwd(), "node_modules", "@fontsource", "ibm-plex-sans-arabic", "files");
     const faces: string[] = [];
-    for (const weight of [400, 500, 700]) {
-      for (const subset of ["arabic", "latin"]) {
-        const file = path.join(dir, `ibm-plex-sans-arabic-${subset}-${weight}-normal.woff2`);
-        if (!existsSync(file)) continue;
-        const b64 = (await readFile(file)).toString("base64");
-        const range = subset === "arabic" ? "U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E, U+2010-2011, U+204F, U+2E41" : "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212";
-        faces.push(`@font-face{font-family:"Plex Arabic";font-weight:${weight};font-style:normal;font-display:block;src:url(data:font/woff2;base64,${b64}) format("woff2");unicode-range:${range};}`);
+    for (const f of FONT_FACES) {
+      const dir = path.join(process.cwd(), "node_modules", "@fontsource", f.pkg, "files");
+      for (const weight of f.weights) {
+        for (const subset of ["arabic", "latin"] as const) {
+          const file = path.join(dir, `${f.pkg}-${subset}-${weight}-normal.woff2`);
+          if (!existsSync(file)) continue;
+          const b64 = (await readFile(file)).toString("base64");
+          faces.push(`@font-face{font-family:"${f.family}";font-weight:${weight};font-style:normal;font-display:block;src:url(data:font/woff2;base64,${b64}) format("woff2");unicode-range:${RANGES[subset]};}`);
+        }
       }
     }
     return faces.join("\n");
@@ -74,8 +90,7 @@ export async function generateContractPdf(render: ContractRenderer, number: stri
     await page.setRequestInterception(true);
     page.on("request", (r) => (r.url().startsWith("data:") || r.url() === "about:blank" ? r.continue() : r.abort()));
 
-    const footer = `<div style="width:100%;font-size:9pt;color:#555;padding:0 16mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif">
-<span>${opts.footerLabel ?? "عقد رقم"} ${number}</span><span>صفحة <span class="pageNumber"></span> من <span class="totalPages"></span></span></div>`;
+    const footer = printFooterTemplate(`${opts.footerLabel ?? "عقد رقم"} ${number}`);
 
     const renderPdf = async (pages: number | null) => {
       await page.setContent(render({ number, pages, fontCss }), { waitUntil: "load" });

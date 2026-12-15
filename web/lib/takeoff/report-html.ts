@@ -1,4 +1,4 @@
-import { brand } from "@/lib/brand";
+import { letterhead, letterheadCss } from "@/lib/print/brand";
 import { basisLabels, basisShort, groupTitles, type Basis } from "./types";
 import { labelOf, options, spaceArea, totalArea } from "./input";
 import { rateCategoryTitles } from "./rates";
@@ -38,23 +38,22 @@ export function renderEstimateHtml(e: LoadedEstimate, fontCss: string): string {
 
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(e.number)}</title><style>
 ${fontCss}
+${letterheadCss}
 @page{size:A4}
 *{box-sizing:border-box}
-body{font-family:"Plex Arabic",Tahoma,sans-serif;color:#222222;font-size:10.5pt;line-height:1.7;margin:0}
-h1{font-size:17pt;margin:0 0 2mm}
-h2{font-size:13pt;margin:8mm 0 3mm;padding-inline-start:3mm;border-inline-start:3px solid #C6A45C;break-after:avoid}
-h3{font-size:11.5pt;margin:5mm 0 2mm;break-after:avoid}
-.head{border-bottom:2px solid #222222;padding-bottom:4mm;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:flex-end;gap:6mm}
-.muted{color:#6b6b6b}
-.note{border:1px solid #C6A45C;background:#F7F4EE;padding:3mm 4mm;margin:3mm 0}
+body{font-family:"IES Sans",Tahoma,sans-serif;color:#1B2433;font-size:10.5pt;line-height:1.7;margin:0}
+h2{font-family:"IES Kufi","IES Sans",Tahoma,sans-serif;font-weight:700;color:#0B2545;font-size:13pt;margin:8mm 0 3mm;padding-inline-start:3mm;border-inline-start:3px solid #A68A64;break-after:avoid}
+h3{font-size:11.5pt;color:#0B2545;margin:5mm 0 2mm;break-after:avoid}
+.muted{color:#5A6473}
+.note{background:#F5EFE6;color:#7A6240;padding:3mm 4mm;margin:3mm 0}
 table{width:100%;border-collapse:collapse;margin:2mm 0;font-size:9.5pt}
-th{background:#F7F4EE;text-align:start;font-weight:700;padding:1.6mm 2mm;border:1px solid #ddd}
-td{padding:1.4mm 2mm;border:1px solid #e3e3e3;vertical-align:top}
+th{background:#F4F7FB;color:#0B2545;text-align:start;font-weight:700;padding:1.6mm 2mm;border:1px solid #E3E8EF}
+td{padding:1.4mm 2mm;border:1px solid #E3E8EF;vertical-align:top}
 tr{break-inside:avoid}
 .num{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid #e3e3e3}
-.grid div{padding:2mm 3mm;border-bottom:1px solid #eee}
-.grid dt{color:#6b6b6b;font-size:9pt}.grid dd{margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid #E3E8EF}
+.grid div{padding:2mm 3mm;border-bottom:1px solid #E3E8EF}
+.grid dt{color:#5A6473;font-size:9pt}.grid dd{margin:0}
 .b{display:inline-block;padding:0 1.4mm;border:1px solid #999;font-size:9pt;line-height:1.5;white-space:nowrap}
 .b-measured{background:#EEF4FA;color:#2C5A85;border-color:#9DB6CE}
 .b-derived{background:#EDF6F0;color:#2E6A4C;border-color:#A2C7B3}
@@ -62,16 +61,15 @@ tr{break-inside:avoid}
 .svc th{background:#F3F0FA;color:#5B4791}
 .inp th{background:#EEF4FA;color:#2C5A85}
 .svcnote{border:1px solid #CFC5E6;background:#F3F0FA;color:#5B4791;padding:2mm 3mm;font-size:9pt}
-.b-unavailable{border-style:dashed;color:#6b6b6b}
-.item td{background:#fafafa;font-weight:700}
+.b-unavailable{border-style:dashed;color:#5A6473}
+.item td{background:#F4F7FB;font-weight:700}
 .mat td:first-child{padding-inline-start:6mm}
 ul{margin:1mm 0;padding-inline-start:5mm}
 .legend span{margin-inline-end:4mm}
 /* سطر الشرح تحت الفقرة (طريقة الحساب / المعلومة الناقصة) — لا يقل عن 9pt */
 .sub{font-weight:400;font-size:9pt}
 </style></head><body>
-<div class="head"><div><p class="muted" style="margin:0">${esc(`${brand.short} — ${brand.fullName}`)}</p><h1>${v2 ? "تقرير حصر كميات بمخططات محدودة" : "تقرير حصر كميات تقديري"}</h1><p style="margin:0">${esc(e.title)}</p></div>
-<div style="text-align:left"><p style="margin:0" dir="ltr">${esc(e.number)}</p><p class="muted" style="margin:0">${esc(date)}</p></div></div>
+${letterhead({ title: v2 ? "تقرير حصر كميات بمخططات محدودة" : "تقرير حصر كميات تقديري", subtitle: e.title, rows: [["رقم التقرير", `<b dir="ltr">${esc(e.number)}</b>`], ["التاريخ", esc(date)]] })}
 
 <div class="note">النتائج المعتمدة على معدلات هندسية تقديرية وليست نهائية أو مطابقة للتنفيذ. كل فقرة موسومة بمصدرها.${
     pending ? ` ${pending} من المعدلات المستخدمة قيم ابتدائية لم يعتمدها مهندس المنصة بعد.` : ""

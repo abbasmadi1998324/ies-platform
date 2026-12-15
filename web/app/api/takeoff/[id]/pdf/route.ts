@@ -3,6 +3,7 @@ import { getEstimate } from "@/lib/takeoff/server";
 import { renderEstimateHtml } from "@/lib/takeoff/report-html";
 import { browserPath, contractFontCss } from "@/lib/contracts/pdf";
 import { audit } from "@/lib/audit";
+import { printFooterTemplate } from "@/lib/print/brand";
 
 /** تقرير الحصر التقديري بصيغة PDF — لصاحبه وللإدارة. يُولّد عند الطلب من اللقطة المحفوظة. */
 export async function GET(request: Request, ctx: RouteContext<"/api/takeoff/[id]/pdf">) {
@@ -34,7 +35,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/takeoff/[id]
       printBackground: true,
       displayHeaderFooter: true,
       headerTemplate: "<span></span>",
-      footerTemplate: `<div style="width:100%;font-size:9pt;color:#555;padding:0 14mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif"><span>${e.number} — حصر تقديري</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      footerTemplate: printFooterTemplate(`تقرير حصر كميات رقم ${e.number}`, 14),
       margin: { top: "14mm", bottom: "16mm", left: "14mm", right: "14mm" },
     });
     await audit(user.id, "takeoff.pdf_downloaded", "takeoff_estimate", e.id);
