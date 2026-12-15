@@ -73,8 +73,8 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
         <EmptyState
           title={filtered ? "لا نتائج مطابقة" : "لا يوجد مهندسون مسجلون بعد"}
           action={
-            <Link href="/join#engineer" className="inline-flex rounded-sm bg-ies-gold px-5 py-2.5 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
-              انضم كمهندس
+            <Link href="/join#engineer" className="inline-flex rounded-btn bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-strong hover:text-white">
+              التسجيل كمهندس
             </Link>
           }
         >

@@ -3,6 +3,7 @@ import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import { Bell, LayoutDashboard, LogIn, MailPlus, UserRound } from "lucide-react";
 import { getCurrentUser, homeFor } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
+import { btn } from "@/components/ui/controls";
 
 /** منطقة الحساب في الشريط العلوي — تُعرض خلف Suspense لأنها تقرأ الجلسة */
 export default async function AccountNav() {
@@ -10,13 +11,15 @@ export default async function AccountNav() {
 
   if (!user || !user.phone) {
     return (
-      <Link
-        href="/login"
-        className="inline-flex items-center gap-2 min-h-10 rounded-sm bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong"
-      >
-        <LogIn aria-hidden className="size-4" />
-        الدخول
-      </Link>
+      <div className="flex items-center gap-2">
+        <Link href="/login" className={`${btn.secondary} whitespace-nowrap px-4`}>
+          <LogIn aria-hidden className="size-4" />
+          تسجيل الدخول
+        </Link>
+        <Link href="/register" className={`${btn.primary} whitespace-nowrap px-4`}>
+          إنشاء حساب
+        </Link>
+      </div>
     );
   }
 
@@ -45,31 +48,33 @@ export default async function AccountNav() {
     <div className="flex items-center gap-2">
       <Link
         href="/notifications"
-        className="relative flex size-10 items-center justify-center rounded-sm border border-line bg-white text-primary transition-colors hover:border-secondary/45 hover:bg-accent-soft/60"
-        aria-label={n ? `الإشعارات (${n} غير مقروءة)` : "الإشعارات"}
+        className="relative flex size-11 items-center justify-center rounded-btn border border-line bg-white text-primary transition-colors hover:border-primary/45 hover:bg-sky"
       >
+        {/* الاسم المقروء من المحتوى نفسه فيطابق النص الظاهر (WCAG 2.5.3): «الإشعارات 3 غير مقروءة» */}
         <Bell aria-hidden className="size-4" />
+        <span className="sr-only">الإشعارات</span>
         {n > 0 && (
-          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-white">
+          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-heading px-1 text-xs font-bold text-white">
             {n > 99 ? "99+" : n}
+            <span className="sr-only"> غير مقروءة</span>
           </span>
         )}
       </Link>
       {inv > 0 && (
         <Link
           href="/invitations"
-          className="relative flex size-10 items-center justify-center rounded-sm border border-secondary/40 bg-accent-soft text-primary transition-colors hover:border-secondary"
-          aria-label={`دعوات الانضمام (${inv})`}
+          className="relative flex size-11 items-center justify-center rounded-btn border border-primary/40 bg-sky text-primary transition-colors hover:border-secondary"
           title="دعوات الانضمام إلى فريق شركة"
           data-testid="nav-invitations"
         >
           <MailPlus aria-hidden className="size-4" />
-          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-white">{inv > 99 ? "99+" : inv}</span>
+          <span className="sr-only">دعوات الانضمام</span>
+          <span className="absolute -end-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-heading px-1 text-xs font-bold text-white">{inv > 99 ? "99+" : inv}</span>
         </Link>
       )}
       <Link
         href="/account"
-        className="flex size-10 items-center justify-center rounded-sm border border-line bg-white text-primary transition-colors hover:border-secondary/45 hover:bg-accent-soft/60"
+        className="flex size-11 items-center justify-center rounded-btn border border-line bg-white text-primary transition-colors hover:border-primary/45 hover:bg-sky"
         aria-label="حسابي"
         title="حسابي"
       >
@@ -77,10 +82,10 @@ export default async function AccountNav() {
       </Link>
       <Link
         href={home}
-        className="inline-flex items-center gap-2 min-h-10 rounded-sm bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-strong xl:max-2xl:px-3"
+        className="inline-flex items-center gap-2 min-h-11 rounded-btn bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-strong "
       >
         <LayoutDashboard aria-hidden className="size-4" />
-        <span className="max-w-32 truncate xl:max-2xl:sr-only">
+        <span className="max-w-32 truncate">
           {user.role === "admin" ? "لوحة الإدارة" : user.role === "engineer" ? "مهامي" : isProvider ? "لوحتي" : "طلباتي"}
         </span>
       </Link>

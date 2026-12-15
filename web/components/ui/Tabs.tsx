@@ -60,7 +60,7 @@ export default function Tabs({ tabs, initial, label, sticky = true }: { tabs: Ta
   return (
     <div data-tabs>
       <div
-        className={`${sticky ? "sticky top-16 z-20 xl:top-[72px]" : ""} -mx-1 border-b border-line bg-white/95 px-1 backdrop-blur supports-[backdrop-filter]:bg-white/85`}
+        className={`${sticky ? "sticky top-16 z-20 xl:top-[72px]" : ""} -mx-1 border-b border-line bg-page/95 px-1 backdrop-blur supports-[backdrop-filter]:bg-page/85`}
       >
         <div ref={listRef} role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => {
@@ -81,13 +81,13 @@ export default function Tabs({ tabs, initial, label, sticky = true }: { tabs: Ta
                 onKeyDown={onKey}
                 data-tab={t.id}
                 className={`relative flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap px-3.5 text-sm font-semibold transition-colors after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full ${
-                  on ? "text-ies-ink after:bg-ies-gold" : "text-muted after:bg-transparent hover:text-ies-ink"
+                  on ? "text-heading after:bg-heading" : "text-muted after:bg-transparent hover:text-heading"
                 }`}
               >
-                {t.alert && <span aria-hidden className={`size-2 rounded-full ${t.alert === "danger" ? "bg-danger" : "bg-ies-gold600"}`} />}
+                {t.alert && <span aria-hidden className={`size-2 rounded-full ${t.alert === "danger" ? "bg-danger" : "bg-accent-text"}`} />}
                 {t.label}
                 {t.count !== undefined && (
-                  <span className={`min-w-6 rounded-full px-1.5 text-center text-[11px] leading-5 ${on ? "bg-ies-ink text-white" : "bg-ies-ivory text-muted ring-1 ring-line"}`}>{t.count}</span>
+                  <span className={`min-w-6 rounded-full px-1.5 text-center text-xs leading-5 ${on ? "bg-heading text-white" : "bg-card text-muted ring-1 ring-line"}`}>{t.count}</span>
                 )}
                 {t.alert && <span className="sr-only">{t.alert === "danger" ? " (تنبيه)" : " (إجراء مطلوب)"}</span>}
               </button>
@@ -96,7 +96,7 @@ export default function Tabs({ tabs, initial, label, sticky = true }: { tabs: Ta
         </div>
       </div>
       {tabs.map((t) => (
-        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={t.id !== active} tabIndex={0} className="pt-6 focus:outline-none" data-panel={t.id}>
+        <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={t.id !== active} tabIndex={0} className="pt-6" data-panel={t.id}>
           {t.panel}
         </div>
       ))}

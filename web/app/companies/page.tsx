@@ -72,7 +72,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
         <EmptyState
           title={filtered ? "لا نتائج مطابقة" : "لا توجد شركات أو مكاتب مسجلة بعد"}
           action={
-            <Link href="/join#company" className="inline-flex rounded-sm bg-ies-gold px-5 py-2.5 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
+            <Link href="/join#company" className="inline-flex rounded-btn bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-strong hover:text-white">
               سجّل شركتك أو مكتبك
             </Link>
           }

@@ -6,7 +6,7 @@ type SectionHeadingProps = {
   tone?: "light" | "dark";
 };
 
-/** عنوان قسم موحّد: «الخط المتكامل» الذهبي 64×2px، سطر تمهيدي، ثم العنوان (600) والوصف */
+/** عنوان قسم موحّد: سطر تمهيدي، ثم العنوان، وتحته خط بيج 64×3px، ثم الوصف */
 export default function SectionHeading({
   eyebrow,
   title,
@@ -19,17 +19,17 @@ export default function SectionHeading({
 
   return (
     <div className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl text-start"}>
-      <span aria-hidden className={`ies-line animate-ies-draw ${centered ? "mx-auto" : ""}`} />
-      <p className={`mt-4 text-sm font-medium ${dark ? "text-ies-gold" : "text-ies-gold700"}`}>{eyebrow}</p>
+      <p className={`text-sm font-semibold ${dark ? "text-accent" : "text-accent-text"}`}>{eyebrow}</p>
       <h2
-        className={`mt-2 text-h2-m md:text-h1 ${
-          dark ? "text-white" : "text-ies-ink"
+        className={`mt-2 text-h2-m md:text-h2 ${
+          dark ? "text-on-deep" : "text-heading"
         }`}
       >
         {title}
       </h2>
+      <span aria-hidden className={`ies-line mt-4 animate-ies-draw ${centered ? "mx-auto" : ""}`} />
       {description && (
-        <p className={`mt-4 leading-8 ${dark ? "text-white/70" : "text-muted"}`}>
+        <p className={`mt-4 leading-8 ${dark ? "text-on-deep-muted" : "text-muted"}`}>
           {description}
         </p>
       )}

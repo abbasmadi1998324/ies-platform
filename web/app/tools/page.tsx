@@ -9,7 +9,7 @@ import Alert from "@/components/ui/Alert";
 import { toolSections } from "@/lib/legacy/sections";
 
 export const metadata: Metadata = {
-  title: "أدوات IES الهندسية المجانية",
+  title: "الأدوات الهندسية",
   description: "أدوات هندسية مجانية: حصر كميات تقديري من المخطط المعماري، ومنشئ مواصفات عقود المقاولة بصيغة عراقية وملف PDF.",
   alternates: { canonical: "/tools" },
 };
@@ -33,8 +33,8 @@ export default function ToolsPage() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "أدوات IES" }]}
-        title="أدوات IES الهندسية المجانية"
+        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الأدوات الهندسية" }]}
+        title="الأدوات الهندسية"
         description="أدوات تقدمها المنصة نفسها بإدخال البيانات والحساب الآلي، وتختلف عن خدمات السوق الهندسي التي ينفذها مهندسون وشركات."
       />
       <div className="mx-auto max-w-7xl px-6 py-12">
@@ -52,7 +52,7 @@ export default function ToolsPage() {
                   <IconTile icon={Icon} size="lg" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold text-primary">{t.title}</h2>
+                      <h2 className="text-lg font-semibold text-heading">{t.title}</h2>
                       <Badge tone="ok" dot>
                         مجانية
                       </Badge>

@@ -43,7 +43,7 @@ export function EmptyState({ title, children, action, icon: Icon = Inbox }: { ti
 export function VerifiedBadge({ verified }: { verified: boolean }) {
   if (!verified) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-ok/25 bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok" title="تحققت إدارة المنصة من الهوية والمؤهلات">
+    <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-sky px-2 py-0.5 text-xs font-semibold text-primary" title="تحققت إدارة المنصة من الهوية والمؤهلات">
       <BadgeCheck aria-hidden className="size-3.5" /> موثّق
     </span>
   );
@@ -80,7 +80,7 @@ export function ProviderCard({ p }: { p: ProviderCardData }) {
   return (
     <Link href={p.href} className="group flex h-full flex-col ies-card p-5 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-khaki hover:shadow-md motion-reduce:hover:translate-y-0">
       <div className="flex items-start gap-4">
-        <div aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-khaki">
+        <div aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-heading text-lg font-bold text-beige-light">
           {p.initials}
         </div>
         <div className="min-w-0">

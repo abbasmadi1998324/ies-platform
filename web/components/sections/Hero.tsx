@@ -19,9 +19,9 @@ export default function Hero() {
             منصة هندسية متكاملة في العراق
           </div>
 
-          <h1 className="mt-8 max-w-2xl text-4xl font-semibold leading-[1.45] text-primary md:text-6xl md:leading-[1.35]">
+          <h1 className="mt-8 max-w-2xl text-4xl font-semibold leading-[1.45] text-heading md:text-6xl md:leading-[1.35]">
             كل ما يحتاجه مشروعك الهندسي
-            <span className="mt-2 block text-khaki">في مكان واحد</span>
+            <span className="mt-2 block text-accent-text">في مكان واحد</span>
           </h1>
 
           <p className="mt-7 max-w-xl text-base leading-9 text-muted md:text-lg">

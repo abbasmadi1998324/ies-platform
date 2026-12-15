@@ -2,7 +2,10 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
-/** عنوان قسم داخل الصفحات: «الخط المتكامل» الذهبي، سطر تمهيدي، عنوان (600)، وصف، ورابط اختياري */
+/**
+ * عنوان قسم موحّد (الهوية الرسمية): في الوسط، وتحته خط بيج 64×3px، ثم وصف اختياري ورابط اختياري.
+ * tone="dark" للأقسام الزرقاء (.on-deep / .on-gradient): نص أبيض والخط بيج فاتح تلقائياً.
+ */
 export default function SectionTitle({
   eyebrow,
   title,
@@ -20,19 +23,17 @@ export default function SectionTitle({
 }) {
   const dark = tone === "dark";
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        <span aria-hidden className="ies-line animate-ies-draw" />
-        {eyebrow && <p className={`mt-4 text-sm font-medium ${dark ? "text-ies-gold" : "text-ies-gold700"}`}>{eyebrow}</p>}
-        <h2 id={id} className={`${eyebrow ? "mt-2" : "mt-4"} text-h3-m md:text-h2 ${dark ? "text-white" : "text-ies-ink"}`}>
-          {title}
-        </h2>
-        {description && <div className={`mt-3 text-base leading-8 ${dark ? "text-white/70" : "text-muted"}`}>{description}</div>}
-      </div>
+    <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+      {eyebrow && <p className={`mb-2 text-sm font-semibold ${dark ? "text-accent" : "text-accent-text"}`}>{eyebrow}</p>}
+      <h2 id={id} className={`text-h2-m md:text-h2 ${dark ? "text-on-deep" : "text-heading"}`}>
+        {title}
+      </h2>
+      <span aria-hidden className="ies-line mt-4 animate-ies-draw" />
+      {description && <div className={`mt-4 text-base leading-8 ${dark ? "text-on-deep-muted" : "text-muted"}`}>{description}</div>}
       {link && (
         <Link
           href={link.href}
-          className={`group inline-flex shrink-0 items-center gap-2 text-sm font-semibold ${dark ? "text-white hover:text-ies-gold" : "text-ies-steel hover:text-ies-ink"}`}
+          className={`group mt-3 inline-flex shrink-0 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline ${dark ? "text-on-deep" : "text-primary"}`}
         >
           {link.label}
           <ArrowLeft aria-hidden className="size-4 transition-transform group-hover:-translate-x-1 ltr:rotate-180" />

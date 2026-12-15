@@ -14,7 +14,7 @@ export type Update = (fn: (d: SpecData) => void) => void;
 export function StepIntro({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-6">
-      <h2 className="text-xl font-semibold text-primary">{title}</h2>
+      <h2 className="text-xl font-semibold text-heading">{title}</h2>
       {text && <p className="mt-1 max-w-3xl text-sm leading-7 text-muted">{text}</p>}
     </div>
   );

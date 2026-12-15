@@ -165,11 +165,11 @@ export default function SpecBuilder(props: Props) {
                     onClick={() => jump(`sec-${s.key}`)}
                     className="flex shrink-0 items-center gap-1.5 rounded-sm border border-line bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary hover:text-charcoal"
                   >
-                    <span className="tabular-nums text-khaki">{String(n + 1).padStart(2, "0")}</span>
+                    <span className="tabular-nums text-accent-text">{String(n + 1).padStart(2, "0")}</span>
                     {s.label}
                     {s.key !== "review" &&
                       (c ? (
-                        <span className={`rounded-full px-1.5 text-[10px] font-semibold ${showMissing ? "bg-danger/10 text-danger" : "bg-sand text-muted"}`}>{c}</span>
+                        <span className={`rounded-full px-1.5 text-xs font-semibold ${showMissing ? "bg-danger/10 text-danger" : "bg-sand text-muted"}`}>{c}</span>
                       ) : (
                         <CheckCircle2 aria-label="مكتمل" className="size-3.5 text-gold-ink" />
                       ))}
@@ -598,7 +598,7 @@ function GroupCard({
     <div id={`grp-${g.key}`} className={`${card} scroll-mt-36`}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 bg-sand px-5 py-4 text-start">
         <span className="text-sm font-bold text-charcoal">
-          <span className="me-2 tabular-nums text-khaki">{index + 1}</span>
+          <span className="me-2 tabular-nums text-accent-text">{index + 1}</span>
           {g.label}
         </span>
         <span className="flex items-center gap-3 text-xs">
@@ -680,7 +680,7 @@ function ItemCard({
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-start">
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-charcoal">
-            <span className="ml-2 inline-block tabular-nums text-khaki" dir="ltr">
+            <span className="ml-2 inline-block tabular-nums text-accent-text" dir="ltr">
               {number}
             </span>
             {i.title}

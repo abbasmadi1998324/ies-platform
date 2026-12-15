@@ -67,7 +67,7 @@ async function MyContracts() {
   if (!rows.length) return <p className="border border-dashed border-line p-6 text-center text-sm text-muted rounded-lg">لا توجد عقود بعد.</p>;
   return (
     <section>
-      <h2 className="mb-3 text-base font-semibold text-primary">عقودي</h2>
+      <h2 className="mb-3 text-base font-semibold text-heading">عقودي</h2>
       <ul className="divide-y divide-line ies-card">
         {rows.map((c) => (
           <li key={c.id}>

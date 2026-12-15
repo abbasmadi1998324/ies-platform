@@ -34,7 +34,7 @@ async function Content() {
   return (
     <ProviderShell title="فريق الشركة" description="حسابات فرعية بأدوار. الصلاحيات التفصيلية للطلبات والمدفوعات تُفعَّل مع مراحلها." current="/provider/team" company>
       <div className="space-y-6">
-        <section className="overflow-x-auto ies-card">
+        <section tabIndex={0} role="region" aria-label="جدول أعضاء الفريق" className="overflow-x-auto ies-card">
           <table className="w-full text-sm">
             <thead className="bg-sand text-xs text-muted">
               <tr>
@@ -95,8 +95,8 @@ async function Content() {
           </table>
         </section>
         {canEdit && invitations.length > 0 && (
-          <section className="overflow-x-auto ies-card" data-testid="pending-invitations">
-            <h2 className="p-4 font-semibold text-primary">دعوات بانتظار الرد</h2>
+          <section tabIndex={0} role="region" aria-label="جدول الدعوات المعلّقة" className="overflow-x-auto ies-card" data-testid="pending-invitations">
+            <h2 className="p-4 font-semibold text-heading">دعوات بانتظار الرد</h2>
             <table className="w-full text-sm">
               <thead className="bg-sand text-xs text-muted">
                 <tr>
@@ -130,7 +130,7 @@ async function Content() {
         )}
         {canEdit && (
           <section className="ies-card p-6">
-            <h2 className="mb-1 font-semibold text-primary">دعوة عضو</h2>
+            <h2 className="mb-1 font-semibold text-heading">دعوة عضو</h2>
             <p className="mb-4 text-xs text-muted">يصل العضو إشعار بالدعوة، ولا يُضاف إلى الفريق إلا بعد قبوله. تنتهي الدعوة بعد 7 أيام.</p>
             <AddMemberForm roles={roles} />
           </section>

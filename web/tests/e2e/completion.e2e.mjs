@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const OUT = resolve(process.argv[2]);
 const st = JSON.parse(readFileSync(join(OUT, "ws-state.json"), "utf8"));
 const WEB = process.env.E2E_WEB_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const BASE = "http://localhost:3000";
+const BASE = process.env.E2E_BASE ?? "http://localhost:3000";
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const PORT = 9343;
 const rnd = () => "078" + String(Math.floor(1e7 + Math.random() * 8.9e7)).slice(0, 8);
@@ -41,7 +41,8 @@ ws.addEventListener("message", (e) => {
   if (m.method === "Runtime.exceptionThrown") consoleErrors.push(m.params.exceptionDetails?.exception?.description?.slice(0, 300));
   if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consoleErrors.push(m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300));
 });
-const send = (method, params = {}) => new Promise((r) => { const i = ++mid; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+// مهلة 30 ث: رسالة CDP تضيع أثناء تحويل الصفحة كانت تعلّق التشغيل كله
+const send = (method, params = {}) => new Promise((r) => { const i = ++mid; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (pending.delete(i)) r({ timeout: true }); }, 30000); });
 const ev = async (expr) => {
   const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
   if (r.result?.exceptionDetails) throw new Error("eval: " + r.result.exceptionDetails.exception?.description);
@@ -120,7 +121,7 @@ const FILES = ["lib/actions/workspace.ts", "lib/actions/agreements.ts", "lib/act
 const actId = (name) => {
   if (!ACT[name]) {
     const man = JSON.parse(readFileSync(join(WEB, ".next", "dev", "server", "server-reference-manifest.json"), "utf8"));
-    for (const [id, v] of Object.entries(man.node)) if (FILES.includes(v.filename)) ACT[v.exportedName] = id;
+    for (const [id, v] of Object.entries(man.node)) if (FILES.some((x) => (v.filename || "").replaceAll("\\", "/").endsWith(x))) ACT[v.exportedName] = id;
   }
   if (!ACT[name]) throw new Error("إجراء غير مسجّل بعد: " + name);
   return ACT[name];

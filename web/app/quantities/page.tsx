@@ -43,7 +43,7 @@ async function MyEstimates() {
   if (!rows.length) return null;
   return (
     <section aria-labelledby="mine-title">
-      <h2 id="mine-title" className="mb-3 text-base font-semibold text-primary">
+      <h2 id="mine-title" className="mb-3 text-base font-semibold text-heading">
         تقارير الحصر بمخططات محدودة
       </h2>
       <ul className="divide-y divide-line ies-card">

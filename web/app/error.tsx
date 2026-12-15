@@ -12,7 +12,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     <section className="blueprint-grid flex min-h-[60vh] items-center justify-center px-6 py-24 text-center">
       <div>
         <div aria-hidden className="mx-auto h-0.5 w-16 bg-ies-gold" />
-        <h1 className="mt-6 text-2xl font-semibold text-primary md:text-3xl">حدث خطأ غير متوقع</h1>
+        <h1 className="mt-6 text-2xl font-semibold text-heading md:text-3xl">حدث خطأ غير متوقع</h1>
         <p className="mx-auto mt-4 max-w-md leading-8 text-muted">
           لم نتمكن من عرض هذه الصفحة الآن. بياناتك المحفوظة لم تتأثر. أعد المحاولة، وإن تكرر الخطأ تواصل مع إدارة المنصة.
         </p>

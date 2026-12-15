@@ -152,7 +152,7 @@ export default function RequestForm({
       <p className="text-xs font-semibold text-gold-ink">
         الخطوة {i + 1} من {steps.length}
       </p>
-      <h2 id={`rq-step-title-${i}`} tabIndex={-1} className="mt-1 text-lg font-semibold text-primary focus:outline-none">
+      <h2 id={`rq-step-title-${i}`} tabIndex={-1} className="mt-1 text-lg font-semibold text-heading focus:outline-none">
         {steps[i].title}
         {extra && <span className="ms-2 text-sm font-normal text-muted">{extra}</span>}
       </h2>
@@ -196,7 +196,7 @@ export default function RequestForm({
                   </span>
                   <span className="min-w-0">
                     <span className={`block truncate text-xs font-semibold sm:text-sm ${on ? "text-charcoal" : "text-muted"}`}>{s.title}</span>
-                    <span className="hidden truncate text-[11px] text-muted md:block">{s.hint}</span>
+                    <span className="hidden truncate text-xs text-muted md:block">{s.hint}</span>
                   </span>
                   {bad && <span className="sr-only"> (فيها أخطاء)</span>}
                 </span>

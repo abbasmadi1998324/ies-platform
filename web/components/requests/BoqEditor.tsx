@@ -54,7 +54,7 @@ export default function BoqEditor({ requestId, rows, editable }: { requestId: st
       {rows.length === 0 ? (
         <p className="text-sm text-muted">لم تُدخل بنود بعد.</p>
       ) : (
-        <div className="overflow-x-auto border border-line">
+        <div tabIndex={0} role="region" aria-label="جدول بنود الكميات" className="overflow-x-auto border border-line">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-sand text-xs text-charcoal">
               <tr>

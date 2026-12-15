@@ -55,7 +55,7 @@ async function Overview() {
   return (
     <div className="space-y-10">
       <section aria-labelledby="market-h">
-        <h2 id="market-h" className="mb-4 font-semibold text-primary">سوق الخدمات الهندسية</h2>
+        <h2 id="market-h" className="mb-4 font-semibold text-heading">سوق الخدمات الهندسية</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="admin-cards">
           {cards.map((c) => (
             <li key={c.href}>

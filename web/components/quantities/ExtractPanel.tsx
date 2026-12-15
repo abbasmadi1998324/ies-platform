@@ -65,7 +65,7 @@ export default function ExtractPanel({ cfg, ex, els, loading, error, canRun, sta
 
   return (
     <section className="ies-card space-y-3 p-4" aria-labelledby="extract-title">
-      <h2 id="extract-title" className="flex items-center gap-2 text-base font-semibold text-primary">
+      <h2 id="extract-title" className="flex items-center gap-2 text-base font-semibold text-heading">
         <ScanSearch aria-hidden className="size-4" /> الاستخراج التلقائي
       </h2>
       <button type="button" className={btn.primary} onClick={onRun} disabled={!canRun || loading} data-testid="extract-run">

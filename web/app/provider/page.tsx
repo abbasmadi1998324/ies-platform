@@ -45,9 +45,9 @@ async function Content() {
     return (
       <ProviderShell title="لوحة مقدم الخدمة" current="/provider">
         <div className="ies-card p-8">
-          <h2 className="text-lg font-semibold text-primary">أنشئ ملف شركتك</h2>
+          <h2 className="text-lg font-semibold text-heading">أنشئ ملف شركتك</h2>
           <p className="mt-2 text-sm leading-7 text-muted">حسابك من نوع «مكتب أو شركة». ابدأ بإنشاء ملف الشركة، ثم أضف الخدمات ووثائق التسجيل وأعضاء الفريق.</p>
-          <Link href="/provider/profile" className="mt-5 inline-flex rounded-sm bg-ies-gold px-5 py-2.5 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
+          <Link href="/provider/profile" className="mt-5 inline-flex rounded-btn bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-strong hover:text-white">
             إنشاء ملف الشركة
           </Link>
         </div>
@@ -84,7 +84,7 @@ async function Content() {
 
         {!["suspended", "banned"].includes(p.status) && (
           <section className="ies-card p-6" data-testid="activation-steps">
-            <h2 className="font-semibold text-primary">خطوات تفعيل الحساب</h2>
+            <h2 className="font-semibold text-heading">خطوات تفعيل الحساب</h2>
             <p className="mt-1 text-sm leading-7 text-muted">بعد التفعيل يظهر ملفك للعموم وتصلك الطلبات المطابقة لخدماتك فتقدّم عروضك عليها. قبل التفعيل لا تظهر لك الطلبات.</p>
             <ol className="mt-4 space-y-3">
               {steps.map((st, i) => (
@@ -105,7 +105,7 @@ async function Content() {
           </section>
         )}
         <section className="ies-card p-6">
-          <h2 className="font-semibold text-primary">
+          <h2 className="font-semibold text-heading">
             استكمال الملف ({done}/{p.checklist.length})
           </h2>
           <ul className="mt-4 space-y-3">
@@ -130,7 +130,7 @@ async function Content() {
         </section>
 
         <section className="ies-card p-6">
-          <h2 className="font-semibold text-primary">الطلبات والعروض</h2>
+          <h2 className="font-semibold text-heading">الطلبات والعروض</h2>
           <p className="mt-2 text-sm leading-7 text-muted">بعد تفعيل ملفك تصلك الطلبات المنشورة المطابقة لخدماتك (والطلبات الميدانية في محافظتك) فتقدّم عروضك عليها. بعد قبول عرضك يُعتمد الاتفاق وتنفّذ العمل وتسلّمه في مساحة عمل الطلب داخل المنصة. الدفع الإلكتروني عبر المنصة غير مفعّل حالياً.</p>
           <Link href="/provider/requests" className="mt-4 inline-block text-sm font-semibold text-charcoal underline hover:text-gold-ink">
             الطلبات والعروض
@@ -138,7 +138,7 @@ async function Content() {
         </section>
 
         <section className="ies-card p-6 text-sm leading-7 text-muted">
-          <h2 className="mb-2 font-semibold text-primary">العمولة</h2>
+          <h2 className="mb-2 font-semibold text-heading">العمولة</h2>
           <Suspense fallback="…">
             <CommissionNote />
           </Suspense>

@@ -96,7 +96,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <section className="ies-card p-6">
-            <h2 className="mb-4 font-semibold text-primary">البيانات</h2>
+            <h2 className="mb-4 font-semibold text-heading">البيانات</h2>
             <dl className="space-y-3 text-sm">
               {facts.map(([k, v]) => (
                 <div key={k} className="grid gap-1 sm:grid-cols-[160px_1fr]">
@@ -112,7 +112,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
             )}
           </section>
           <section className="ies-card p-6">
-            <h2 className="mb-3 font-semibold text-primary">الخدمات ({services.length})</h2>
+            <h2 className="mb-3 font-semibold text-heading">الخدمات ({services.length})</h2>
             <ul className="flex flex-wrap gap-2 text-xs">
               {services.map((s) => (
                 <li key={s.name} className="border border-line px-2 py-1">
@@ -123,7 +123,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
             </ul>
           </section>
           <section className="ies-card p-6">
-            <h2 className="mb-3 font-semibold text-primary">وثائق التحقق</h2>
+            <h2 className="mb-3 font-semibold text-heading">وثائق التحقق</h2>
             {docs.length === 0 ? (
               <p className="text-sm text-muted">لا وثائق.</p>
             ) : (
@@ -151,7 +151,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
           </section>
           {members.length > 0 && (
             <section className="ies-card p-6">
-              <h2 className="mb-3 font-semibold text-primary">الأعضاء</h2>
+              <h2 className="mb-3 font-semibold text-heading">الأعضاء</h2>
               <ul className="space-y-1 text-sm">
                 {members.map((m, i) => (
                   <li key={i}>
@@ -165,11 +165,11 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
         </div>
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <section className="ies-card p-6">
-            <h2 className="mb-4 font-semibold text-primary">القرار</h2>
+            <h2 className="mb-4 font-semibold text-heading">القرار</h2>
             <StatusPanel ownerType={type} ownerId={id} current={status} />
           </section>
           <section className="ies-card p-6 text-sm">
-            <h2 className="mb-3 font-semibold text-primary">الاكتمال</h2>
+            <h2 className="mb-3 font-semibold text-heading">الاكتمال</h2>
             <ul className="space-y-1">
               {checklist.map((c) => (
                 <li key={c.key} className={c.done ? "text-charcoal" : "text-danger"}>
@@ -179,7 +179,7 @@ async function Review({ params }: { params: Promise<{ type: string; id: string }
             </ul>
           </section>
           <section className="ies-card p-6 text-sm">
-            <h2 className="mb-3 font-semibold text-primary">سجل الحالة</h2>
+            <h2 className="mb-3 font-semibold text-heading">سجل الحالة</h2>
             {history.length === 0 ? (
               <p className="text-muted">لا تغييرات.</p>
             ) : (

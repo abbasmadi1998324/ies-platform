@@ -120,7 +120,7 @@ async function TrustStrip() {
           <div key={l} className="px-2 py-4 text-center">
             <dt className="sr-only">{l}</dt>
             <dd className="text-2xl font-bold text-charcoal md:text-[28px]">{n}</dd>
-            <dd className="mt-0.5 text-[11px] leading-5 text-muted sm:text-xs">{l}</dd>
+            <dd className="mt-0.5 text-xs leading-5 text-muted ">{l}</dd>
           </div>
         ))}
       </dl>
@@ -166,7 +166,7 @@ function SectorCard({ s }: { s: Sector }) {
         {soon ? <SoonBadge /> : s.status === "partial" ? <Badge tone="gold">متاح جزئياً</Badge> : <Badge tone="ok" dot>متاح الآن</Badge>}
       </div>
       <h3 className="mt-5 text-lg font-semibold text-charcoal">{s.name}</h3>
-      <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-gray" dir="ltr">
+      <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-gray" dir="ltr">
         {s.latin}
       </p>
       <p className="mt-3 flex-1 text-sm leading-7 text-muted">{s.description}</p>
@@ -505,7 +505,7 @@ export function HomeJoin() {
             <ul className="mt-5 grid gap-2 text-sm text-white/80 sm:grid-cols-2">
               {["ملف مهني موثّق", "طلبات مطابقة لتخصصك", "عروض واتفاقات مكتوبة", "تقييمات من أعمال مكتملة"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
-                  <BadgeCheck aria-hidden className="size-4 text-khaki" />
+                  <BadgeCheck aria-hidden className="size-4 text-accent-text" />
                   {t}
                 </li>
               ))}

@@ -78,7 +78,7 @@ async function WizardLoader({ service, searchParams }: { service: string; search
     const alt = legacyReplacement(service);
     return (
       <div className="ies-card p-8" data-testid="legacy-closed">
-        <h2 className="text-lg font-semibold text-primary">انتقل طلب هذه الخدمة إلى سوق الخدمات الهندسية</h2>
+        <h2 className="text-lg font-semibold text-heading">انتقل طلب هذه الخدمة إلى سوق الخدمات الهندسية</h2>
         <p className="mt-2 text-sm leading-7 text-muted">لم يعد المسار السابق عبر فريق المنصة يستقبل طلبات جديدة. قدّم طلبك في السوق فتصلك عروض المهندسين والشركات، وتقارن بينها، وتُتم الاتفاق والتنفيذ داخل المنصة. طلباتك السابقة تبقى متاحة كما هي.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href={alt.href} className={btn.dark}>

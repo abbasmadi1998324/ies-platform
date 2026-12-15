@@ -27,7 +27,7 @@ export type Sector = {
 export const SECTORS: Sector[] = [
   {
     key: "tools",
-    name: "أدوات IES",
+    name: "الأدوات الهندسية",
     latin: "IES Tools",
     short: "أدوات هندسية رقمية تعمل مباشرة",
     description: "أدوات تقدمها المنصة نفسها بإدخال البيانات والحساب الآلي: حصر كميات تقديري من المخطط، ومنشئ مواصفات عقود المقاولة.",
@@ -41,7 +41,7 @@ export const SECTORS: Sector[] = [
     name: "السوق الهندسي",
     latin: "IES Marketplace",
     short: "خدمات يقدمها مهندسون وشركات مؤهلون",
-    description: "اطلب خدمة هندسية، واستلم عروضاً من مهندسين وشركات مطابقين، واتفق ونفّذ وتسلّم من مساحة عمل واحدة.",
+    description: "تقديم طلب خدمة هندسية، واستلام عروض من مهندسين وشركات مطابقين، ثم الاتفاق والتنفيذ والتسليم من مساحة عمل واحدة.",
     href: "/services",
     icon: Store,
     status: "available",
@@ -87,13 +87,13 @@ export const SECTORS: Sector[] = [
     href: "/resources",
     icon: Library,
     status: "partial",
-    live: ["الأدوات المجانية"],
+    live: ["الأدوات الهندسية"],
   },
 ];
 
 export const sector = (key: Sector["key"]) => SECTORS.find((s) => s.key === key)!;
 
-/** أدوات IES المتاحة فعلاً (الروابط من lib/legacy/sections → toolSections) */
+/** الأدوات الهندسية المتاحة فعلاً (الروابط من lib/legacy/sections → toolSections) */
 export const TOOL_LINKS = [
   { label: "حصر الكميات", href: "/quantities", icon: Calculator, description: "حصر تقديري من المخطط المعماري وفضاءاته" },
   { label: "منشئ العقود", href: "/contracts", icon: FileSignature, description: "مواصفات عقد مقاولة بصيغة عراقية وملف PDF" },

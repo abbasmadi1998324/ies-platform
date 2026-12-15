@@ -61,7 +61,7 @@ export function DerivedTable({ rows }: { rows: DerivedValue[] }) {
 export function MaterialsTable({ rows }: { rows: MaterialSummary[] }) {
   if (!rows.length) return <p className="text-sm text-muted">لا توجد مواد محسوبة.</p>;
   return (
-    <div className="overflow-x-auto border border-line">
+    <div tabIndex={0} role="region" aria-label="جدول المواد المحسوبة" className="overflow-x-auto border border-line">
       <table className="w-full min-w-[480px] text-sm">
         <thead className="bg-ok-soft text-xs text-ok">
           <tr>
@@ -227,7 +227,7 @@ export function SpacesBreakdown({ rows }: { rows: SpaceBreakdown[] }) {
   ];
   const used = cols.filter(([k]) => rows.some((r) => Number(r[k]) > 0));
   return (
-    <div className="overflow-x-auto border border-svc/25">
+    <div tabIndex={0} role="region" aria-label="جدول نقاط الكهرباء والصحيات لكل فضاء" className="overflow-x-auto border border-svc/25">
       <table className="w-full min-w-[720px] text-xs">
         <thead className="bg-svc-soft text-svc">
           <tr>

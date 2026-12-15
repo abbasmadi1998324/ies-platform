@@ -512,7 +512,7 @@ function Panel({ title, children, highlight, actions }: { title: string; childre
   return (
     <section className={`${card} ${highlight ? "border-t-2 border-t-gold" : ""}`}>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-        <h2 className="text-sm font-semibold text-primary">{title}</h2>
+        <h2 className="text-sm font-semibold text-heading">{title}</h2>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </header>
       <div className="p-5">{children}</div>

@@ -40,7 +40,7 @@ async function Content() {
       {!ready && <MigrationPending />}
       {ready && (
         <section aria-labelledby="new" className="space-y-4">
-          <h2 id="new" className="text-lg font-semibold text-primary">
+          <h2 id="new" className="text-lg font-semibold text-heading">
             منح جديد
           </h2>
           <div className="ies-card p-4 sm:p-6">
@@ -49,7 +49,7 @@ async function Content() {
         </section>
       )}
       <section aria-labelledby="list" className="space-y-4">
-        <h2 id="list" className="text-lg font-semibold text-primary">
+        <h2 id="list" className="text-lg font-semibold text-heading">
           المنح
         </h2>
         {grants.length ? (

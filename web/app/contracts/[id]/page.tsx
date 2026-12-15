@@ -122,7 +122,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
         </div>
 
         <section className={card}>
-          <h2 className="border-b border-line px-5 py-3 text-sm font-semibold text-primary">النسخ الصادرة</h2>
+          <h2 className="border-b border-line px-5 py-3 text-sm font-semibold text-heading">النسخ الصادرة</h2>
           <ul className="divide-y divide-line">
             {versions.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
@@ -131,7 +131,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
                   <span className="ms-2 text-xs text-muted">
                     {fmtDateTime(v.createdAt)} · {v.pages} صفحة · {(v.sizeBytes / 1024).toFixed(0)} ك.ب
                   </span>
-                  <span className="mt-0.5 block font-mono text-[10px] text-muted" dir="ltr" title="بصمة الملف SHA-256 للتحقق من أنه لم يُعدّل">
+                  <span className="mt-0.5 block font-mono text-xs text-muted" dir="ltr" title="بصمة الملف SHA-256 للتحقق من أنه لم يُعدّل">
                     SHA-256: {v.sha256.slice(0, 32)}…
                   </span>
                 </span>

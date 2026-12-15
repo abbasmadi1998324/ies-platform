@@ -9,6 +9,9 @@ import { roomNo } from "@/lib/quantities/engine/rooms";
  * ولونها حسب الثقة: العادي للثقة الكافية، والبرتقالي للقيم الافتراضية أو منخفضة الثقة.
  */
 
+/** خط الواجهة الفعلي للرسم على canvas (next/font يغيّر اسم العائلة، فيُقرأ من body) */
+export const canvasFont = () => (typeof document !== "undefined" ? getComputedStyle(document.body).fontFamily : "sans-serif") || "sans-serif";
+
 export type ElKind = "walls" | "openings" | "rooms" | "columns" | "stairs";
 export const elKindLabels: Record<ElKind, string> = { walls: "الجدران", openings: "الأبواب والشبابيك", rooms: "الغرف", columns: "الأعمدة", stairs: "الدرج" };
 
@@ -151,7 +154,7 @@ export function drawExtraction(ctx: CanvasRenderingContext2D, ex: ExtractResult,
     }
 
   // التسميات بحجم ثابت على الشاشة
-  ctx.font = `bold ${12 * px}px "IBM Plex Sans Arabic", sans-serif`;
+  ctx.font = `bold ${12 * px}px ${canvasFont()}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   // تجنّب التراكب: التسمية التي تقع فوق تسمية سابقة تُزاح للأسفل

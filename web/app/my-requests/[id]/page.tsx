@@ -117,7 +117,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                   {visible.map((p) => (
                     <li key={p.id} className={`flex flex-col gap-4 rounded-lg border bg-white p-4 sm:p-5 ${p.id === r.acceptedProposalId ? "border-ok/50 ring-2 ring-ok/15" : "border-line"}`}>
                       <div className="flex min-w-0 items-start gap-3">
-                        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-khaki">
+                        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-heading text-sm font-bold text-beige-light">
                           {initials(p.provider.name)}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -189,7 +189,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           )}
           <div className="ies-card p-5">
             <p className="mb-4 text-sm font-bold text-charcoal">سجل الحالة</p>
-            <div className="max-h-[26rem] overflow-y-auto pe-1">
+            <div tabIndex={0} role="region" aria-label="سجل حالة الطلب" className="max-h-[26rem] overflow-y-auto pe-1">
               <LogList rows={log} />
             </div>
           </div>

@@ -52,7 +52,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       </p>
 
       <section aria-labelledby="fx" className="space-y-4">
-        <h2 id="fx" className="text-lg font-semibold text-primary">
+        <h2 id="fx" className="text-lg font-semibold text-heading">
           سعر صرف الدولار
         </h2>
         <p className="text-sm text-muted">
@@ -75,7 +75,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
 
       {ready && (
         <section aria-labelledby="add" className="space-y-4">
-          <h2 id="add" className="text-lg font-semibold text-primary">
+          <h2 id="add" className="text-lg font-semibold text-heading">
             إضافة سعر
           </h2>
           <div className="ies-card p-4 sm:p-6">
@@ -85,7 +85,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       )}
 
       <section aria-labelledby="sum" className="space-y-4">
-        <h2 id="sum" className="text-lg font-semibold text-primary">
+        <h2 id="sum" className="text-lg font-semibold text-heading">
           الملخص — {GOVERNORATE_AR[gov]}
         </h2>
         <GovernoratePicker current={gov} basePath="/admin/prices" />
@@ -93,7 +93,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       </section>
 
       <section aria-labelledby="rep" className="space-y-4">
-        <h2 id="rep" className="text-lg font-semibold text-primary">
+        <h2 id="rep" className="text-lg font-semibold text-heading">
           التقارير — {GOVERNORATE_AR[gov]}
         </h2>
         {reports.length ? (

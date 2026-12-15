@@ -75,7 +75,7 @@ async function ServiceDetail({ params }: { params: Promise<{ slug: string; servi
           )}
 
           <section aria-labelledby="how-h">
-            <h2 id="how-h" className="text-lg font-semibold text-primary">كيف تُطلب الخدمة عبر المنصة</h2>
+            <h2 id="how-h" className="text-lg font-semibold text-heading">كيف تُطلب الخدمة عبر المنصة</h2>
             <ol className="mt-4 grid gap-3 text-sm leading-7 text-muted sm:grid-cols-2">
               {[
                 "تصف طلبك وترفع المخططات والصور وتحدد الموقع أو العمل عن بُعد.",
@@ -92,7 +92,7 @@ async function ServiceDetail({ params }: { params: Promise<{ slug: string; servi
           </section>
 
           <section aria-labelledby="prov-h">
-            <h2 id="prov-h" className="text-lg font-semibold text-primary">مقدمو هذه الخدمة</h2>
+            <h2 id="prov-h" className="text-lg font-semibold text-heading">مقدمو هذه الخدمة</h2>
             {engineers.length + companies.length === 0 ? (
               <div className="mt-4">
                 <EmptyState title="لا يوجد مقدمو خدمة مسجلون لهذه الخدمة بعد">المهندسون والمكاتب الذين يضيفون هذه الخدمة إلى ملفاتهم المهنية يظهرون هنا.</EmptyState>

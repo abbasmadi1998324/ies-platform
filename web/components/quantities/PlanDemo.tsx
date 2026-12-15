@@ -23,7 +23,7 @@ function srcTone(src: Src | undefined, conf: number | null | undefined, low: num
 function SrcTag({ src, conf, low }: { src: Src; conf: number | null; low: number }) {
   const lowConf = src === "plan" && conf !== null && conf < low;
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[11px] font-medium ${src === "default" || lowConf ? "bg-warn-soft text-warn" : src === "user" ? "bg-ok-soft text-ok" : "bg-accent-soft text-secondary-ink"}`}>
+    <span className={`inline-flex whitespace-nowrap rounded-sm px-1.5 py-0.5 text-xs font-medium ${src === "default" || lowConf ? "bg-warn-soft text-warn" : src === "user" ? "bg-ok-soft text-ok" : "bg-accent-soft text-secondary-ink"}`}>
       {srcLabels[src]}
       {conf !== null && ` · ثقة ${Math.round(conf * 100)}%`}
     </span>
@@ -44,7 +44,7 @@ function CellView({ c, low }: { c: Cell; low: number }) {
 function TableView({ t, low }: { t: Table; low: number }) {
   if (!t.rows.length) return null;
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label={t.title} className="overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
         <caption className="mb-2 text-start text-sm font-bold text-primary">{t.title}</caption>
         <thead>
@@ -76,7 +76,7 @@ function TableView({ t, low }: { t: Table; low: number }) {
 function LinesView({ lines, low }: { lines: Line[]; low: number }) {
   if (!lines.length) return null;
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="جدول بنود الحصر التفصيلية" className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-sm">
         <thead>
           <tr className="border-b border-line bg-surface text-xs text-muted">
@@ -95,7 +95,7 @@ function LinesView({ lines, low }: { lines: Line[]; low: number }) {
                 <details>
                   <summary className="cursor-pointer font-medium text-ink">
                     {l.title}
-                    {l.estimate && <span className="ms-2 rounded-sm bg-warn-soft px-1.5 text-[11px] text-warn">تقدير أولي</span>}
+                    {l.estimate && <span className="ms-2 rounded-sm bg-warn-soft px-1.5 text-xs text-warn">تقدير أولي</span>}
                   </summary>
                   <p dir="rtl" className="mt-1 text-xs leading-6 text-muted">
                     {l.formula}
@@ -129,9 +129,12 @@ function PlanSvg({ m }: { m: QModel }) {
   const y1 = Math.max(...pts.map((p) => p.y)) + pad;
   const Y = (y: number) => y0 + y1 - y; // محور y للأعلى كما في المخطط
   const path = (poly: { x: number; y: number }[]) => poly.map((p, i) => `${i ? "L" : "M"}${p.x} ${Y(p.y)}`).join(" ") + "Z";
-  const fs = 0.28;
+  // الرسم بعرض 720px على الأقل (يُمرَّر أفقياً على الجوال)، والتسميات بحجم يجعل أصغرها (0.8×) ≥ 12px معروضاً
+  const MIN_W = 720;
+  const fs = Math.max(0.28, (15.5 * (x1 - x0)) / MIN_W);
   return (
-    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="h-auto w-full" role="img" aria-label="مسقط النموذج مع أرقام العناصر">
+    <div tabIndex={0} role="region" aria-label="مسقط النموذج" className="overflow-x-auto">
+    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="h-auto w-full min-w-[720px]" role="img" aria-label="مسقط النموذج مع أرقام العناصر">
       {m.rooms.map((r, i) => {
         const c = centroid(r.polygon);
         return (
@@ -188,6 +191,7 @@ function PlanSvg({ m }: { m: QModel }) {
         );
       })}
     </svg>
+    </div>
   );
 }
 
@@ -247,7 +251,7 @@ export default function PlanDemo() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className="ies-card p-4" aria-labelledby="plan-title">
-          <h2 id="plan-title" className="mb-3 text-base font-semibold text-primary">
+          <h2 id="plan-title" className="mb-3 text-base font-semibold text-heading">
             المسقط والترقيم المرجعي
           </h2>
           <PlanSvg m={m} />
@@ -256,7 +260,7 @@ export default function PlanDemo() {
 
         <section className="ies-card space-y-4 p-4" aria-labelledby="inputs-title">
           <div className="flex items-center justify-between">
-            <h2 id="inputs-title" className="text-base font-semibold text-primary">
+            <h2 id="inputs-title" className="text-base font-semibold text-heading">
               معلومات المشروع
             </h2>
             <button
@@ -280,7 +284,7 @@ export default function PlanDemo() {
             <input type="checkbox" checked={m.readyMix.v} onChange={(e) => setM((x) => ({ ...x, readyMix: user(e.target.checked) }))} className="size-4 accent-primary" />
             خرسانة جاهزة (تُعرض بالمتر المكعب فقط بلا تحليل مواد)
           </label>
-          <h3 className="pt-2 text-sm font-semibold text-primary">إعدادات قابلة للتعديل (من ملف الإعدادات)</h3>
+          <h3 className="pt-2 text-sm font-semibold text-heading">إعدادات قابلة للتعديل (من ملف الإعدادات)</h3>
           <div className="grid grid-cols-2 gap-3">
             {CONFIG_KNOBS.map(([g, k]) => {
               const p = (cfg[g] as Record<string, Param>)[k];
@@ -288,7 +292,7 @@ export default function PlanDemo() {
                 <label key={`${g}.${k}`} className="block">
                   <span className="mb-1 block text-xs font-semibold text-ink">
                     {p.label} <span className="font-normal text-muted">({p.unit} · {configGroupTitles[g]})</span>
-                    {p.origin === "proposed" && <span className="ms-1 rounded-sm bg-warn-soft px-1 text-[11px] text-warn">مقترحة</span>}
+                    {p.origin === "proposed" && <span className="ms-1 rounded-sm bg-warn-soft px-1 text-xs text-warn">مقترحة</span>}
                   </span>
                   <input type="number" dir="ltr" step="any" min={p.min} max={p.max} value={p.value} onChange={(e) => setCfg(g, k, Number(e.target.value))} className={inputClass()} />
                 </label>
@@ -299,7 +303,7 @@ export default function PlanDemo() {
       </div>
 
       <section className="ies-card space-y-3 p-4" aria-labelledby="walls-edit">
-        <h2 id="walls-edit" className="text-base font-semibold text-primary">
+        <h2 id="walls-edit" className="text-base font-semibold text-heading">
           تصحيح الجدران والفتحات
         </h2>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -352,7 +356,7 @@ export default function PlanDemo() {
           <p className="mt-3 text-xs text-muted">نسخة الإعدادات: <span dir="ltr">{result.configVersion}</span></p>
         </div>
         <div className="ies-card space-y-2 p-4">
-          <h2 className="text-sm font-semibold text-primary">مؤشرات التدقيق والتنبيهات</h2>
+          <h2 className="text-sm font-semibold text-heading">مؤشرات التدقيق والتنبيهات</h2>
           <ul className="space-y-1 text-sm">
             {result.indicators.map((i) => (
               <li key={i.key} className={`flex items-center gap-2 ${i.ok ? "text-ok" : "text-danger"}`}>
@@ -372,7 +376,7 @@ export default function PlanDemo() {
 
       {result.sections.map((s) => (
         <section key={s.key} className="ies-card space-y-4 p-4" aria-labelledby={`sec-${s.key}`}>
-          <h2 id={`sec-${s.key}`} className="text-base font-semibold text-primary">
+          <h2 id={`sec-${s.key}`} className="text-base font-semibold text-heading">
             {s.title}
           </h2>
           {s.tables.map((t) => (
@@ -383,10 +387,10 @@ export default function PlanDemo() {
       ))}
 
       <section className="ies-card space-y-3 p-4" aria-labelledby="boq-title">
-        <h2 id="boq-title" className="text-base font-semibold text-primary">
+        <h2 id="boq-title" className="text-base font-semibold text-heading">
           جدول الكميات الموحّد (بلا أسعار)
         </h2>
-        <div className="overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="جدول الكميات الموحّد" className="overflow-x-auto">
           <table className="w-full min-w-[600px] text-sm">
             <thead>
               <tr className="border-b border-line bg-surface text-xs text-muted">

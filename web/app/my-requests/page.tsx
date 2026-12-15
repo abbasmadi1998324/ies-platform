@@ -65,7 +65,7 @@ async function List() {
   return (
     <>
     {legacy}
-    <div className="overflow-x-auto ies-card">
+    <div tabIndex={0} role="region" aria-label="جدول طلباتي" className="overflow-x-auto ies-card">
       <table className="ies-table-stack w-full md:min-w-[720px] text-sm">
         <thead className="border-b border-line bg-surface text-xs text-muted">
           <tr>

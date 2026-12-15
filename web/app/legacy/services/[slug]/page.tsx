@@ -78,11 +78,11 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
                 <span aria-hidden className="h-px w-6 bg-ies-gold" />
                 {service.tag}
               </div>
-              <h1 className="mt-3 text-3xl font-semibold leading-snug text-primary md:text-5xl">{service.title}</h1>
+              <h1 className="mt-3 text-3xl font-semibold leading-snug text-heading md:text-5xl">{service.title}</h1>
               <p className="mt-6 text-base leading-9 text-muted md:text-lg">{service.intro}</p>
               <Link
                 href={service.slug === "design-review" ? "#review-types" : service.slug === "design-request" ? "#design-types" : service.slug === "quantities" ? "#takeoff-paths" : `/requests/new/${service.slug}`}
-                className="group mt-8 inline-flex items-center gap-3 rounded-sm bg-ies-gold px-7 py-3.5 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600 hover:text-ies-charcoal"
+                className="group mt-8 inline-flex items-center gap-3 rounded-btn bg-primary px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white"
               >
                 اطلب الخدمة الآن
                 <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -104,7 +104,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
       {service.slug === "quantities" && (
         <section id="takeoff-paths" aria-labelledby="takeoff-paths-title" className="scroll-mt-24 border-b border-line bg-sand/50">
           <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
-            <h2 id="takeoff-paths-title" className="text-2xl font-semibold text-primary">
+            <h2 id="takeoff-paths-title" className="text-2xl font-semibold text-heading">
               اختر مسار الحصر
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">اختر حسب المخططات المتوفرة لديك. المخطط المعماري شرط أساسي في المسارين.</p>
@@ -119,7 +119,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
       {service.slug === "design-review" && (
         <section id="review-types" aria-labelledby="review-types-title" className="scroll-mt-24 border-b border-line bg-sand/50">
           <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
-            <h2 id="review-types-title" className="text-2xl font-semibold text-primary">
+            <h2 id="review-types-title" className="text-2xl font-semibold text-heading">
               اختر نوع المراجعة
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">اختر البطاقة المناسبة، ثم اكتب بياناتك وأرفق التصميم — ونتواصل معك بعدها.</p>
@@ -163,7 +163,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
       {service.slug === "design-request" && (
         <section id="design-types" aria-labelledby="design-types-title" className="scroll-mt-24 border-b border-line bg-sand/50">
           <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
-            <h2 id="design-types-title" className="text-2xl font-semibold text-primary">
+            <h2 id="design-types-title" className="text-2xl font-semibold text-heading">
               اختر نوع التصميم
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">اختر الخدمة، واكتب متطلباتك بكلماتك — فريق المنصة يتواصل معك وينفّذ التصميم.</p>
@@ -205,7 +205,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
         {/* معلومات الخدمة */}
         <aside className="space-y-12 lg:col-span-5">
           <div>
-            <h2 className="text-xl font-semibold text-primary">ماذا تحصل عليه</h2>
+            <h2 className="text-xl font-semibold text-heading">ماذا تحصل عليه</h2>
             <ul className="mt-6 space-y-4">
               {service.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-3 text-sm leading-7 text-charcoal">
@@ -219,7 +219,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-primary">كيف تتم الخدمة</h2>
+            <h2 className="text-xl font-semibold text-heading">كيف تتم الخدمة</h2>
             <ol className="mt-6">
               {service.process.map((step, i) => (
                 <li key={step.title} className="relative flex gap-5 pb-7 last:pb-0">
@@ -239,7 +239,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
           </div>
 
           <div className="border border-line p-6 rounded-lg">
-            <h2 className="flex items-center gap-2.5 text-base font-semibold text-primary">
+            <h2 className="flex items-center gap-2.5 text-base font-semibold text-heading">
               <Users aria-hidden className="size-5 text-gold-ink" strokeWidth={1.5} />
               لمن هذه الخدمة؟
             </h2>
@@ -258,7 +258,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
         <section id="request" aria-labelledby="request-title" className="lg:col-span-7">
           <div className="relative ies-card p-6 shadow-lg md:p-10">
             <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold" />
-            <h2 id="request-title" className="text-2xl font-semibold text-primary">
+            <h2 id="request-title" className="text-2xl font-semibold text-heading">
               اطلب الخدمة
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted">
@@ -315,7 +315,7 @@ async function LegacyService({ params }: { params: Promise<{ slug: string }> }) 
       {/* خدمات أخرى */}
       <section className="border-t border-line bg-sand">
         <div className="mx-auto max-w-7xl px-6 py-16">
-          <h2 className="text-xl font-semibold text-primary">خدمات أخرى قد تحتاجها</h2>
+          <h2 className="text-xl font-semibold text-heading">خدمات أخرى قد تحتاجها</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {others.map((other) => {
               const OtherIcon = other.icon;

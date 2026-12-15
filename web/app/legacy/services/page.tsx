@@ -28,7 +28,7 @@ export default function ServicesPage() {
               <span aria-hidden className="h-px w-8 bg-ies-gold" />
               المرحلة الأولى من المنصة
             </div>
-            <h1 className="mt-4 text-3xl font-semibold leading-snug text-primary md:text-5xl">خدماتنا الهندسية</h1>
+            <h1 className="mt-4 text-3xl font-semibold leading-snug text-heading md:text-5xl">خدماتنا الهندسية</h1>
             <p className="mt-6 text-base leading-9 text-muted md:text-lg">
               أربع خدمات أساسية تغطي احتياجات مشروعك من التصميم والمراجعة إلى حصر الكميات والتعاقد مع
               المنفذين. اختر الخدمة المناسبة وأرسل طلبك خلال دقائق.

@@ -814,7 +814,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
               </section>
 
               <section>
-                <h2 className="mb-3 text-base font-semibold text-primary">بيانات المشروع والطوابق</h2>
+                <h2 className="mb-3 text-base font-semibold text-heading">بيانات المشروع والطوابق</h2>
                 <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line text-sm sm:grid-cols-2">
                   {[
                     ["اسم المشروع", d.project.name || "—"],
@@ -864,11 +864,11 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
               </section>
 
               <section>
-                <h2 className="mb-3 text-base font-semibold text-primary">قيم مشتقة تُبنى عليها الحسابات</h2>
+                <h2 className="mb-3 text-base font-semibold text-heading">قيم مشتقة تُبنى عليها الحسابات</h2>
                 <DerivedTable rows={result.derived} />
               </section>
               <section>
-                <h2 className="mb-3 text-base font-semibold text-primary">ملخص المواد</h2>
+                <h2 className="mb-3 text-base font-semibold text-heading">ملخص المواد</h2>
                 <MaterialsTable rows={result.materials} />
               </section>
               {result.spaces && result.spaces.length > 0 && (
@@ -879,7 +879,7 @@ export default function Estimator({ rates, initial, governorates, aiEnabled }: {
                 </section>
               )}
               <section>
-                <h2 className="mb-3 text-base font-semibold text-primary">فقرات العمل</h2>
+                <h2 className="mb-3 text-base font-semibold text-heading">فقرات العمل</h2>
                 <GroupsView groups={result.groups} rateNames={rateNames} />
               </section>
               <NotesLists result={result} />

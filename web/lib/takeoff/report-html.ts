@@ -40,33 +40,35 @@ export function renderEstimateHtml(e: LoadedEstimate, fontCss: string): string {
 ${fontCss}
 @page{size:A4}
 *{box-sizing:border-box}
-body{font-family:"Plex Arabic",Tahoma,sans-serif;color:#222222;font-size:9.5pt;line-height:1.7;margin:0}
+body{font-family:"Plex Arabic",Tahoma,sans-serif;color:#222222;font-size:10.5pt;line-height:1.7;margin:0}
 h1{font-size:17pt;margin:0 0 2mm}
-h2{font-size:12pt;margin:8mm 0 3mm;padding-inline-start:3mm;border-inline-start:3px solid #C6A45C;break-after:avoid}
-h3{font-size:10pt;margin:5mm 0 2mm;break-after:avoid}
+h2{font-size:13pt;margin:8mm 0 3mm;padding-inline-start:3mm;border-inline-start:3px solid #C6A45C;break-after:avoid}
+h3{font-size:11.5pt;margin:5mm 0 2mm;break-after:avoid}
 .head{border-bottom:2px solid #222222;padding-bottom:4mm;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:flex-end;gap:6mm}
 .muted{color:#6b6b6b}
 .note{border:1px solid #C6A45C;background:#F7F4EE;padding:3mm 4mm;margin:3mm 0}
-table{width:100%;border-collapse:collapse;margin:2mm 0;font-size:8.5pt}
+table{width:100%;border-collapse:collapse;margin:2mm 0;font-size:9.5pt}
 th{background:#F7F4EE;text-align:start;font-weight:700;padding:1.6mm 2mm;border:1px solid #ddd}
 td{padding:1.4mm 2mm;border:1px solid #e3e3e3;vertical-align:top}
 tr{break-inside:avoid}
 .num{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid #e3e3e3}
 .grid div{padding:2mm 3mm;border-bottom:1px solid #eee}
-.grid dt{color:#6b6b6b;font-size:8pt}.grid dd{margin:0}
-.b{display:inline-block;padding:0 1.6mm;border:1px solid #999;font-size:7.5pt;white-space:nowrap}
+.grid dt{color:#6b6b6b;font-size:9pt}.grid dd{margin:0}
+.b{display:inline-block;padding:0 1.4mm;border:1px solid #999;font-size:9pt;line-height:1.5;white-space:nowrap}
 .b-measured{background:#EEF4FA;color:#2C5A85;border-color:#9DB6CE}
 .b-derived{background:#EDF6F0;color:#2E6A4C;border-color:#A2C7B3}
 .b-estimated{background:#FDF3E5;color:#9A560F;border-color:#E3BE8E}
 .svc th{background:#F3F0FA;color:#5B4791}
 .inp th{background:#EEF4FA;color:#2C5A85}
-.svcnote{border:1px solid #CFC5E6;background:#F3F0FA;color:#5B4791;padding:2mm 3mm;font-size:8pt}
+.svcnote{border:1px solid #CFC5E6;background:#F3F0FA;color:#5B4791;padding:2mm 3mm;font-size:9pt}
 .b-unavailable{border-style:dashed;color:#6b6b6b}
 .item td{background:#fafafa;font-weight:700}
 .mat td:first-child{padding-inline-start:6mm}
 ul{margin:1mm 0;padding-inline-start:5mm}
 .legend span{margin-inline-end:4mm}
+/* سطر الشرح تحت الفقرة (طريقة الحساب / المعلومة الناقصة) — لا يقل عن 9pt */
+.sub{font-weight:400;font-size:9pt}
 </style></head><body>
 <div class="head"><div><p class="muted" style="margin:0">${esc(`${brand.short} — ${brand.fullName}`)}</p><h1>${v2 ? "تقرير حصر كميات بمخططات محدودة" : "تقرير حصر كميات تقديري"}</h1><p style="margin:0">${esc(e.title)}</p></div>
 <div style="text-align:left"><p style="margin:0" dir="ltr">${esc(e.number)}</p><p class="muted" style="margin:0">${esc(date)}</p></div></div>
@@ -126,8 +128,8 @@ ${r.groups
 ${g.items
   .map(
     (it) =>
-      `<tr class="item"><td>${esc(it.title)}${it.method ? `<div class="muted" style="font-weight:400;font-size:7.5pt">${esc(it.method)}</div>` : ""}${
-        it.qty === null && it.missing ? `<div style="font-weight:400;font-size:7.5pt">المعلومة الناقصة: ${esc(it.missing)}</div>` : ""
+      `<tr class="item"><td>${esc(it.title)}${it.method ? `<div class="muted sub">${esc(it.method)}</div>` : ""}${
+        it.qty === null && it.missing ? `<div class="sub">المعلومة الناقصة: ${esc(it.missing)}</div>` : ""
       }</td><td></td><td></td><td class="num">${n(it.qty)}</td><td>${esc(it.unit)}</td><td>${tag(it.basis)}</td></tr>` +
       it.materials.map((m) => `<tr class="mat"><td>${esc(m.name)}</td><td class="num">${n(m.net)}</td><td class="num">${m.wastePct}%</td><td class="num">${n(m.qty)}</td><td>${esc(m.unit)}</td><td>${tag(m.basis)}</td></tr>`).join(""),
   )

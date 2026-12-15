@@ -18,7 +18,7 @@ export default function ToolsSettingsPage() {
     <>
       <PageHeader
         title="إعدادات الأدوات"
-        description="كل معامل تستعمله أدوات IES موجود هنا فقط (نسب الهدر، الخلطات، المدن، الأجهزة، قواعد مؤشر الأسعار). كل حفظ يُنشئ إصداراً كاملاً جديداً ويُسجَّل، وكل نتيجة محفوظة تحتفظ بالإصدار الذي حُسبت به."
+        description="كل معامل تستعمله الأدوات الهندسية موجود هنا فقط (نسب الهدر، الخلطات، المدن، الأجهزة، قواعد مؤشر الأسعار). كل حفظ يُنشئ إصداراً كاملاً جديداً ويُسجَّل، وكل نتيجة محفوظة تحتفظ بالإصدار الذي حُسبت به."
         crumbs={[{ label: "لوحة الإدارة", href: "/admin" }, { label: "إعدادات الأدوات" }]}
       />
       <AdminNav current="/admin/tools-settings" />
@@ -38,7 +38,7 @@ async function Content() {
     <div className="space-y-10">
       {!cfg.tablesReady && <MigrationPending />}
       <section aria-labelledby="cfg" className="space-y-4">
-        <h2 id="cfg" className="text-lg font-semibold text-primary">
+        <h2 id="cfg" className="text-lg font-semibold text-heading">
           المعاملات — الإصدار الحالي <span className="tabular-nums">{cfg.version}</span>
           {cfg.version === 0 && <span className="ms-2 text-sm font-normal text-muted">(الافتراضي من ملف المواصفة)</span>}
         </h2>
@@ -53,7 +53,7 @@ async function Content() {
       </section>
 
       <section aria-labelledby="tiers" className="space-y-4">
-        <h2 id="tiers" className="text-lg font-semibold text-primary">
+        <h2 id="tiers" className="text-lg font-semibold text-heading">
           الباقات
         </h2>
         <p className="text-sm leading-7 text-muted">
@@ -67,7 +67,7 @@ async function Content() {
       </section>
 
       <section aria-labelledby="pub" className="space-y-3">
-        <h2 id="pub" className="text-lg font-semibold text-primary">
+        <h2 id="pub" className="text-lg font-semibold text-heading">
           صفحة مؤشر الأسعار العامة
         </h2>
         <p className="text-sm leading-7 text-muted">مخفية من القوائم حتى موافقة المالك. الإدارة تراها كمعاينة على /tools/prices.</p>
@@ -75,7 +75,7 @@ async function Content() {
       </section>
 
       <section aria-labelledby="ver" className="space-y-3">
-        <h2 id="ver" className="text-lg font-semibold text-primary">
+        <h2 id="ver" className="text-lg font-semibold text-heading">
           سجل الإصدارات
         </h2>
         {versions.length ? (

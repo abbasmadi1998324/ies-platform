@@ -3,9 +3,51 @@ export const marketNav = [
   { label: "الخدمات", href: "/services" },
   { label: "المهندسون", href: "/engineers" },
   { label: "الشركات والمكاتب", href: "/companies" },
-  { label: "الأدوات المجانية", href: "/tools" },
-  { label: "كيف تعمل المنصة", href: "/#how" },
+  { label: "الأدوات الهندسية", href: "/tools" },
+  { label: "إجراءات الطلب", href: "/#how" },
 ] as const;
+
+/**
+ * شريط القائمة الكحلي (الهوية الرسمية) بهذا الترتيب: الرئيسية · الخدمات (منسدلة) · الأدوات الهندسية (منسدلة) ·
+ * المهندسون والشركات · الأكاديمية · [أسعار المواد — تُضاف من الخادم حين تكون الصفحة متاحة] · عن المنصة.
+ * match: مسارات إضافية يُعدّ العنصر نشطاً فيها.
+ */
+export type BarItem = { key: string; label: string; href: string; match?: string[]; menu?: NavItem[] };
+
+export const navBar: { before: BarItem[]; after: BarItem[] } = {
+  before: [
+    { key: "home", label: "الرئيسية", href: "/" },
+    {
+      key: "services",
+      label: "الخدمات",
+      href: "/services",
+      match: ["/specialties", "/requests"],
+      menu: [
+        { label: "جميع الخدمات الهندسية", href: "/services", description: "عشرة أقسام من التصميم حتى الإشراف والمقاولات", icon: "LayoutGrid" },
+        { label: "التخصصات الهندسية", href: "/specialties", description: "تصفّح المهندسين والشركات حسب التخصص", icon: "Compass" },
+        { label: "إجراءات الطلب", href: "/#how", description: "تقديم الطلب، والعروض، والاتفاق، والتسليم", icon: "ListChecks" },
+        { label: "الانضمام كمقدّم خدمة", href: "/join", description: "للمهندسين والمكاتب والشركات الهندسية", icon: "BadgeCheck" },
+      ],
+    },
+    {
+      key: "tools",
+      label: "الأدوات الهندسية",
+      href: "/tools",
+      match: ["/quantities", "/contracts"],
+      menu: [
+        { label: "حصر الكميات", href: "/quantities", description: "حصر تقديري من المخطط المعماري وفضاءاته", icon: "Calculator" },
+        { label: "منشئ العقود", href: "/contracts", description: "مواصفات عقد مقاولة بصيغة عراقية وملف PDF", icon: "FileSignature" },
+        { label: "جميع الأدوات الهندسية", href: "/tools", description: "الأدوات المتاحة والأدوات قيد الإعداد", icon: "Ruler" },
+      ],
+    },
+    { key: "network", label: "المهندسون والشركات", href: "/engineers", match: ["/companies", "/discover"] },
+    { key: "academy", label: "الأكاديمية", href: "/academy" },
+  ],
+  after: [{ key: "about", label: "عن المنصة", href: "/about" }],
+};
+
+/** رقم خدمة العملاء في الشريط العلوي */
+export const supportPhone = { display: "0775 204 2998", tel: "+9647752042998" };
 
 export const footerLinks = {
   platform: [
@@ -16,16 +58,16 @@ export const footerLinks = {
     { label: "البحث", href: "/search" },
   ],
   more: [
-    { label: "الأدوات المجانية", href: "/tools" },
-    { label: "كيف تعمل المنصة", href: "/#how" },
-    { label: "الأسئلة الشائعة", href: "/#faq" },
+    { label: "عن المنصة", href: "/about" },
+    { label: "الأدوات الهندسية", href: "/tools" },
+    { label: "إجراءات الطلب", href: "/#how" },
     { label: "الأقسام السابقة", href: "/legacy" },
   ],
 } as const;
 
 /**
  * القائمة الرئيسية (إعادة التصميم — ديسمبر 2026):
- * الرئيسية · أدوات IES · السوق الهندسي · المهندسون والشركات · الأكاديمية · الوظائف · الموارد
+ * الرئيسية · الأدوات الهندسية · السوق الهندسي · المهندسون والشركات · الأكاديمية · الوظائف · الموارد
  * المجموعة بلا عناصر (items فارغة) تُعرض رابطاً مباشراً. العناصر ذات status "soon" تُعرض «قريباً» ولا تحتوي نماذج أو تسجيلاً.
  */
 export type NavItem = { label: string; href: string; description?: string; icon?: string; status?: "soon" | "partial" };
@@ -45,7 +87,7 @@ export const mainNav: NavGroup[] = [
   { key: "home", label: "الرئيسية", href: "/", items: [], icon: "Home" },
   {
     key: "tools",
-    label: "أدوات IES",
+    label: "الأدوات الهندسية",
     href: "/tools",
     icon: "Calculator",
     description: "أدوات هندسية رقمية تعمل مباشرة من المتصفح، بلا تسجيل.",
@@ -65,10 +107,10 @@ export const mainNav: NavGroup[] = [
     items: [
       { label: "جميع الخدمات", href: "/services", description: "عشرة أقسام من التصميم حتى الإشراف والمقاولات", icon: "LayoutGrid" },
       { label: "التخصصات الهندسية", href: "/specialties", description: "تصفح المهندسين والشركات حسب التخصص", icon: "Compass" },
-      { label: "كيف يعمل السوق", href: "/#how", description: "الطلب، العروض، الاتفاق، التنفيذ والتسليم", icon: "ListChecks" },
-      { label: "انضم كمقدم خدمة", href: "/join", description: "للمهندسين والمكاتب والشركات", icon: "BadgeCheck" },
+      { label: "إجراءات الطلب", href: "/#how", description: "تقديم الطلب، والعروض، والاتفاق، والتسليم", icon: "ListChecks" },
+      { label: "الانضمام كمقدّم خدمة", href: "/join", description: "للمهندسين والمكاتب والشركات", icon: "BadgeCheck" },
     ],
-    footer: { label: "اطلب خدمة هندسية", href: "/services" },
+    footer: { label: "تقديم طلب", href: "/services" },
   },
   {
     key: "network",

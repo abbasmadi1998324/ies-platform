@@ -28,7 +28,7 @@ export default function Services({ showHeading = true }: { showHeading?: boolean
                 <div className="flex size-14 items-center justify-center ies-card text-charcoal transition-colors group-hover:border-ies-gold">
                   <Icon aria-hidden className="size-6" strokeWidth={1.5} />
                 </div>
-                <span aria-hidden className="text-3xl font-light text-khaki">
+                <span aria-hidden className="text-3xl font-light text-accent-text">
                   {service.number}
                 </span>
               </div>

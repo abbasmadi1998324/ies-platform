@@ -74,7 +74,7 @@ export async function generateContractPdf(render: ContractRenderer, number: stri
     await page.setRequestInterception(true);
     page.on("request", (r) => (r.url().startsWith("data:") || r.url() === "about:blank" ? r.continue() : r.abort()));
 
-    const footer = `<div style="width:100%;font-size:8pt;color:#555;padding:0 16mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif">
+    const footer = `<div style="width:100%;font-size:9pt;color:#555;padding:0 16mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif">
 <span>${opts.footerLabel ?? "عقد رقم"} ${number}</span><span>صفحة <span class="pageNumber"></span> من <span class="totalPages"></span></span></div>`;
 
     const renderPdf = async (pages: number | null) => {

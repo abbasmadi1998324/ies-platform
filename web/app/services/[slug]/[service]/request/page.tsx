@@ -25,13 +25,27 @@ export default function NewRequestPage({ params, searchParams }: PageProps<"/ser
 
 async function Content({ params, searchParams }: { params: Promise<{ slug: string; service: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug, service } = await params;
-  const edit = one(await searchParams, "edit");
+  const sp = await searchParams;
+  const edit = one(sp, "edit");
   const row = await getService(service);
   if (!row || row.category.slug !== slug) notFound();
   const { service: s, category: c } = row;
   const [form, user] = await Promise.all([getRequestForm(s.formKey), getCurrentUser()]);
 
-  let initial: Parameters<typeof RequestForm>[0]["initial"] = { deliveryMode: s.deliveryModes[0], governorate: user?.governorate ?? "" };
+  // قيم أولية من صندوق «ابدأ طلبك» (عبر /requests/start): المحافظة والمساحة — تُستعمل فقط إن كانت صالحة
+  // وكان في نموذج الخدمة حقل مساحة. العميل يراها ويعدّلها، والتحقق عند الإرسال كما هو.
+  const preGov = one(sp, "governorate");
+  const preArea = Number(one(sp, "area"));
+  const areaField = form.fields.find((f) => f.name === "area");
+  const preAnswers: Record<string, string> = {};
+  if (areaField && Number.isFinite(preArea) && preArea >= 1 && preArea <= 1_000_000) {
+    preAnswers.area = areaField.type === "number" ? String(Math.round(preArea)) : `${Math.round(preArea)} م²`;
+  }
+  let initial: Parameters<typeof RequestForm>[0]["initial"] = {
+    deliveryMode: s.deliveryModes[0],
+    governorate: preGov && governorates.some((g) => g.value === preGov) ? preGov : (user?.governorate ?? ""),
+    ...(Object.keys(preAnswers).length ? { answers: preAnswers } : {}),
+  };
   let requestId: string | undefined;
   if (edit) {
     const r = await getRequestRow(edit);

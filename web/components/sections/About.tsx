@@ -20,7 +20,7 @@ export default function About() {
 
       <div className="blueprint-grid relative bg-primary p-10 text-white md:p-14">
         <div>
-          <div className="flex size-14 items-center justify-center border border-khaki/60 text-khaki">
+          <div className="flex size-14 items-center justify-center border border-khaki/60 text-accent-text">
             <Compass aria-hidden className="size-7" strokeWidth={1.25} />
           </div>
           <h3 className="mt-8 text-2xl font-semibold">رؤيتنا</h3>

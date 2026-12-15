@@ -7,7 +7,7 @@ import { VerifiedBadge } from "@/components/market/bits";
 export function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
     <section id={id} className="scroll-mt-28 ies-card p-6 md:p-7">
-      <h2 className="flex items-center gap-3 text-lg font-semibold text-primary">
+      <h2 className="flex items-center gap-3 text-lg font-semibold text-heading">
         <span aria-hidden className="h-5 w-1 rounded-full bg-olive" />
         {title}
       </h2>
@@ -82,12 +82,12 @@ export function ProfileHero({
                 <img src={image.src} alt={image.alt} className={`size-full ${imageShape === "portrait" ? "object-cover" : "object-contain p-2"}`} />
               </span>
             ) : (
-              <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-khaki sm:size-24 sm:text-3xl">
+              <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-heading text-2xl font-bold text-beige-light sm:size-24 sm:text-3xl">
                 {initials}
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold leading-snug text-primary md:text-[34px]">
+              <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold leading-snug text-heading md:text-[34px]">
                 {name} <VerifiedBadge verified={verified} />
               </h1>
               <p className="mt-1 text-base text-muted">{subtitle}</p>
@@ -225,7 +225,7 @@ export function ContactBox({ accepting }: { accepting: boolean }) {
       <p className="mt-3 text-sm leading-7 text-muted">
         {accepting ? "اختر الخدمة وصف طلبك؛ يصل الطلب إلى كل مقدمي الخدمة المطابقين للخدمة والموقع ومنهم صاحب هذا الملف، فتقارن العروض وتختار. التواصل يتم داخل المنصة لحماية الطرفين." : "صاحب الملف أوقف استقبال الطلبات مؤقتاً."}
       </p>
-      <Link href="/services" className="mt-5 flex min-h-11 items-center justify-center rounded-sm bg-ies-gold px-4 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600 hover:text-ies-charcoal">
+      <Link href="/services" className="mt-5 flex min-h-11 items-center justify-center rounded-btn bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white">
         اختر الخدمة وابدأ الطلب
       </Link>
     </aside>
@@ -341,7 +341,7 @@ export function MobileRequestBar({ name, accepting }: { name: string; accepting:
         <p className="min-w-0 truncate text-xs text-muted">
           <span className="font-semibold text-charcoal">{name}</span> · {accepting ? "يستقبل الطلبات" : "متوقف مؤقتاً"}
         </p>
-        <a href="#request" className="inline-flex min-h-11 shrink-0 items-center rounded-sm bg-ies-gold px-4 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600">
+        <a href="#request" className="inline-flex min-h-11 shrink-0 items-center rounded-btn bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-strong">
           اطلب خدمة
         </a>
       </div>

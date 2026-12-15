@@ -7,12 +7,12 @@ const STAFF_PW = process.env.E2E_STAFF_PASSWORD ?? (() => { throw new Error("ا�
 import { spawn } from "node:child_process";
 import { assertPortFree, guardBrowser } from "../support/browser.mjs";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 
-const OUT = join(process.cwd(), process.argv[2]);
+const OUT = resolve(process.cwd(), process.argv[2]);
 const rnd = () => "078" + String(Math.floor(1e7 + Math.random() * 8.9e7)).slice(0, 8);
-const BASE = "http://localhost:3000";
+const BASE = process.env.E2E_BASE ?? "http://localhost:3000";
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const PORT = 9344;
 mkdirSync(OUT, { recursive: true });
@@ -37,7 +37,8 @@ ws.addEventListener("message", (e) => {
   if (m.method === "Runtime.exceptionThrown") consoleErrors.push(m.params.exceptionDetails?.exception?.description?.slice(0, 300));
   if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consoleErrors.push(m.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300));
 });
-const send = (method, params = {}) => new Promise((r) => { const i = ++mid; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+// مهلة 30 ث: رسالة CDP تضيع أثناء تحويل الصفحة كانت تعلّق التشغيل كله
+const send = (method, params = {}) => new Promise((r) => { const i = ++mid; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); setTimeout(() => { if (pending.delete(i)) r({ timeout: true }); }, 30000); });
 const ev = async (expr) => {
   const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
   if (r.result?.exceptionDetails) throw new Error("eval: " + r.result.exceptionDetails.exception?.description);
@@ -517,7 +518,7 @@ try {
     const WEB = process.env.E2E_WEB_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..");
     const man = JSON.parse(readFileSync(join(WEB, ".next", "dev", "server", "server-reference-manifest.json"), "utf8"));
     const AID = {};
-    for (const [id, v] of Object.entries(man.node)) if (v.filename === "lib/actions/agreements.ts") AID[v.exportedName] = id;
+    for (const [id, v] of Object.entries(man.node)) if ((v.filename || "").replaceAll("\\", "/").endsWith("lib/actions/agreements.ts")) AID[v.exportedName] = id;
     const parse = (t) => {
       const line = t.split("\n").find((l) => l.startsWith("1:{"));
       try { return line ? JSON.parse(line.slice(2)) : { raw: t.slice(-200) }; } catch { return { raw: line }; }
@@ -599,7 +600,7 @@ try {
     const actId = (name) => {
       if (!ACT[name]) {
         const man = JSON.parse(readFileSync(join(WEB, ".next", "dev", "server", "server-reference-manifest.json"), "utf8"));
-        for (const [id, v] of Object.entries(man.node)) if (["lib/actions/workspace.ts", "lib/actions/agreements.ts"].includes(v.filename)) ACT[v.exportedName] = id;
+        for (const [id, v] of Object.entries(man.node)) if (["lib/actions/workspace.ts", "lib/actions/agreements.ts"].some((x) => (v.filename || "").replaceAll("\\", "/").endsWith(x))) ACT[v.exportedName] = id;
       }
       return ACT[name];
     };

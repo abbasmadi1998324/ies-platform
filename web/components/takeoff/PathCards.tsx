@@ -35,7 +35,7 @@ export default function PathCards({ headingId }: { headingId?: string }) {
         <li key={p.key}>
           <Link href={p.href} className="group relative flex h-full flex-col overflow-hidden ies-card p-6 transition-[border-color,box-shadow] hover:border-khaki hover:shadow-md md:p-7">
             <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-olive opacity-0 transition-opacity group-hover:opacity-100" />
-            <span className="flex size-14 items-center justify-center rounded-xl bg-primary text-khaki transition-colors group-hover:bg-primary-strong group-hover:text-white">
+            <span className="flex size-14 items-center justify-center rounded-md bg-sky text-primary transition-colors group-hover:bg-primary group-hover:text-white">
               <p.icon aria-hidden className="size-6" strokeWidth={1.5} />
             </span>
             <span className="mt-5 text-lg font-bold text-charcoal">{p.title}</span>

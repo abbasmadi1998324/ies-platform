@@ -285,7 +285,7 @@ function TermsDoc({
   after?: React.ReactNode;
 }) {
   const t = v.terms;
-  const head = { inforce: "bg-primary text-white", pending: "bg-gold-soft text-charcoal border-b border-khaki/60", draft: "bg-surface-2 text-charcoal border-b border-line" }[tone];
+  const head = { inforce: "on-deep", pending: "bg-gold-soft text-charcoal border-b border-khaki/60", draft: "bg-surface-2 text-charcoal border-b border-line" }[tone];
   const Icon = tone === "inforce" ? CheckCircle2 : tone === "pending" ? CircleDashed : FileSignature;
   return (
     <article className="ies-card overflow-hidden" aria-labelledby={id}>
@@ -340,7 +340,7 @@ function TermsDoc({
         <div>
           <h3 className="text-xs font-semibold text-muted">مراحل التنفيذ</h3>
           {t.milestones.length ? (
-            <div className="mt-2 overflow-x-auto rounded-lg border border-line">
+            <div tabIndex={0} role="region" aria-label="جدول مراحل التنفيذ" className="mt-2 overflow-x-auto rounded-lg border border-line">
               <table className="w-full min-w-[22rem] text-sm">
                 <tbody>
                   {t.milestones.map((m, i) => (

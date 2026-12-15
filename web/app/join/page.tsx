@@ -7,7 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import CommissionNote from "@/components/market/CommissionNote";
 
 export const metadata: Metadata = {
-  title: "انضم كمقدم خدمة",
+  title: "الانضمام كمقدّم خدمة",
   description: "انضم إلى المنصة كمهندس مستقل أو كمكتب أو شركة هندسية: الشروط والخطوات والعمولة.",
   alternates: { canonical: "/join" },
 };
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <>
-      <PageHeader crumbs={[{ label: "الرئيسية", href: "/" }, { label: "انضم كمقدم خدمة" }]} title="انضم كمقدم خدمة" description="المنصة سوق للخدمات الهندسية في العراق: يصلك الطلب، تقدم عرضك، ثم تتفق وتنفّذ وتسلّم العمل من مساحة عمل واحدة." />
+      <PageHeader crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الانضمام كمقدّم خدمة" }]} title="الانضمام كمقدّم خدمة" description="المنصة سوق للخدمات الهندسية في العراق: يصلك الطلب، تقدم عرضك، ثم تتفق وتنفّذ وتسلّم العمل من مساحة عمل واحدة." />
       <div className="mx-auto max-w-5xl space-y-10 px-5 py-10 sm:px-6 md:py-12">
         {/* كيف تعمل المنصة لمقدم الخدمة — من نص الصفحة نفسه */}
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="كيف تعمل المنصة لمقدم الخدمة">
@@ -43,26 +43,26 @@ export default function JoinPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <section id="engineer" className="flex scroll-mt-24 flex-col ies-card p-6 md:p-7">
             <IconTile icon={HardHat} size="lg" />
-            <h2 className="mt-4 text-lg font-semibold text-primary">مهندس مستقل</h2>
+            <h2 className="mt-4 text-lg font-semibold text-heading">مهندس مستقل</h2>
             <ol className="mb-6 mt-5 space-y-3 text-sm leading-7 text-muted [counter-reset:s] [&>li]:relative [&>li]:ps-10 [&>li]:[counter-increment:s] [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-0.5 [&>li]:before:flex [&>li]:before:size-7 [&>li]:before:items-center [&>li]:before:justify-center [&>li]:before:rounded-full [&>li]:before:bg-gold-soft [&>li]:before:text-xs [&>li]:before:font-bold [&>li]:before:text-gold-ink [&>li]:before:ring-1 [&>li]:before:ring-khaki/60 [&>li]:before:content-[counter(s)]">
               <li>إنشاء حساب برقم الهاتف وكلمة مرور.</li>
               <li>استكمال الملف المهني: التخصص، المحافظة، الشهادة والخبرة، البرامج.</li>
               <li>اختيار خدمتين على الأقل من أقسام المنصة — لا يُفعَّل الملف قبل ذلك.</li>
               <li>رفع وثائق التحقق (هوية النقابة أو الشهادة). الخدمات الإنشائية وما يتطلب أهلية قانونية لا تظهر إلا بعد التحقق.</li>
             </ol>
-            <Link href="/register?type=engineer" className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-sm bg-ies-gold px-6 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600 hover:text-ies-charcoal">
+            <Link href="/register?type=engineer" className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-btn bg-ies-gold px-6 text-sm font-semibold text-heading transition-colors hover:bg-ies-gold600 hover:text-heading">
               سجّل كمهندس
             </Link>
           </section>
           <section id="company" className="flex scroll-mt-24 flex-col ies-card p-6 md:p-7">
             <IconTile icon={Building2} size="lg" />
-            <h2 className="mt-4 text-lg font-semibold text-primary">مكتب أو شركة هندسية أو مقاولات</h2>
+            <h2 className="mt-4 text-lg font-semibold text-heading">مكتب أو شركة هندسية أو مقاولات</h2>
             <ol className="mb-6 mt-5 space-y-3 text-sm leading-7 text-muted [counter-reset:s] [&>li]:relative [&>li]:ps-10 [&>li]:[counter-increment:s] [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-0.5 [&>li]:before:flex [&>li]:before:size-7 [&>li]:before:items-center [&>li]:before:justify-center [&>li]:before:rounded-full [&>li]:before:bg-gold-soft [&>li]:before:text-xs [&>li]:before:font-bold [&>li]:before:text-gold-ink [&>li]:before:ring-1 [&>li]:before:ring-khaki/60 [&>li]:before:content-[counter(s)]">
               <li>حساب مدير الشركة، ثم ملف الشركة: النوع، التخصصات، المحافظة، الخدمات.</li>
               <li>إضافة أعضاء الفريق بأدوار: مدير مشاريع، مهندس، مسؤول طلبات، محاسب.</li>
               <li>رفع وثائق التسجيل للتحقق.</li>
             </ol>
-            <Link href="/register?type=company" className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-sm bg-ies-gold px-6 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600 hover:text-ies-charcoal">
+            <Link href="/register?type=company" className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-btn bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white">
               سجّل شركتك
             </Link>
           </section>
@@ -74,7 +74,7 @@ export default function JoinPage() {
           </Suspense>
         </section>
         <p className="text-sm text-muted">
-          لديك سؤال؟ <Link href="/#faq" className="underline hover:text-charcoal">الأسئلة الشائعة</Link>
+          للاستفسار: خدمة العملاء <a href="tel:+9647752042998" dir="ltr" className="font-label underline hover:text-charcoal">0775 204 2998</a>، أو صفحة <Link href="/about" className="underline hover:text-charcoal">عن المنصة</Link>.
         </p>
       </div>
     </>

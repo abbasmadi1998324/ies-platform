@@ -33,9 +33,9 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
         <label className="relative flex-1">
           <span className="sr-only">كلمة البحث</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-muted" />
-          <input name="q" defaultValue={q} autoFocus placeholder="مثال: تصميم إنشائي، إشراف، حصر كميات، تكييف" className="w-full rounded-sm border border-line bg-white py-3 pr-11 pl-3 focus:border-ies-gold focus:ring-4 focus:ring-gold/15 focus:outline-none" />
+          <input name="q" defaultValue={q} autoFocus placeholder="مثال: تصميم إنشائي، إشراف، حصر كميات، تكييف" className="w-full rounded-sm border border-line bg-white py-3 pr-11 pl-3 focus:border-heading focus:ring-2 focus:ring-heading focus:outline-none" />
         </label>
-        <button type="submit" className="rounded-sm bg-ies-gold px-6 font-semibold text-ies-charcoal transition hover:bg-ies-gold600 hover:text-ies-charcoal">
+        <button type="submit" className="rounded-btn bg-primary px-6 font-semibold text-white transition hover:bg-primary-strong hover:text-white">
           بحث
         </button>
       </form>
@@ -47,7 +47,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
         <>
           {services.length > 0 && (
             <section>
-              <h2 className="mb-4 text-lg font-semibold text-primary">الخدمات ({services.length})</h2>
+              <h2 className="mb-4 text-lg font-semibold text-heading">الخدمات ({services.length})</h2>
               <ul className="grid gap-px overflow-hidden rounded-lg border border-line bg-line shadow-xs sm:grid-cols-2 lg:grid-cols-3">
                 {services.map((s) => (
                   <li key={s.slug} className="bg-white">
@@ -62,7 +62,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
           )}
           {engineers.length + companies.length > 0 && (
             <section>
-              <h2 className="mb-4 text-lg font-semibold text-primary">مقدمو الخدمة ({engineers.length + companies.length})</h2>
+              <h2 className="mb-4 text-lg font-semibold text-heading">مقدمو الخدمة ({engineers.length + companies.length})</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {engineers.map((e) => (
                   <ProviderCard key={e.slug} p={engineerCard(e)} />

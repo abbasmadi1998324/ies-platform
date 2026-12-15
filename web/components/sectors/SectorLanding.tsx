@@ -59,7 +59,7 @@ export default function SectorLanding({
                   <span className="border border-secondary/30 bg-accent-soft px-2 py-0.5 text-xs text-secondary-ink rounded-full">متاح جزئياً</span>
                 )}
               </div>
-              <h1 className="mt-6 text-3xl font-semibold leading-snug text-primary md:text-5xl md:leading-tight">{headline}</h1>
+              <h1 className="mt-6 text-3xl font-semibold leading-snug text-heading md:text-5xl md:leading-tight">{headline}</h1>
               <p className="mt-5 max-w-2xl text-base leading-8 text-muted md:text-lg md:leading-9">{intro}</p>
             </div>
           </div>
@@ -166,12 +166,12 @@ export default function SectorLanding({
       <section className="border-t border-line bg-surface-2">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-primary">في الأثناء، المنصة تعمل لمشروعك</h2>
-            <p className="mt-2 text-sm leading-7 text-muted">أدوات IES المجانية والسوق الهندسي متاحان الآن بالحساب نفسه.</p>
+            <h2 className="text-xl font-semibold text-heading">في الأثناء، المنصة تعمل لمشروعك</h2>
+            <p className="mt-2 text-sm leading-7 text-muted">الأدوات الهندسية والسوق الهندسي متاحان بالحساب نفسه.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/tools" className="inline-flex min-h-11 items-center rounded-sm bg-gold px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white">
-              الأدوات المجانية
+              الأدوات الهندسية
             </Link>
             <Link href="/services" className="inline-flex min-h-11 items-center rounded-sm border border-primary px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-primary-strong hover:text-white">
               السوق الهندسي

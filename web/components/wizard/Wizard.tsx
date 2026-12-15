@@ -368,7 +368,7 @@ export default function Wizard(props: Props) {
   const renderStep = (st: (typeof steps)[number], n: number) => (
         <div key={st.key} id={`step-${st.key}`} className="relative scroll-mt-24 ies-card p-5 md:p-8">
           <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold" />
-          <h2 className="text-xl font-semibold text-primary">{single && <span className="me-2 text-khaki tabular-nums">{String(n + 1).padStart(2, "0")}</span>}{st.title}</h2>
+          <h2 className="text-xl font-semibold text-heading">{single && <span className="me-2 text-accent-text tabular-nums">{String(n + 1).padStart(2, "0")}</span>}{st.title}</h2>
           {st.description && <p className="mt-2 text-sm leading-7 text-muted">{st.description}</p>}
           {st.key !== "review" && contactHere(st) && <div className="mt-6">{contactBlock}</div>}
   
@@ -411,7 +411,7 @@ export default function Wizard(props: Props) {
         <nav aria-label="أقسام الطلب" className="mb-6 flex flex-wrap gap-2">
           {steps.map((st, n) => (
             <a key={st.key} href={`#step-${st.key}`} className="rounded-sm border border-line bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary hover:text-charcoal">
-              <span className="me-1 tabular-nums text-khaki">{String(n + 1).padStart(2, "0")}</span>
+              <span className="me-1 tabular-nums text-accent-text">{String(n + 1).padStart(2, "0")}</span>
               {st.title}
             </a>
           ))}

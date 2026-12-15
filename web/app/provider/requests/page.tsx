@@ -89,7 +89,7 @@ async function Mine({ identity }: { identity: NonNullable<Awaited<ReturnType<typ
   const rows = await listMyProposals(identity);
   if (!rows.length) return <EmptyState title="لم تقدّم عروضاً بعد" />;
   return (
-    <div className="overflow-x-auto ies-card">
+    <div tabIndex={0} role="region" aria-label="جدول عروضي على الطلبات" className="overflow-x-auto ies-card">
       <table className="ies-table-stack w-full md:min-w-[640px] text-sm">
         <thead className="border-b border-line bg-surface text-xs text-muted">
           <tr>

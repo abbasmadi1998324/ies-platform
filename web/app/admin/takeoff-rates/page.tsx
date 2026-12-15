@@ -55,7 +55,7 @@ async function Rates() {
         if (!list.length) return null;
         return (
           <section key={c} aria-labelledby={`cat-${c}`}>
-            <h2 id={`cat-${c}`} className="mb-3 flex items-center gap-2 text-base font-semibold text-primary">
+            <h2 id={`cat-${c}`} className="mb-3 flex items-center gap-2 text-base font-semibold text-heading">
               <span aria-hidden className="h-4 w-1 bg-ies-gold" />
               {rateCategoryTitles[c]}
             </h2>
@@ -72,7 +72,7 @@ async function Rates() {
         );
       })}
       <section aria-labelledby="hist">
-        <h2 id="hist" className="mb-3 text-base font-semibold text-primary">
+        <h2 id="hist" className="mb-3 text-base font-semibold text-heading">
           آخر التعديلات
         </h2>
         {history.length ? (

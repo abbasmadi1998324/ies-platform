@@ -51,7 +51,7 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
           </>
         }
         actions={
-          <a href="#request" className="inline-flex min-h-11 items-center rounded-sm bg-ies-gold px-5 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600">
+          <a href="#request" className="inline-flex min-h-11 items-center rounded-btn bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong">
             اطلب خدمة
           </a>
         }

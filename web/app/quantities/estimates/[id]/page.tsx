@@ -105,7 +105,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
         </Block>
 
         <Block n={2} title={v2 ? "الطوابق وفضاءات المخطط المعماري" : "مساحات الطوابق"}>
-          <div className="overflow-x-auto border border-line">
+          <div tabIndex={0} role="region" aria-label="جدول الطوابق والمساحات" className="overflow-x-auto border border-line">
             <table className="w-full min-w-[420px] text-sm">
               <thead className="bg-sand text-xs text-charcoal">
                 <tr>
@@ -137,7 +137,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
                 {d.extraction ? `اقتُرح آلياً من المخطط (${d.extraction.count} فضاء) ثم راجعه المستخدم. ` : "أُدخل يدوياً من المخطط. "}
                 السطور الموسومة «آلي» لم يعدّلها المستخدم. يخضع الجدول لمراجعة فريق المنصة عند طلب الاعتماد.
               </p>
-              <div className="overflow-x-auto border border-info/25">
+              <div tabIndex={0} role="region" aria-label="جدول الفضاءات المستخرجة من المخطط" className="overflow-x-auto border border-info/25">
                 <table className="w-full min-w-[560px] text-sm">
                   <thead className="bg-info-soft text-xs text-info">
                     <tr>
@@ -198,7 +198,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
 
         <Block n={6} title="معدلات الاستهلاك المستخدمة">
           <p className="mb-3 text-xs leading-6 text-muted">لقطة من مكتبة المعدلات لحظة إصدار التقرير — لا تتغير بتعديل المكتبة لاحقاً.</p>
-          <div className="overflow-x-auto border border-line">
+          <div tabIndex={0} role="region" aria-label="جدول معدلات الاستهلاك المستخدمة" className="overflow-x-auto border border-line">
             <table className="w-full min-w-[760px] text-xs">
               <thead className="bg-sand text-charcoal">
                 <tr>
@@ -257,7 +257,7 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
 function Block({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`b-${n}`}>
-      <h2 id={`b-${n}`} className="mb-4 flex items-center gap-3 text-lg font-semibold text-primary">
+      <h2 id={`b-${n}`} className="mb-4 flex items-center gap-3 text-lg font-semibold text-heading">
         <span aria-hidden className="flex size-7 items-center justify-center bg-primary text-xs text-white tabular-nums">
           {n}
         </span>

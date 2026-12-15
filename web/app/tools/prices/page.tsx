@@ -16,7 +16,7 @@ import { GOVERNORATE_AR } from "@/lib/tools/shared/labels";
 import { fmtNum } from "@/lib/tools/shared/units";
 
 /** مؤشر أسعار مواد البناء — مخفي من القوائم حتى موافقة المالك؛ قبلها يظهر للإدارة فقط كمعاينة */
-export const metadata: Metadata = { title: "مؤشر أسعار مواد البناء | أدوات IES", robots: { index: false } };
+export const metadata: Metadata = { title: "مؤشر أسعار مواد البناء | الأدوات الهندسية", robots: { index: false } };
 
 export default function PricesPage({ searchParams }: PageProps<"/tools/prices">) {
   return (
@@ -24,7 +24,7 @@ export default function PricesPage({ searchParams }: PageProps<"/tools/prices">)
       <PageHeader
         title="مؤشر أسعار مواد البناء"
         description="السعر الوسيط لكل مادة في كل محافظة من التقارير الحديثة، مع حالته واتجاهه وتاريخ آخر تحديث. السعر القديم لا يُعرض ويظهر «قيد التحديث»."
-        crumbs={[{ label: "أدوات IES", href: "/tools" }, { label: "مؤشر الأسعار" }]}
+        crumbs={[{ label: "الأدوات الهندسية", href: "/tools" }, { label: "مؤشر الأسعار" }]}
       />
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <Suspense fallback={<Loading />}>
@@ -65,7 +65,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
         )}
       </div>
       <GovernoratePicker current={gov} basePath="/tools/prices" />
-      <h2 className="text-lg font-semibold text-primary">{GOVERNORATE_AR[gov]}</h2>
+      <h2 className="text-lg font-semibold text-heading">{GOVERNORATE_AR[gov]}</h2>
       <PriceTable table={table} governorate={gov} cfg={cfg.data} />
       <p className="text-xs leading-6 text-muted">
         السعر = الوسيط لآخر {pi.window_days} يوماً بعد استبعاد الشاذ. «موثّق»: {pi.verified_min_reports} تقارير أو أكثر منها {pi.verified_min_suppliers} مورد موثّق على الأقل. «استرشادي»: أقل من ذلك. السعر الأقدم من {pi.stale_days} يوماً يظهر «قيد التحديث». الاتجاه مقارنة بالـ{pi.trend_window_days} يوماً السابقة.

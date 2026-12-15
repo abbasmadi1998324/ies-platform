@@ -31,7 +31,7 @@ export function GovernoratePicker({ current, basePath }: { current: Governorate;
 export default function PriceTable({ table, governorate, cfg, detailed = false }: { table: SummaryTable; governorate: Governorate; cfg: ToolConfig; detailed?: boolean }) {
   const row = table[governorate] ?? {};
   return (
-    <div className="overflow-x-auto ies-card">
+    <div tabIndex={0} role="region" aria-label="جدول أسعار المواد" className="overflow-x-auto ies-card">
       <table className="w-full min-w-[40rem] text-sm" data-testid="price-table">
         <thead className="bg-ies-paper text-start text-xs text-muted">
           <tr>

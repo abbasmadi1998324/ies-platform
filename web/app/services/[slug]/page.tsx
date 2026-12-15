@@ -47,7 +47,7 @@ async function Category({ params }: { params: Promise<{ slug: string }> }) {
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الخدمات", href: "/services" }, { label: category.name }]}
         title={
           <span className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-lg bg-primary text-khaki">
+            <span className="flex size-11 items-center justify-center rounded-md bg-sky text-primary">
               <CategoryIcon name={category.icon} className="size-5" />
             </span>
             {category.name}
@@ -65,7 +65,7 @@ async function Category({ params }: { params: Promise<{ slug: string }> }) {
           {[...groups.entries()].map(([g, list]) => (
             <section key={g || "all"} aria-label={g || category.name}>
               {g && (
-                <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold text-primary">
+                <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold text-heading">
                   <span aria-hidden className="h-5 w-1 rounded-full bg-olive" />
                   {g}
                 </h2>

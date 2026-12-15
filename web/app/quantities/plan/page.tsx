@@ -42,7 +42,7 @@ async function RecentPlans() {
   if (!recent.length) return null;
   return (
     <section aria-labelledby="recent-title">
-      <h2 id="recent-title" className="mb-3 text-base font-semibold text-primary">
+      <h2 id="recent-title" className="mb-3 text-base font-semibold text-heading">
         مخططاتك الأخيرة
       </h2>
       <ul className="ies-card divide-y divide-line">

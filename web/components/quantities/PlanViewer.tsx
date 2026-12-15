@@ -7,7 +7,7 @@ import { scaleMethodLabels, verifyWithDims, type ScaleCandidate } from "@/lib/qu
 import type { PlanView } from "@/lib/quantities/plan/view";
 import type { ExtractResult } from "@/lib/quantities/extract";
 import ExtractPanel from "./ExtractPanel";
-import { drawExtraction, elKindLabels, overlayElements, type ElKind } from "./extractOverlay";
+import { canvasFont, drawExtraction, elKindLabels, overlayElements, type ElKind } from "./extractOverlay";
 import { btn, inputClass } from "@/components/ui/controls";
 
 /**
@@ -176,7 +176,7 @@ export default function PlanViewer({ planId }: { planId: string }) {
       ctx.save();
       ctx.translate(t.x, t.y);
       ctx.rotate(t.rot);
-      ctx.font = `${t.h}px "IBM Plex Sans Arabic", sans-serif`;
+      ctx.font = `${t.h}px ${canvasFont()}`;
       ctx.fillText(t.s, 0, 0);
       ctx.restore();
     }
@@ -209,7 +209,7 @@ export default function PlanViewer({ planId }: { planId: string }) {
       if (label) {
         ctx.save();
         ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
-        ctx.font = `bold ${13 * px}px "IBM Plex Sans Arabic", sans-serif`;
+        ctx.font = `bold ${13 * px}px ${canvasFont()}`;
         const w = ctx.measureText(label).width + 8 * px;
         ctx.fillStyle = "rgba(255,255,255,0.92)";
         ctx.fillRect(-w / 2, -18 * px, w, 16 * px);
@@ -500,7 +500,7 @@ export default function PlanViewer({ planId }: { planId: string }) {
 
         <aside className="space-y-4">
           <section className="ies-card space-y-3 p-4" aria-labelledby="scale-title">
-            <h2 id="scale-title" className="text-base font-semibold text-primary">
+            <h2 id="scale-title" className="text-base font-semibold text-heading">
               المقياس
             </h2>
             {active ? (
@@ -592,7 +592,7 @@ export default function PlanViewer({ planId }: { planId: string }) {
           {measures.length > 0 && (
             <section className="ies-card space-y-2 p-4" aria-labelledby="measures-title">
               <div className="flex items-center justify-between">
-                <h2 id="measures-title" className="text-base font-semibold text-primary">
+                <h2 id="measures-title" className="text-base font-semibold text-heading">
                   القياسات
                 </h2>
                 <button type="button" className={btn.ghost} onClick={() => setMeasures([])}>
@@ -609,7 +609,7 @@ export default function PlanViewer({ planId }: { planId: string }) {
 
           {view && view.layers.length > 0 && (
             <section className="ies-card space-y-2 p-4" aria-labelledby="layers-title">
-              <h2 id="layers-title" className="flex items-center gap-2 text-base font-semibold text-primary">
+              <h2 id="layers-title" className="flex items-center gap-2 text-base font-semibold text-heading">
                 <Layers aria-hidden className="size-4" /> الطبقات ({view.layers.length})
               </h2>
               <label className="flex items-center gap-2 text-sm">

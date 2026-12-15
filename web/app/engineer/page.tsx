@@ -32,16 +32,16 @@ async function EngineerRequests() {
   return (
     <div className="space-y-10">
       <section>
-        <h2 className="mb-3 text-sm font-semibold text-primary">قيد العمل ({working.length})</h2>
+        <h2 className="mb-3 text-sm font-semibold text-heading">قيد العمل ({working.length})</h2>
         <RequestsTable rows={working} viewer="engineer" empty="لا توجد مهام قيد العمل حالياً." />
       </section>
       <section>
-        <h2 className="mb-3 text-sm font-semibold text-primary">بانتظار الجودة أو التسليم ({waiting.length})</h2>
+        <h2 className="mb-3 text-sm font-semibold text-heading">بانتظار الجودة أو التسليم ({waiting.length})</h2>
         <RequestsTable rows={waiting} viewer="engineer" empty="لا شيء هنا." />
       </section>
       {closed.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-primary">المنجزة ({closed.length})</h2>
+          <h2 className="mb-3 text-sm font-semibold text-heading">المنجزة ({closed.length})</h2>
           <RequestsTable rows={closed} viewer="engineer" empty="" />
         </section>
       )}

@@ -1,17 +1,20 @@
 import type { ReactNode } from "react";
 
 /** شارة نصية موحّدة. اللون لا يحمل المعنى وحده: النص دائماً ظاهر */
-export type BadgeTone = "neutral" | "gold" | "info" | "ok" | "warn" | "danger" | "soon" | "dark";
+export type BadgeTone = "neutral" | "gold" | "blue" | "info" | "ok" | "warn" | "danger" | "soon" | "dark";
 
 const tones: Record<BadgeTone, string> = {
-  neutral: "border-line bg-white text-muted",
-  gold: "border-ies-gold/40 bg-ies-gold100 text-ies-gold700",
+  neutral: "border-line bg-card text-muted",
+  /** بيجية: «مجاني» — #F5EFE6 بنص #7A6240 */
+  gold: "border-join-line bg-beige-soft text-accent-text",
+  /** زرقاء: «موثّق» — #EEF4FB بنص #1D4E89 */
+  blue: "border-primary/15 bg-sky text-primary",
   info: "border-info/20 bg-info-soft text-info",
   ok: "border-ok/20 bg-ok-soft text-ok",
   warn: "border-warn/20 bg-warn-soft text-warn",
   danger: "border-danger/20 bg-danger-soft text-danger",
   soon: "border-dashed border-gray/40 bg-surface-2 text-muted",
-  dark: "border-ies-ink bg-ies-ink text-white",
+  dark: "border-heading bg-heading text-white",
 };
 
 export default function Badge({ children, tone = "neutral", dot = false, className = "" }: { children: ReactNode; tone?: BadgeTone; dot?: boolean; className?: string }) {

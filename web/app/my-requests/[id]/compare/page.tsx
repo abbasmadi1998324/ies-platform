@@ -89,7 +89,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         {list.length === 0 ? (
           <p className="text-sm text-muted">لا توجد عروض للمقارنة.</p>
         ) : (
-          <div className="overflow-x-auto ies-card">
+          <div tabIndex={0} role="region" aria-label="جدول مقارنة العروض" className="overflow-x-auto ies-card">
             <table className="w-full min-w-[640px] text-sm" data-testid="compare-table">
               <thead>
                 <tr className="bg-sand">

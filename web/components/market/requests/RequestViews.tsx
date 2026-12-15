@@ -36,7 +36,7 @@ export function Section({ title, children, actions, id }: { title: string; child
   return (
     <section className="ies-card" aria-labelledby={id}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-        <h2 id={id} className="text-base font-semibold text-primary">
+        <h2 id={id} className="text-base font-semibold text-heading">
           {title}
         </h2>
         {actions}
@@ -175,12 +175,12 @@ export function RequestJourney({ status }: { status: RequestStatus }) {
               <span className={`block h-1.5 rounded-full ${done ? "bg-olive" : now ? (status === "disputed" ? "bg-danger" : "bg-khaki") : "bg-beige"}`} />
               <span className="mt-2.5 flex items-center gap-1.5">
                 <span
-                  className={`hidden size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold sm:flex ${done ? "bg-olive text-white" : now ? "bg-primary text-white" : "bg-beige text-muted"}`}
+                  className={`hidden size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold sm:flex ${done ? "bg-olive text-white" : now ? "bg-primary text-white" : "bg-beige text-muted"}`}
                   aria-hidden
                 >
                   {i + 1}
                 </span>
-                <span className={`truncate text-[11px] font-semibold sm:text-xs ${done || now ? "text-charcoal" : "text-muted"}`}>{s.label}</span>
+                <span className={`truncate text-xs font-semibold  ${done || now ? "text-charcoal" : "text-muted"}`}>{s.label}</span>
               </span>
             </li>
           );

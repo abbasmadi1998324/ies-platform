@@ -60,7 +60,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={`ابحث في ${total} خدمة… مثال: مخطط، إشراف، كهرباء`}
-            className="min-h-12 w-full rounded-lg border border-line bg-surface-2 py-3 pr-12 pl-12 text-base transition-colors focus:border-ies-gold focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold/15"
+            className="min-h-12 w-full rounded-lg border border-line bg-surface-2 py-3 pr-12 pl-12 text-base transition-colors focus:border-heading focus:bg-white focus:outline-none focus:ring-2 focus:ring-heading"
           />
           {q && (
             <button type="button" onClick={() => setQ("")} className="absolute top-1/2 left-2 flex size-9 -translate-y-1/2 items-center justify-center text-muted hover:text-charcoal" aria-label="مسح البحث">
@@ -135,7 +135,7 @@ export default function ServiceFinder({ categories }: { categories: FinderCatego
           {categories.map((c) => (
             <section key={c.id} className="flex flex-col ies-card" aria-labelledby={`cat-${c.slug}`}>
               <Link href={`/services/${c.slug}`} className="group flex items-start gap-4 rounded-t-lg border-b border-line p-6 transition-colors hover:bg-sand/50">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-khaki">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-sky text-primary">
                   <CategoryIcon name={c.icon} />
                 </span>
                 <span>

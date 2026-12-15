@@ -44,7 +44,7 @@ export function DesignStageTracker({ stage, visited }: { stage: DesignStage; vis
           >
             <span
               aria-hidden
-              className={`mt-0.5 flex size-4 shrink-0 items-center justify-center text-[10px] tabular-nums ${current ? "bg-gold text-white" : done ? "bg-primary text-white" : "border border-line"}`}
+              className={`mt-0.5 flex size-4 shrink-0 items-center justify-center text-xs tabular-nums ${current ? "bg-gold text-white" : done ? "bg-primary text-white" : "border border-line"}`}
             >
               {done ? <Check className="size-3" strokeWidth={3} /> : i + 1}
             </span>

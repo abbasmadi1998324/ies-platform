@@ -11,7 +11,7 @@ export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
     <section className="blueprint-grid flex min-h-[75vh] items-center justify-center px-6 py-16">
       <div className="relative w-full max-w-md ies-card p-7 md:p-9">
         <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold" />
-        <h1 className="text-2xl font-semibold text-primary">أهلاً بك</h1>
+        <h1 className="text-2xl font-semibold text-heading">أهلاً بك</h1>
         <p className="mt-2 text-sm leading-7 text-muted">خطوة أخيرة: عرّفنا باسمك ليتمكن فريق المنصة من التواصل معك.</p>
         <div className="mt-8">
           <Suspense fallback={<Loading />}>

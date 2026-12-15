@@ -24,7 +24,7 @@ const money = (n: number) => n.toLocaleString("en-US");
 const baghdad = new Intl.DateTimeFormat("ar-IQ-u-nu-latn", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Baghdad" });
 
 const EXTRA_CSS = `
-.hash { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 8.5pt; color: #444; word-break: break-all; }
+.hash { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; font-size: 9pt; color: #444; word-break: break-all; }
 .approvals td { width: 50%; vertical-align: top; padding: 8px 12px; border: 1px solid #CFC9BD; }
 .approvals { width: 100%; border-collapse: collapse; }
 `;

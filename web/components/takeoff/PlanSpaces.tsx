@@ -251,7 +251,7 @@ export default function PlanSpaces({
                 </div>
                 {err(`spaces.floor.${f.id}`) && <p className="text-xs text-danger">{err(`spaces.floor.${f.id}`)}</p>}
                 {rows.length > 0 && (
-                  <div className="overflow-x-auto border border-line" key={rowsKey}>
+                  <div tabIndex={0} role="region" aria-label="جدول فضاءات الطابق" className="overflow-x-auto border border-line" key={rowsKey}>
                     <table className="w-full min-w-[640px] text-sm">
                       <thead className="bg-info-soft text-xs text-info">
                         <tr>

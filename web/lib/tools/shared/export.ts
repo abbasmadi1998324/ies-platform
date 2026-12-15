@@ -34,23 +34,23 @@ export async function renderToolDocument(opts: { title: string; subtitle?: strin
 ${fontCss}
 @page{size:A4}
 *{box-sizing:border-box}
-body{font-family:"Plex Arabic",Tahoma,sans-serif;color:#222222;font-size:9.5pt;line-height:1.7;margin:0}
+body{font-family:"Plex Arabic",Tahoma,sans-serif;color:#222222;font-size:10.5pt;line-height:1.7;margin:0}
 .head{border-bottom:2px solid #16181B;padding-bottom:4mm;margin-bottom:5mm;display:flex;justify-content:space-between;align-items:flex-end;gap:6mm}
 .brand{font-weight:700;color:#16181B;font-size:11pt}.brand span{color:#C6A45C}
 h1{font-size:16pt;margin:0 0 1mm;color:#16181B}
-h2{font-size:12pt;margin:7mm 0 3mm;padding-inline-start:3mm;border-inline-start:3px solid #C6A45C;break-after:avoid;color:#16181B}
+h2{font-size:13pt;margin:7mm 0 3mm;padding-inline-start:3mm;border-inline-start:3px solid #C6A45C;break-after:avoid;color:#16181B}
 .muted{color:#6b6b6b}
-.badge{display:inline-block;border:1px solid #C6A45C;background:#F7F4EE;color:#7F6427;padding:0.6mm 3mm;border-radius:10mm;font-weight:700;font-size:8.5pt}
+.badge{display:inline-block;border:1px solid #C6A45C;background:#F7F4EE;color:#7F6427;padding:0.6mm 3mm;border-radius:10mm;font-weight:700;font-size:9pt}
 .meta{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid #e3e3e3;margin:0 0 3mm}
-.meta div{padding:1.6mm 3mm;border-bottom:1px solid #eee}.meta dt{color:#6b6b6b;font-size:8pt}.meta dd{margin:0}
+.meta div{padding:1.6mm 3mm;border-bottom:1px solid #eee}.meta dt{color:#6b6b6b;font-size:9pt}.meta dd{margin:0}
 .note{border:1px solid #C6A45C;background:#F7F4EE;padding:2.5mm 4mm;margin:2mm 0}
-table{width:100%;border-collapse:collapse;margin:2mm 0;font-size:8.5pt}
+table{width:100%;border-collapse:collapse;margin:2mm 0;font-size:9.5pt}
 caption{text-align:start;font-weight:700;padding:1mm 0}
 th{background:#F7F4EE;text-align:start;font-weight:700;padding:1.6mm 2mm;border:1px solid #ddd}
 td{padding:1.4mm 2mm;border:1px solid #e3e3e3;vertical-align:top}
 tr{break-inside:avoid}
 .num{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;white-space:nowrap}
-.foot{margin-top:8mm;border-top:1px solid #ddd;padding-top:3mm;font-size:8pt;color:#6b6b6b}
+.foot{margin-top:8mm;border-top:1px solid #ddd;padding-top:3mm;font-size:9pt;color:#6b6b6b}
 </style></head><body>
 <div class="head"><div><div class="brand">${esc(brand.short)} <span>·</span> ${esc(brand.name)}</div><h1>${esc(opts.title)}</h1>${opts.subtitle ? `<div class="muted">${esc(opts.subtitle)}</div>` : ""}</div><div style="text-align:left">${
     opts.badge ? `<div class="badge">${esc(opts.badge)}</div>` : ""
@@ -82,7 +82,7 @@ export async function pdfResponse(html: string, filename: string, footerLabel: s
       printBackground: true,
       displayHeaderFooter: true,
       headerTemplate: "<span></span>",
-      footerTemplate: `<div style="width:100%;font-size:8pt;color:#555;padding:0 14mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif"><span>${esc(footerLabel)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      footerTemplate: `<div style="width:100%;font-size:9pt;color:#555;padding:0 14mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif"><span>${esc(footerLabel)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
       margin: { top: "14mm", bottom: "16mm", left: "14mm", right: "14mm" },
     });
     return new Response(Buffer.from(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${filename}.pdf"`, ...noStore } });

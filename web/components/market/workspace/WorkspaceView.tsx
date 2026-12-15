@@ -610,7 +610,7 @@ export default async function WorkspaceView({ requestId, viewer }: { requestId: 
   const paymentsPanel = (
     <Section title="جدول الدفعات التقديري" id="schedule-h">
       <p className="mb-4 text-sm text-muted">من النسخة السارية للاتفاق. تقديري فقط — لا يمثل مبلغاً محصّلاً أو مستحقاً أو مدفوعاً، ولا توجد بوابة دفع مفعّلة.</p>
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <div tabIndex={0} role="region" aria-label="جدول الدفعات التقديري" className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full min-w-[28rem] text-sm">
           <thead className="bg-surface-2">
             <tr className="border-b border-line text-right text-muted">
@@ -768,7 +768,7 @@ function Counter({ label, value, strong }: { label: string; value: React.ReactNo
   return (
     <div className={`rounded-lg border p-3 ${strong ? "border-khaki bg-gold-soft" : "border-line bg-white"}`}>
       <p className="text-xl font-bold text-charcoal">{value}</p>
-      <p className="text-[11px] text-muted">{label}</p>
+      <p className="text-xs text-muted">{label}</p>
     </div>
   );
 }

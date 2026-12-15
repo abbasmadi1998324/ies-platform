@@ -43,7 +43,7 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
         place={[co.governorate, co.city].filter(Boolean).join("، ") || null}
         chips={<AcceptingChip accepting={co.acceptingRequests} />}
         actions={
-          <a href="#request" className="inline-flex min-h-11 items-center rounded-sm bg-ies-gold px-5 text-sm font-semibold text-ies-charcoal transition-colors hover:bg-ies-gold600">
+          <a href="#request" className="inline-flex min-h-11 items-center rounded-btn bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong">
             اطلب خدمة أو عرض سعر
           </a>
         }
@@ -83,7 +83,7 @@ async function Profile({ params }: { params: Promise<{ slug: string }> }) {
               <ul className="grid gap-3 sm:grid-cols-2">
                 {c.team.map((m, i) => (
                   <li key={i} className="flex items-center gap-3 border border-line p-3 text-sm rounded-lg">
-                    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary font-bold text-khaki">
+                    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-heading font-bold text-beige-light">
                       {initialsOf(m.name ?? "")}
                     </span>
                     <span className="min-w-0">

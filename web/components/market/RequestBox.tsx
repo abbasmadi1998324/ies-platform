@@ -26,7 +26,7 @@ export default function RequestBox({ categorySlug, serviceSlug }: { categorySlug
       {serviceSlug ? (
         <>
           <p className="mt-3 text-xs leading-6 text-muted">يمكنك البدء دون حساب، والحساب يُطلب عند الإرسال.</p>
-          <Link href={`/services/${categorySlug}/${serviceSlug}/request`} className="mt-4 flex justify-center rounded-sm bg-ies-gold px-4 py-3 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
+          <Link href={`/services/${categorySlug}/${serviceSlug}/request`} className="mt-4 flex justify-center rounded-btn bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-strong hover:text-white">
             ابدأ الطلب
           </Link>
         </>

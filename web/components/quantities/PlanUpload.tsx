@@ -30,7 +30,7 @@ export default function PlanUpload({ maxMb, perDay }: { maxMb: number; perDay: n
 
   return (
     <section className="ies-card space-y-4 p-5" aria-labelledby="upload-title">
-      <h2 id="upload-title" className="text-base font-semibold text-primary">
+      <h2 id="upload-title" className="text-base font-semibold text-heading">
         رفع المخطط
       </h2>
       <ul className="list-disc space-y-1 ps-5 text-sm text-muted">
@@ -40,9 +40,15 @@ export default function PlanUpload({ maxMb, perDay }: { maxMb: number; perDay: n
           الحد الأقصى {maxMb} ميغابايت للملف، و{perDay} ملفاً في اليوم.
         </li>
       </ul>
+      {/* تسمية ظاهرة مربوطة بحقل الملف؛ الزر أدناه يفتح الحقل نفسه، فيُستبعد الحقل من ترتيب Tab لتجنّب التكرار */}
+      <label htmlFor="plan-file" className="block text-sm font-semibold text-heading">
+        ملف المخطط (PDF أو DWG أو DXF أو صورة)
+      </label>
       <input
         ref={input}
+        id="plan-file"
         type="file"
+        tabIndex={-1}
         accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png,.webp"
         className="sr-only"
         onChange={(e) => {

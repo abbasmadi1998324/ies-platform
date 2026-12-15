@@ -1,30 +1,21 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Inter, Noto_Kufi_Arabic, Noto_Sans_Arabic } from "next/font/google";
 import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/layout/Footer";
 import AccountNav from "@/components/layout/AccountNav";
+import PricesNavLink from "@/components/layout/PricesNavLink";
 import { brand } from "@/lib/brand";
-import "./fonts/plex-arabic.css";
 import "./globals.css";
 
 /**
- * الخط الموحّد للعربية: IBM Plex Sans Arabic (رخصة SIL OFL) — مستضاف ذاتياً من app/fonts/plex-arabic
- * (ملفات woff2 مقسّمة عربي/لاتيني، الأوزان 300–700 كما في دليل الهوية). لا طلبات إلى Google وقت التصفح.
+ * خطوط الهوية الرسمية (تُنزَّل وقت البناء وتُستضاف ذاتياً — لا طلبات إلى Google وقت التصفح):
+ * Noto Kufi Arabic للعناوين وعناصر القائمة · Noto Sans Arabic للنص · Inter للتسميات اللاتينية الصغيرة.
+ * ملفات PDF (العقود، تقرير الحصر، تصدير الأدوات) تضمّن خطها الخاص من @fontsource ولا تتأثر.
  */
-/** IBM Plex Sans للنصوص اللاتينية وIBM Plex Mono للأكواد والأرقام المرجعية (دليل الهوية v1.0) */
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
+const kufi = Noto_Kufi_Arabic({ variable: "--font-kufi", subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap" });
+const notoSans = Noto_Sans_Arabic({ variable: "--font-noto", subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], display: "swap" });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: `${brand.short} — ${brand.name} | ${brand.tagline}`, template: `%s | ${brand.short}` },
@@ -35,8 +26,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${plexSans.variable} ${plexMono.variable} h-full`}>
-      <body className="flex min-h-full flex-col bg-white font-sans text-ink antialiased">
+    <html lang="ar" dir="rtl" className={`${kufi.variable} ${notoSans.variable} ${inter.variable} h-full`}>
+      <body className="flex min-h-full flex-col bg-page font-sans text-ink antialiased">
         <a
           href="#main"
           className="sr-only z-[70] bg-primary px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:rounded-sm focus:fixed focus:start-4 focus:top-4"
@@ -44,8 +35,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           تخطَّ إلى المحتوى
         </a>
         <Navbar
+          prices={
+            <Suspense fallback={null}>
+              <PricesNavLink />
+            </Suspense>
+          }
           account={
-            <Suspense fallback={<div className="h-10 w-28 animate-pulse rounded-sm bg-sand" aria-hidden />}>
+            <Suspense fallback={<div className="h-11 w-56 animate-pulse rounded-btn bg-surface" aria-hidden />}>
               <AccountNav />
             </Suspense>
           }

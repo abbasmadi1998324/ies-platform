@@ -117,8 +117,8 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
                 مسح التصفية
               </Link>
             ) : (
-              <Link href="/join" className="inline-flex rounded-sm bg-ies-gold px-5 py-2.5 text-sm font-semibold text-ies-charcoal hover:bg-ies-gold600 hover:text-ies-charcoal">
-                انضم كمقدم خدمة
+              <Link href="/join" className="inline-flex rounded-btn bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-strong hover:text-white">
+                الانضمام كمقدّم خدمة
               </Link>
             )
           }

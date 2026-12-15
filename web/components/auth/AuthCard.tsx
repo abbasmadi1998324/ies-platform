@@ -8,7 +8,7 @@ export default function AuthCard({ title, subtitle, children, wide, footer = tru
       <div className={`w-full ${wide ? "max-w-2xl" : "max-w-md"}`}>
         <div className="relative ies-card p-7 shadow-lg md:p-9">
           <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-ies-gold" />
-          <h1 className="text-2xl font-semibold text-primary">{title}</h1>
+          <h1 className="text-2xl font-semibold text-heading">{title}</h1>
           {subtitle && <p className="mt-2 text-sm leading-7 text-muted">{subtitle}</p>}
           <div className="mt-8">{children}</div>
         </div>

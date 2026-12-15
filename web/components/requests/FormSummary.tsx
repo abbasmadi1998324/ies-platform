@@ -86,7 +86,7 @@ function SummaryItem({ field, data, files, downloadable }: { field: Field; data:
   } else if (field.type === "repeat") {
     const rows = Array.isArray(value) ? (value as FormData[]) : [];
     content = rows.length ? (
-      <div className="overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label="جدول البيانات المدخلة" className="overflow-x-auto">
         <table className="w-full min-w-96 text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-muted">

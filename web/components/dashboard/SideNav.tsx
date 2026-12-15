@@ -91,7 +91,7 @@ export default function SideNav({ label, title, current, groups, testId }: { lab
                         <Icon aria-hidden className={`size-[18px] shrink-0 ${active ? "text-ies-gold700" : "text-gray"}`} strokeWidth={1.75} />
                         <span className="flex-1">{n.label}</span>
                         {!!n.badge && (
-                          <span className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5 ${active ? "bg-ies-ink text-white" : "bg-ies-ivory text-ies-ink"}`}>
+                          <span className={`min-w-5 rounded-full px-1.5 text-center text-xs font-bold leading-5 ${active ? "bg-ies-ink text-white" : "bg-ies-ivory text-ies-ink"}`}>
                             {n.badge > 99 ? "99+" : n.badge}
                           </span>
                         )}
