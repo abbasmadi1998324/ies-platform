@@ -20,6 +20,8 @@
     "@anthropic-ai/sdk": "^1.17.0",
     "@electric-sql/pglite": "^0.6.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/noto-kufi-arabic": "^5.3.1",
+    "@fontsource/noto-sans-arabic": "^5.3.1",
     "@mlightcad/libredwg-web": "^0.9.10",
     "aws4fetch": "^1.0.20",
     "drizzle-orm": "^0.45.4",
