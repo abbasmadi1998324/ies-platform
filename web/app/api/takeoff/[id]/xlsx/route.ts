@@ -6,9 +6,9 @@ import { labelOf, options, spaceArea, totalArea } from "@/lib/takeoff/input";
 import { rateCategoryTitles } from "@/lib/takeoff/rates";
 import { basisLabels, groupTitles } from "@/lib/takeoff/types";
 import { audit } from "@/lib/audit";
+import { styleXlsxHeader, styleXlsxNote, styleXlsxTitle } from "@/lib/print/brand";
 
-const GOLD = "FFC6A45C";
-const SAND = "FFF3EEE3";
+const SAND = "FFF4F7FB";
 const BLUE = "FFEEF4FA";
 const PURPLE = "FFF3F0FA";
 
@@ -26,22 +26,20 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/takeoff/[id
   wb.created = new Date();
 
   const v2 = d.spaces.length > 0;
-  const header = (ws: ExcelJS.Worksheet, row: number, labels: string[], fill = GOLD) => {
+  const header = (ws: ExcelJS.Worksheet, row: number, labels: string[], fill?: string) => {
     labels.forEach((l, i) => {
       const c = ws.getRow(row).getCell(i + 1);
       c.value = l;
-      c.font = { bold: true, color: { argb: "FF222222" } };
-      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } };
-      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      styleXlsxHeader(c, fill);
     });
   };
   const title = (ws: ExcelJS.Worksheet, text: string, cols: number) => {
     ws.mergeCells(1, 1, 1, cols);
     ws.getCell(1, 1).value = text;
-    ws.getCell(1, 1).font = { bold: true, size: 14 };
+    styleXlsxTitle(ws.getCell(1, 1));
     ws.mergeCells(2, 1, 2, cols);
     ws.getCell(2, 1).value = `${e.number} — ${e.title}. النتائج المعتمدة على معدلات هندسية تقديرية وليست نهائية.`;
-    ws.getCell(2, 1).font = { italic: true, size: 10, color: { argb: "FF6B6B6B" } };
+    styleXlsxNote(ws.getCell(2, 1));
   };
 
   /* 1) الملخص */

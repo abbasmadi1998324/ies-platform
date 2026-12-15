@@ -2,7 +2,7 @@ import "server-only";
 import ExcelJS from "exceljs";
 import { brand } from "@/lib/brand";
 import { browserPath, contractFontCss } from "@/lib/contracts/pdf";
-import { letterhead, letterheadCss, printFooterTemplate } from "@/lib/print/brand";
+import { letterhead, letterheadCss, printFooterTemplate, styleXlsxHeader, styleXlsxNote, styleXlsxTitle } from "@/lib/print/brand";
 
 /**
  * تصدير نتائج الأدوات — يعيد استعمال نظام التصدير الحالي:
@@ -87,9 +87,7 @@ export async function pdfResponse(html: string, filename: string, footerLabel: s
   }
 }
 
-const GOLD = "FFC6A45C";
-
-/** دفتر Excel بهوية IES: ورقة RTL بعنوان وسطر ملاحظة ورأس جدول ذهبي */
+/** دفتر Excel بهوية IES: ورقة RTL بعنوان كحلي وسطر ملاحظة ورأس جدول #F4F7FB بنص كحلي */
 export function toolWorkbook() {
   const wb = new ExcelJS.Workbook();
   wb.creator = brand.fullName;
@@ -103,21 +101,19 @@ export function addTableSheet(wb: ExcelJS.Workbook, name: string, opts: { title:
   ws.columns = opts.head.map((_, i) => ({ width: opts.widths?.[i] ?? 18 }));
   ws.mergeCells(1, 1, 1, cols);
   ws.getCell(1, 1).value = opts.title;
-  ws.getCell(1, 1).font = { bold: true, size: 14 };
+  styleXlsxTitle(ws.getCell(1, 1));
   let row = 2;
   if (opts.note) {
     ws.mergeCells(2, 1, 2, cols);
     ws.getCell(2, 1).value = opts.note;
-    ws.getCell(2, 1).font = { italic: true, size: 10, color: { argb: "FF6B6B6B" } };
+    styleXlsxNote(ws.getCell(2, 1));
     row = 3;
   }
   row++;
   opts.head.forEach((h, i) => {
     const c = ws.getRow(row).getCell(i + 1);
     c.value = h;
-    c.font = { bold: true, color: { argb: "FF222222" } };
-    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: GOLD } };
-    c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    styleXlsxHeader(c);
   });
   for (const r of opts.rows) ws.addRow(r);
   return ws;

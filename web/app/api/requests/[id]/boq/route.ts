@@ -5,6 +5,7 @@ import { getDb, schema } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canView } from "@/lib/requests/core";
 import { audit } from "@/lib/audit";
+import { styleXlsxHeader, styleXlsxNote, styleXlsxTitle } from "@/lib/print/brand";
 
 const CLIENT_VISIBLE = ["delivered", "completed", "revision_requested"];
 
@@ -50,19 +51,17 @@ export async function GET(request: Request, ctx: RouteContext<"/api/requests/[id
 
   ws.mergeCells(1, 1, 1, columns.length);
   ws.getCell(1, 1).value = `جدول الكميات — ${req.number ?? ""} — ${req.title ?? ""}`;
-  ws.getCell(1, 1).font = { bold: true, size: 14 };
+  styleXlsxTitle(ws.getCell(1, 1));
   ws.mergeCells(2, 1, 2, columns.length);
   ws.getCell(2, 1).value = "الكميات محسوبة وفق المخططات والمستندات المقدّمة، وتخضع للمراجعة الهندسية ولا تُعد مطابقة بنسبة 100% للتنفيذ.";
-  ws.getCell(2, 1).font = { italic: true, size: 10, color: { argb: "FF6B6B6B" } };
+  styleXlsxNote(ws.getCell(2, 1));
 
   const headerRow = ws.getRow(4);
   columns.forEach((c, i) => {
     ws.getColumn(i + 1).width = c.width;
     const cell = headerRow.getCell(i + 1);
     cell.value = c.header;
-    cell.font = { bold: true, color: { argb: "FF222222" } };
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFC6A45C" } };
-    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    styleXlsxHeader(cell);
   });
 
   let grand = 0;

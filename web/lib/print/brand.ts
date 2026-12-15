@@ -90,3 +90,32 @@ export function printFooterTemplate(label: string, sidePaddingMm = 16): string {
   )}</span><span>صفحة <span class="pageNumber"></span> من <span class="totalPages"></span></span></div>`;
 }
 
+/* ── Excel ── */
+
+/** ألوان دفاتر Excel (ARGB): العنوان كحلي، رأس الجداول #F4F7FB بنص كحلي وحدود #E3E8EF */
+export const xlsxColors = {
+  title: "FF0B2545",
+  muted: "FF5A6473",
+  headFill: "FFF4F7FB",
+  headFont: "FF0B2545",
+  border: "FFE3E8EF",
+} as const;
+
+type XlsxCell = import("exceljs").Cell;
+const thin = { style: "thin" as const, color: { argb: xlsxColors.border } };
+
+/** خلية رأس جدول بهوية الوثائق؛ fill اختياري للرؤوس الملوّنة دلالياً (مثل جداول المدخلات) */
+export function styleXlsxHeader(c: XlsxCell, fill: string = xlsxColors.headFill) {
+  c.font = { bold: true, color: { argb: xlsxColors.headFont } };
+  c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } };
+  c.border = { top: thin, bottom: thin, left: thin, right: thin };
+  c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+}
+
+/** عنوان الورقة (الصف الأول) وسطر الملاحظة تحته */
+export function styleXlsxTitle(c: XlsxCell) {
+  c.font = { bold: true, size: 14, color: { argb: xlsxColors.title } };
+}
+export function styleXlsxNote(c: XlsxCell) {
+  c.font = { italic: true, size: 10, color: { argb: xlsxColors.muted } };
+}
