@@ -12,6 +12,7 @@ import { brand } from "@/lib/brand";
  * - sms_http: بوابة SMS عبر HTTP (مزوّد عراقي أو غيره). المنصة تولّد الرمز وتخزّن بصمته فقط، والمزوّد يوصل النص.
  * - twilio: Twilio Verify (واتساب أو SMS) — Twilio يولّد الرمز ويتحقق منه.
  * - console: للتطوير والاختبار فقط — يُطبع الرمز في سجل الخادم ويُعرض على الشاشة. **ممنوع في الإنتاج تلقائياً.**
+ * - staging_log: نسخة التجربة المقفلة فقط (STAGING_OTP_LOG مع STAGING_BASIC_AUTH) — الرمز في سجل الخادم لا على الشاشة.
  * - none: لا مزوّد — العمليات التي تتطلب التحقق تُرفض برسالة واضحة.
  *
  * الحماية: صلاحية 10 دقائق، 5 محاولات للرمز، استخدام واحد، الرمز الجديد يُبطل السابق،
@@ -21,7 +22,7 @@ import { brand } from "@/lib/brand";
 
 export type OtpChannel = "whatsapp" | "sms";
 export type OtpPurpose = "register" | "reset" | "legacy_claim" | "verify_phone" | "login";
-export type ProviderName = "sms_http" | "twilio" | "console" | "none";
+export type ProviderName = "sms_http" | "twilio" | "console" | "staging_log" | "none";
 
 export type SendResult = { ok: true; devCode?: string } | { ok: false; error: string; retryAfter?: number };
 export type CheckResult = { ok: true } | { ok: false; error: string; exhausted?: boolean };
@@ -36,7 +37,19 @@ const PER_IP_HOUR = 20;
 const isProd = () => process.env.NODE_ENV === "production";
 const devRelaxed = () => !isProd() && process.env.DEV_DISABLE_RATE_LIMIT === "true";
 
+/**
+ * نسخة التجربة (staging) بلا مزوّد رسائل: STAGING_OTP_LOG=true يكتب الرمز في سجل الخادم.
+ * لا يعمل إلا والموقع مقفل بـ STAGING_BASIC_AUTH صالحة (user:password بكلمة مرور 12+ حرفاً)؛ غير ذلك = لا مزوّد.
+ * الرمز عشوائي كالمعتاد وكل الحدود سارية — ليس رمزاً ثابتاً ولا باباً خلفياً. **ممنوع ضبطه في الإنتاج.**
+ */
+function stagingLogAllowed(): boolean {
+  const raw = process.env.STAGING_BASIC_AUTH ?? "";
+  const i = raw.indexOf(":");
+  return i > 0 && raw.slice(i + 1).length >= 12;
+}
+
 export function otpProviderName(): ProviderName {
+  if (process.env.STAGING_OTP_LOG === "true") return stagingLogAllowed() ? "staging_log" : "none";
   const forced = process.env.OTP_PROVIDER;
   const smsReady = !!(process.env.SMS_HTTP_URL && process.env.SMS_HTTP_TOKEN);
   const twilioReady = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID);
@@ -133,6 +146,11 @@ export async function requestOtp(input: { phone: string; purpose: OtpPurpose; ip
   if (provider === "console") {
     console.info(`[otp:console] ${phone} (${purpose}) → ${code}`);
     return { ok: true, devCode: code };
+  }
+  if (provider === "staging_log") {
+    // نسخة التجربة فقط: الرمز في سجل الخادم (لمن يملك لوحة الاستضافة)، لا على الشاشة؛ الرقم مقنّع
+    console.info(`[otp:staging] ${phone.slice(0, 4)}•••••${phone.slice(-4)} (${purpose}) → ${code}`);
+    return { ok: true };
   }
   return { ok: true };
 }
