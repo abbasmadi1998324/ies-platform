@@ -523,6 +523,50 @@ try {
   await as("ADMIN", `/admin/disputes/${disputeId}`);
   check("صفحة نزاع الإدارة على الجوال: لا تمرير أفقي", await ev(`document.documentElement.scrollWidth <= window.innerWidth + 1`));
   await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+  /* إشعار قديم بطلب لم يعد متاحاً لمقدم الخدمة: صفحة توضيح بدل 404 — ولمن لم يصله الإشعار يبقى 404 */
+  {
+    const get = (who, path) => html(who, path);
+    // صفحة 404 فعلية: الصفحات المبثوثة تحمل رمز notFound في البث (نص «الصفحة غير موجودة» وحده موجود في بيانات RSC لكل صفحة كحدّ not-found، فلا يكفي)
+    const isNotFound = (t) => t.includes("NEXT_HTTP_ERROR_FALLBACK;404") || />الصفحة غير موجودة<\/h1>/.test(t);
+    const links = async (who) => [...new Set((await get(who, "/notifications")).match(/\/provider\/requests\/[0-9a-f-]{36}(?=["\\])/g) ?? [])];
+    // 1) روابط إشعارات الطلب المكتمل (لمقدم عرض) تبقى صفحة الطلب نفسها
+    const mine = await links("COB");
+    const pages = await Promise.all(mine.map(async (l) => ({ l, t: await get("COB", l) })));
+    check("روابط إشعارات مقدم الخدمة القائمة: لا صفحة «غير موجودة»", mine.length > 0 && pages.every((x) => !isNotFound(x.t)), { links: mine.length, notFound: pages.filter((x) => isNotFound(x.t)).map((x) => x.l) });
+
+    // 2) طلب جديد يطابق الشركة (تُشعَر به بلا عرض) ثم يلغيه العميل
+    const GONE_TITLE = "طلب للتحقق من صفحة الطلب الملغى " + rnd().slice(-4);
+    await as("CUST", "/services/architectural-design/multi-storey-house/request");
+    await fill("input[name=title]", GONE_TITLE);
+    await fill("textarea[name=description]", "طلب اختبار: تصميم معماري لطابقين، يُلغى بعد إرساله للتحقق من صفحة «الطلب لم يعد متاحاً».");
+    await fill("select[name=projectType]", "سكني");
+    await fill("input[name=area]", "200 م² (10 × 20)");
+    await fill("input[name=floors]", "2");
+    await ev(`[...document.querySelectorAll("input[name=availablePlans]")].find(i => i.value === "لا يوجد").click()`);
+    await fill("select[name=governorate]", "بغداد");
+    await submitForm("input[name=title]");
+    await waitFor(`location.pathname.startsWith("/my-requests/")`, 15000); await sleep(1500);
+    const goneId = (await ev("location.pathname")).split("/")[2];
+    await click("إرسال الطلب");
+    const published = await waitFor(`${ALL_TEXT("document.body")}.includes("منشور ويستقبل العروض")`, 15000);
+    check("طلب ثانٍ للعميل: أُرسل ونُشر", published && /^[0-9a-f-]{36}$/.test(goneId ?? ""), goneId);
+    const target = `/provider/requests/${goneId}`;
+    const notified = (await links("COB")).includes(target);
+    const before = await get("COB", target);
+    check("الشركة المطابقة أُشعرت بالطلب وتفتحه وهو مفتوح", notified && !isNotFound(before) && !before.includes('data-testid="request-gone"'), { notified });
+    await sleep(800);
+    await click("إلغاء الطلب"); await sleep(400);
+    await fill("#cancel-reason", "إلغاء للاختبار");
+    await click("تأكيد الإلغاء");
+    await waitFor(`!${ALL_TEXT("document.body")}.includes("تأكيد الإلغاء")`, 15000); await sleep(1000);
+
+    // 3) بعد الإلغاء: من وصله الإشعار يرى السبب، ومن لم يصله يبقى 404
+    const after = await get("COB", target);
+    check("بعد الإلغاء: صفحة «الطلب لم يعد متاحاً» بسبب الإلغاء ورابط الطلبات المتاحة", after.includes('data-testid="request-gone"') && after.includes('data-reason="cancelled"') && after.includes("/provider/requests?tab=new") && after.includes(GONE_TITLE) && !isNotFound(after), after.match(/data-reason="([a-z_]+)"/)?.[1] ?? (isNotFound(after) ? "404" : "؟"));
+    const pmLinks = await links("PM");
+    const r = await get("PM", target);
+    check("عضو الشركة الذي لم يصله الإشعار: يبقى 404 (لا يُكشف وجود الطلب)", !pmLinks.includes(target) && isNotFound(r) && !r.includes('data-testid="request-gone"') && !r.includes(GONE_TITLE), { pmNotified: pmLinks.includes(target) });
+  }
   writeFileSync(join(OUT, "completion-state.json"), JSON.stringify({ reqId, wsId, disputeId, complaintId, evidenceFile, sessions: { CUST: sessions.CUST, PM: sessions.PM, COB: sessions.COB, OUTSIDER: sessions.OUTSIDER, ADMIN: sessions.ADMIN } }));
 } catch (e) {
   console.log("ERROR", e.message); await shot("p4c-error.png");

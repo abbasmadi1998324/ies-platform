@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ProviderShell from "@/components/provider/ProviderShell";
 import Loading from "@/components/ui/Loading";
-import { MODE_LABELS } from "@/components/market/bits";
+import { EmptyState, MODE_LABELS } from "@/components/market/bits";
 import ProposalForm from "@/components/market/requests/ProposalForm";
 import { ProposalMessageForm, WithdrawProposal } from "@/components/market/requests/RequestControls";
 import { budgetText, DefList, FileList, ProposalStatusPill, RequestJourney, RequestStatusPill, Section, TermsView, Thread } from "@/components/market/requests/RequestViews";
 import { loadMyProvider } from "@/lib/market/provider-page";
-import { answerRows, firstName, getRequestForm, providerRequestAccess, proposalThread, requestFiles, requestNumber } from "@/lib/market/requests";
+import { answerRows, firstName, getRequestForm, providerRequestAccess, providerRequestGone, proposalThread, requestFiles, requestNumber, type RequestGoneReason } from "@/lib/market/requests";
+import { btn } from "@/components/ui/controls";
+import { CircleSlash } from "lucide-react";
 import { bpToPercent, getCommissionRateBp } from "@/lib/market/settings";
 import { getDb, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
@@ -29,7 +31,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const me = await loadMyProvider(`/provider/requests/${id}`);
   const access = await providerRequestAccess(me.user, id);
-  if (!access) notFound();
+  if (!access) {
+    const gone = await providerRequestGone(me.user, id);
+    if (!gone) notFound();
+    return <RequestGone gone={gone} company={me.kind === "company"} />;
+  }
   const { provider, row, proposal, open, matches } = access;
   const r = row.request;
   const db = await getDb();
@@ -120,6 +126,36 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </Section>
         )}
       </div>
+    </ProviderShell>
+  );
+}
+
+const GONE_TEXT: Record<RequestGoneReason, string> = {
+  cancelled: "أُلغي هذا الطلب، فلم يعد يستقبل عروضاً.",
+  closed: "أُغلق باب العروض على هذا الطلب: اختار العميل عرضاً، أو انتقل الطلب إلى مرحلة لاحقة.",
+  not_available: "لم يعد هذا الطلب ضمن الطلبات المتاحة لحسابك، لأن خدماتك أو منطقتك أو حالة حسابك تغيّرت منذ وصول الإشعار.",
+};
+
+/** بدل 404: طلب وصل إشعار عنه لمقدم الخدمة ثم لم يعد متاحاً له */
+function RequestGone({ gone, company }: { gone: { number: string; title: string; reason: RequestGoneReason }; company: boolean }) {
+  return (
+    <ProviderShell title="الطلب لم يعد متاحاً" current="/provider/requests" company={company} description={<span dir="ltr">{gone.number}</span>}>
+      <EmptyState
+        icon={CircleSlash}
+        title={gone.title}
+        action={
+          <>
+            <Link href="/provider/requests?tab=new" className={btn.dark}>
+              الطلبات المتاحة لك الآن
+            </Link>
+            <Link href="/notifications" className={btn.ghost}>
+              العودة إلى الإشعارات
+            </Link>
+          </>
+        }
+      >
+        <p data-testid="request-gone" data-reason={gone.reason}>{GONE_TEXT[gone.reason]}</p>
+      </EmptyState>
     </ProviderShell>
   );
 }

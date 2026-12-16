@@ -310,6 +310,29 @@ export async function providerRequestAccess(user: CurrentUser, requestId: string
   return { provider: p, row, proposal, open, matches };
 }
 
+/**
+ * طلب لم يعد متاحاً لمقدم الخدمة لكنه وصله إشعار عنه سابقاً (مثل «طلب جديد يطابق خدماتك»):
+ * بدل صفحة 404 تُعرض صفحة تشرح السبب. لا تُكشف إلا لمن وصله إشعار بهذا الطلب نفسه
+ * (فلا تؤكد وجود طلب لمن لم يعلم به)، ولا يُعرض إلا ما كان في الإشعار: الرقم والعنوان.
+ */
+export type RequestGoneReason = "cancelled" | "closed" | "not_available";
+export async function providerRequestGone(user: CurrentUser, requestId: string): Promise<{ number: string; title: string; reason: RequestGoneReason } | null> {
+  const p = await providerIdentity(user);
+  if (!p || p.status === "suspended" || p.status === "banned") return null;
+  const db = await getDb();
+  const [seen] = await db
+    .select({ id: schema.notifications.id })
+    .from(schema.notifications)
+    .where(and(eq(schema.notifications.userId, user.id), eq(schema.notifications.link, `/provider/requests/${requestId}`)))
+    .limit(1);
+  if (!seen) return null;
+  const row = await getRequestRow(requestId);
+  if (!row || row.request.clientId === user.id) return null;
+  const s = row.request.status;
+  const reason: RequestGoneReason = s === "cancelled" ? "cancelled" : OPEN_STATUSES.includes(s) ? "not_available" : "closed";
+  return { number: requestNumber(row.request.number), title: row.request.title, reason };
+}
+
 /* ───────────── عرض العروض للعميل ───────────── */
 
 export type ProposalView = Proposal & {
