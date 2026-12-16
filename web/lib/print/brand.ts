@@ -82,10 +82,11 @@ export function letterhead(opts: { title: string; subtitle?: string; rows?: [str
 
 /**
  * تذييل الصفحات الموحّد (قالب Chromium): اسم الوثيقة ورقمها، ثم «صفحة س من ص».
- * قالب التذييل لا يرى خطوط الصفحة المضمّنة، فيُستعمل Tahoma المتاح في المتصفح.
+ * قالب التذييل لا يرى خطوط الصفحة المضمّنة، فيُستعمل خط النظام: Noto Sans Arabic على الخادم (Linux، حزمة fonts-noto-core
+ * في صورة Docker)، وTahoma على Windows حيث لا يوجد Noto. بلا خط عربي في النظام يظهر التذييل مربعات فارغة.
  */
 export function printFooterTemplate(label: string, sidePaddingMm = 16): string {
-  return `<div style="width:100%;font-size:9pt;color:${printColors.muted};padding:0 ${sidePaddingMm}mm;direction:rtl;display:flex;justify-content:space-between;font-family:Tahoma,Arial,sans-serif"><span>${esc(
+  return `<div style="width:100%;font-size:9pt;color:${printColors.muted};padding:0 ${sidePaddingMm}mm;direction:rtl;display:flex;justify-content:space-between;font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif"><span>${esc(
     label,
   )}</span><span>صفحة <span class="pageNumber"></span> من <span class="totalPages"></span></span></div>`;
 }

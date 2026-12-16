@@ -1,0 +1,22 @@
+# لا أسرار ولا بيانات محلية داخل الصورة
+.env
+.env.*
+!.env.example
+.data
+*.pem
+
+# مخرجات وحزم تُبنى داخل الصورة
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+
+# سجلات ومجلدات مؤقتة
+*.log
+npm-debug.log*
+e2e-*
+_archive
+.git
+.DS_Store
