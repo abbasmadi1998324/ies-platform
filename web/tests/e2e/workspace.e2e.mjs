@@ -1,8 +1,8 @@
 // اختبار شامل: المرحلة الثالثة + الاتفاق (المرحلة 4 — 1) + مساحة العمل (المرحلة 4 — 2) عبر Edge (CDP) واستدعاء الإجراءات مباشرة للتزامن والصلاحيات
 // يشمل مسار المرحلة 3 حتى اختيار العرض ثم: إنشاء الاتفاق، الصلاحيات، الرفض، النسخ، موافقة الطرفين، PDF، التعديل بعد الاعتماد، اطلاع الإدارة، الجوال،
 // والتزامن (موافقة الطرفين في اللحظة نفسها، وتكرار الموافقة) والموافقة من صفحة نسخة قديمة — باستدعاء الإجراءات مباشرة.
-// الاستخدام (من مجلد web): E2E_STAFF_PASSWORD=<كلمة مرور الفريق في بيئة التطوير> node tests/e2e/workspace.e2e.mjs <مجلد-النتائج>
-const STAFF_PW = process.env.E2E_STAFF_PASSWORD ?? (() => { throw new Error("اضبط E2E_STAFF_PASSWORD"); })();
+// الاستخدام (من مجلد web): E2E_ADMIN_PASSWORD=<كلمة مرور المدير الأول (scripts/set-admin-password.mjs)> node tests/e2e/workspace.e2e.mjs <مجلد-النتائج>
+const ADMIN_PW = process.env.E2E_ADMIN_PASSWORD ?? (() => { throw new Error("اضبط E2E_ADMIN_PASSWORD"); })();
 // اختبار شامل للمسار عبر Edge (CDP): عميل → إدارة → مهندس → جودة → تسليم → اعتماد
 import { spawn } from "node:child_process";
 import { assertPortFree, guardBrowser } from "../support/browser.mjs";
@@ -81,7 +81,7 @@ const loginAdmin = async () => {
   await fill("input[name=phone]", "07700000001");
   await ev(`document.querySelector("input[name=phone]").form.requestSubmit()`);
   await waitFor(`!!document.querySelector("input[name=password]")`, 8000);
-  await fill("input[name=password]", STAFF_PW);
+  await fill("input[name=password]", ADMIN_PW);
   await ev(`document.querySelector("input[name=password]").form.requestSubmit()`);
   await waitFor(`location.pathname.startsWith('/admin')`, 15000); await sleep(1200);
 };

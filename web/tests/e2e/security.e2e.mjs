@@ -1,7 +1,7 @@
 // اختبار أمني عبر المتصفح (Edge/Chrome عبر CDP) على خادم التطوير http://localhost:3000
-// يتطلب: E2E_STAFF_PASSWORD (كلمة مرور الفريق في بيئة التطوير) و E2E_ADMIN_PHONE (افتراضي 07700000001)
+// يتطلب: E2E_ADMIN_PASSWORD (كلمة مرور المدير الأول، تُعيَّن بـ scripts/set-admin-password.mjs) و E2E_ADMIN_PHONE (افتراضي 07700000001)
 // الاستخدام: node tests/e2e/security.e2e.mjs <مجلد-النتائج>
-const STAFF_PW = process.env.E2E_STAFF_PASSWORD ?? (() => { throw new Error("اضبط E2E_STAFF_PASSWORD"); })();
+const ADMIN_PW = process.env.E2E_ADMIN_PASSWORD ?? (() => { throw new Error("اضبط E2E_ADMIN_PASSWORD"); })();
 // حسابات الاختبار (قديم بلا كلمة مرور + غير موثّقين) يجهزها tests/support/seed-security-fixtures.mts في القاعدة المعزولة قبل تشغيل الخادم
 const FIXTURES = JSON.parse((await import("node:fs")).readFileSync(process.env.E2E_FIXTURES ?? (() => { throw new Error("اضبط E2E_FIXTURES (ملف ناتج seed-security-fixtures)"); })(), "utf8"));
 const ADMIN_PHONE = process.env.E2E_ADMIN_PHONE ?? "07700000001";
@@ -97,7 +97,7 @@ const pwLogin = async (phone, pw) => {
   await sleep(1200);
   return ev("location.pathname");
 };
-const loginAdmin = async () => { await pwLogin(ADMIN_PHONE, STAFF_PW); sessions.admin = await cookie(); };
+const loginAdmin = async () => { await pwLogin(ADMIN_PHONE, ADMIN_PW); sessions.admin = await cookie(); };
 
 try {
   /* 1) التسجيل: لا حساب قبل الرمز، والرمز الخاطئ مرفوض */

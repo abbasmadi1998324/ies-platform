@@ -7,7 +7,7 @@
 | قاعدة بيانات PostgreSQL مُدارة (Neon / Supabase / غيرها) | كل البيانات | `DATABASE_URL`، `DATABASE_AUTO_MIGRATE` | مطلوبة — غير متوفرة |
 | تخزين ملفات متوافق مع S3 (Cloudflare R2 أو AWS S3 أو Supabase Storage) | المخططات والوثائق والعقود والتقارير | `S3_ENDPOINT`، `S3_BUCKET`، `S3_ACCESS_KEY_ID`، `S3_SECRET_ACCESS_KEY`، `S3_REGION` | مطلوبة — غير متوفرة |
 | مزوّد رسائل SMS عراقي (أو Twilio Verify) | رموز التحقق من الرقم | `OTP_PROVIDER`، `SMS_HTTP_URL`، `SMS_HTTP_TOKEN`، `SMS_SENDER_ID` (أو متغيرات Twilio) | مطلوبة — بدونها التسجيل متوقف |
-| استضافة Node.js (Vercel أو خادم) + نطاق وشهادة TLS | تشغيل المنصة | `SESSION_SECRET` (32 حرفاً عشوائياً على الأقل)، `STAFF_PASSWORD`، `ADMIN_PHONES` | مطلوبة |
+| استضافة Node.js (Vercel أو خادم) + نطاق وشهادة TLS | تشغيل المنصة | `SESSION_SECRET` (32 حرفاً عشوائياً على الأقل)، `ADMIN_PHONES`، `TRUSTED_IP_HEADER` (المدير الأول بـ `scripts/set-admin-password.mjs`) | مطلوبة |
 | متصفح Chromium على الخادم (اختياري) | إصدار PDF للعقود والتقارير | `CHROMIUM_PATH` | بدونه تُعرض نسخة قابلة للطباعة |
 
 ## إعداد حاوية التخزين (ضروري)

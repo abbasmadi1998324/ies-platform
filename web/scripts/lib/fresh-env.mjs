@@ -123,20 +123,22 @@ export async function startFreshEnv(opts = {}) {
     ALLOW_LOCAL_DB: "true",
     ALLOW_LOCAL_STORAGE: "true",
     SESSION_SECRET: randomBytes(32).toString("hex"),
-    STAFF_PASSWORD: randomBytes(12).toString("base64url"),
     DEV_DISABLE_RATE_LIMIT: "true",
     OTP_PROVIDER: "console",
     ADMIN_PHONES: "07700000001",
     ANTHROPIC_API_KEY: "",
     NEXT_TELEMETRY_DISABLED: "1",
   };
-  env.E2E_STAFF_PASSWORD = env.STAFF_PASSWORD;
+  // لا كلمة مرور فريق مشتركة: المدير الأول (ADMIN_PHONES) يُنشأ بأمر الخادم نفسه المستخدم في الإنتاج
+  env.E2E_ADMIN_PASSWORD = randomBytes(12).toString("base64url");
   const nextBin = join(WEB, "node_modules", "next", "dist", "bin", "next");
   const tsxBin = join(WEB, "node_modules", "tsx", "dist", "cli.mjs");
 
   log("قاعدة جديدة: تطبيق الترحيلات وتجهيز الحسابات…");
   const seed = spawnSync(process.execPath, [tsxBin, "--tsconfig", "tsconfig.json", "-r", "./tests/support/server-only-stub.cjs", "tests/support/seed-nav-fixtures.mts", paths.fixtures], { cwd: COPY, env, stdio: "inherit" });
   if (seed.status !== 0 || !existsSync(paths.fixtures)) throw new Error("فشل تجهيز القاعدة وحسابات الاختبار.");
+  const admin = spawnSync(process.execPath, ["scripts/set-admin-password.mjs", env.ADMIN_PHONES.split(",")[0]], { cwd: COPY, env: { ...env, ADMIN_PASSWORD: env.E2E_ADMIN_PASSWORD }, stdio: "inherit" });
+  if (admin.status !== 0) throw new Error("فشل إنشاء حساب المدير الأول.");
 
   const serverLog = join(RUN, "server.log");
   const fd = openSync(serverLog, "a");

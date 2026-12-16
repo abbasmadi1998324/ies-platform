@@ -4,7 +4,7 @@ import { toE164Iraq } from "@/lib/auth/phone";
  * طريقة الدخول:
  * - الافتراضي حالياً: رقم الهاتف فقط (بدون رمز تحقق) للعملاء.
  * - LOGIN_OTP=on: إعادة تفعيل رمز التحقق عبر واتساب/SMS للجميع.
- * حسابات الإدارة والمهندسين تتطلب دائماً تحققاً إضافياً (رمز OTP أو كلمة مرور الفريق).
+ * حسابات الإدارة والفريق بكلمات مرور فردية فقط (لا كلمة مرور مشتركة)؛ المدير الأول بـ scripts/set-admin-password.mjs.
  */
 export function otpRequired(): boolean {
   return process.env.LOGIN_OTP === "on";

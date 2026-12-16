@@ -1,6 +1,5 @@
 "use server";
 
-import { createHash, timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
 import { and, count, eq, gt } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
@@ -14,14 +13,12 @@ import { governorates } from "@/lib/data/request-fields";
 
 export type LoginState =
   | { step: "phone"; error?: string; phoneInput?: string }
-  | { step: "code"; phone: string; channel: OtpChannel; error?: string; info?: string; devCode?: string }
-  | { step: "staff"; phone: string; error?: string };
+  | { step: "code"; phone: string; channel: OtpChannel; error?: string; info?: string; devCode?: string };
 
 const SEND_LIMIT_PHONE = 3; // خلال 10 دقائق
 const SEND_LIMIT_IP = 15; // خلال ساعة
 const VERIFY_FAIL_LIMIT = 8; // خلال 10 دقائق
 const DIRECT_LOGIN_LIMIT_IP = 30; // دخول بالرقم فقط: لكل IP خلال ساعة
-const STAFF_FAIL_LIMIT = 5; // كلمة مرور الفريق: محاولات خاطئة خلال 10 دقائق
 
 async function countAttempts(field: "phone" | "ip", value: string, kind: string, minutes: number) {
   // للاختبارات المحلية فقط — يُتجاهل تماماً في الإنتاج
@@ -111,50 +108,6 @@ export async function verifyCode(prev: LoginState, formData: FormData): Promise<
   return finishLogin(prev.phone, next);
 }
 
-/** هل الرقم لحساب إدارة أو مهندس (أو مدير أولي من ADMIN_PHONES)؟ */
-async function isStaffPhone(phone: string) {
-  if (adminPhoneList().includes(phone)) return true;
-  const db = await getDb();
-  const [u] = await db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.phone, phone)).limit(1);
-  return !!u && u.role !== "client";
-}
-
-/** التحقق من كلمة مرور الفريق لحسابات الإدارة والمهندسين */
-export async function verifyStaff(prev: LoginState, formData: FormData): Promise<LoginState> {
-  if (prev.step !== "staff") return { step: "phone" };
-  // الحالة السابقة تأتي من المتصفح ويمكن تزويرها: نتحقق من أن الرقم لحساب فريق فعلاً
-  if (!(await isStaffPhone(prev.phone))) return { step: "phone", error: "هذا المسار لحسابات فريق المنصة فقط." };
-  // كلمة المرور المشتركة لا تتجاوز كلمة مرور فردية: من عيّن كلمة مروره يدخل بها من صفحة الدخول فقط
-  {
-    const db = await getDb();
-    const [u] = await db.select({ passwordHash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.phone, prev.phone)).limit(1);
-    if (u?.passwordHash) {
-      await recordAttempt(prev.phone, "staff_shared_blocked");
-      return { step: "phone", error: "لهذا الحساب كلمة مرور خاصة. ادخل بها من صفحة الدخول." };
-    }
-  }
-  const next = safeNext(String(formData.get("next") ?? ""));
-  if ((await countAttempts("phone", prev.phone, "staff_fail", 10)) >= STAFF_FAIL_LIMIT) {
-    return { ...prev, error: "محاولات خاطئة كثيرة. حاول بعد 10 دقائق." };
-  }
-  const expected = process.env.STAFF_PASSWORD ?? "";
-  const production = process.env.NODE_ENV === "production";
-  if (production && expected.length < 12) {
-    return { ...prev, error: "دخول الفريق غير مفعّل: STAFF_PASSWORD غير مضبوطة أو أقصر من 12 حرفاً." };
-  }
-  // في التطوير فقط: بدون STAFF_PASSWORD يُسمح بدخول الفريق مباشرة
-  if (expected) {
-    const digest = (v: string) => createHash("sha256").update(v).digest();
-    const given = String(formData.get("password") ?? "");
-    if (!timingSafeEqual(digest(given), digest(expected))) {
-      await recordAttempt(prev.phone, "staff_fail");
-      return { ...prev, error: "كلمة المرور غير صحيحة." };
-    }
-  }
-  await recordAttempt(prev.phone, "staff_ok");
-  return finishLogin(prev.phone, next);
-}
-
 /** إنشاء/تحديث المستخدم وفتح الجلسة ثم التوجيه */
 async function finishLogin(phone: string, next: string | null): Promise<LoginState> {
   const db = await getDb();
@@ -192,7 +145,7 @@ async function finishLogin(phone: string, next: string | null): Promise<LoginSta
 export async function loginAction(prev: LoginState, formData: FormData): Promise<LoginState> {
   const intent = formData.get("intent");
   if (intent === "verify") return verifyCode(prev, formData);
-  if (intent === "staff") return verifyStaff(prev, formData);
+  // لا مسار لكلمة مرور فريق مشتركة (أُزيل): intent=staff يُعامل كطلب رمز عادي
   return requestCode(prev, formData);
 }
 

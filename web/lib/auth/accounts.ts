@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
 import { and, count, eq, gt } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { User } from "@/lib/db/schema";
@@ -41,14 +40,12 @@ export async function findUserByPhone(phone: string) {
   return u ?? null;
 }
 
-/** كلمة مرور الفريق المشتركة (النموذج السابق) — تبقى لحسابات الفريق التي لم تعيّن كلمة مرور فردية بعد */
-export function checkStaffPassword(given: string): { ok: true } | { ok: false; error: string } {
-  const expected = process.env.STAFF_PASSWORD ?? "";
-  if (process.env.NODE_ENV === "production" && expected.length < 12) return { ok: false, error: "دخول الفريق غير مفعّل: STAFF_PASSWORD غير مضبوطة." };
-  if (!expected) return { ok: true }; // التطوير فقط
-  const digest = (v: string) => createHash("sha256").update(v).digest();
-  return timingSafeEqual(digest(given), digest(expected)) ? { ok: true } : { ok: false, error: "رقم الهاتف أو كلمة المرور غير صحيحة." };
-}
+/**
+ * لا توجد كلمة مرور فريق مشتركة: كل حساب إدارة أو فريق يدخل بكلمة مروره الفردية فقط.
+ * المدير الأول (أو استرداد حساب إدارة): scripts/set-admin-password.mjs على الخادم.
+ * حساب فريق بلا كلمة مرور فردية: تعيّنها الإدارة من صفحة المستخدمين (إعادة تعيين بكلمة مؤقتة).
+ */
+export const NO_STAFF_PASSWORD = "لم تُعيَّن كلمة مرور لهذا الحساب بعد. تواصل مع إدارة المنصة لتعيينها.";
 
 export type AuthResult =
   | { ok: true; user: User }
@@ -68,17 +65,6 @@ export async function authenticate(phone: string, password: string, ip: string |
   const bootstrapAdmin = adminPhoneList().includes(phone);
 
   if (!user) {
-    if (bootstrapAdmin && password) {
-      // المدير الأولي (ADMIN_PHONES) يدخل أول مرة بكلمة مرور الفريق
-      const staff = checkStaffPassword(password);
-      if (!staff.ok) {
-        await recordAttempt(phone, "pw_fail", ip);
-        return { ok: false, error: staff.error };
-      }
-      [user] = await db.insert(schema.users).values({ phone, role: "admin" }).returning();
-      await audit(user.id, "user.registered", "user", user.id, { via: "bootstrap_admin" });
-      return { ok: true, user };
-    }
     await burnPasswordCheck(password);
     await recordAttempt(phone, "pw_fail", ip);
     return { ok: false, error: "لا يوجد حساب بهذا الرقم. أنشئ حساباً جديداً." };
@@ -92,12 +78,10 @@ export async function authenticate(phone: string, password: string, ip: string |
       return { ok: false, error: BAD };
     }
   } else if (user.role !== "client" || bootstrapAdmin) {
-    // حساب فريق قديم بلا كلمة مرور فردية: كلمة مرور الفريق
-    const staff = checkStaffPassword(password);
-    if (!staff.ok) {
-      await recordAttempt(phone, "pw_fail", ip);
-      return { ok: false, error: staff.error };
-    }
+    // حساب فريق أو إدارة بلا كلمة مرور فردية: لا طريق للدخول حتى تعيّنها الإدارة أو أمر الخادم
+    await burnPasswordCheck(password);
+    await recordAttempt(phone, "pw_fail", ip);
+    return { ok: false, error: NO_STAFF_PASSWORD };
   } else {
     // عميل من النسخة السابقة (الدخول كان بالرقم فقط)
     return { ok: false, setup: true };

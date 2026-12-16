@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowRight, KeyRound, LogIn, Loader2, MessageCircle, Smartphone } from "lucide-react";
+import { AlertCircle, ArrowRight, LogIn, Loader2, MessageCircle, Smartphone } from "lucide-react";
 import { loginAction, type LoginState } from "@/lib/actions/auth";
 import { btn, inputClass, labelClass } from "@/components/ui/controls";
 
@@ -30,51 +30,6 @@ export default function LoginForm({ next, otp }: { next?: string; otp: boolean }
     const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [seconds]);
-
-  if (state.step === "staff" && !editing) {
-    return (
-      <div>
-        <form action={action} className="space-y-5">
-          <input type="hidden" name="intent" value="staff" />
-          <input type="hidden" name="next" value={next ?? ""} />
-          <p className="text-sm leading-7 text-muted">
-            الرقم{" "}
-            <bdi dir="ltr" className="font-semibold text-charcoal">
-              {state.phone.replace(/^\+964/, "0")}
-            </bdi>{" "}
-            مرتبط بحساب من فريق المنصة. أدخل كلمة مرور الفريق للمتابعة.
-          </p>
-          <div>
-            <label htmlFor="password" className={labelClass}>
-              كلمة مرور الفريق
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              dir="ltr"
-              className={inputClass(!!state.error)}
-              aria-invalid={!!state.error}
-              aria-describedby={state.error ? "staff-error" : undefined}
-            />
-          </div>
-          {state.error && <ErrorText id="staff-error">{state.error}</ErrorText>}
-          <button type="submit" disabled={pending} className={`${btn.dark} w-full py-3`}>
-            {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <KeyRound aria-hidden className="size-4" />}
-            دخول
-          </button>
-        </form>
-        <div className="mt-6 border-t border-line pt-5">
-          <button type="button" onClick={() => setEditedState(state)} className={btn.ghost}>
-            <ArrowRight aria-hidden className="size-4 ltr:rotate-180" />
-            تغيير الرقم
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   if (state.step === "code" && !editing) {
     return (

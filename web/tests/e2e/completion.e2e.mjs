@@ -2,8 +2,8 @@
 // يُكمل من حيث انتهى workspace.e2e.mjs على الطلب نفسه (يقرأ ws-state.json من مجلد نتائجه)، عبر Edge (CDP) واستدعاء الإجراءات مباشرة للرفض والتزامن.
 // الحالات المغلقة تُبلغ هنا من الواجهة عبر المسار الحقيقي: فتح نزاع (disputed) ثم الإكمال بقبول العميل (completed).
 // يُشغَّل على نسخة معزولة من قاعدة التطوير (انظر tests/README.md):
-//   E2E_STAFF_PASSWORD=<...> node tests/e2e/completion.e2e.mjs <مجلد-نتائج-workspace.e2e>
-const STAFF_PW = process.env.E2E_STAFF_PASSWORD ?? (() => { throw new Error("اضبط E2E_STAFF_PASSWORD"); })();
+//   E2E_ADMIN_PASSWORD=<...> node tests/e2e/completion.e2e.mjs <مجلد-نتائج-workspace.e2e>
+const ADMIN_PW = process.env.E2E_ADMIN_PASSWORD ?? (() => { throw new Error("اضبط E2E_ADMIN_PASSWORD"); })();
 import { spawn } from "node:child_process";
 import { assertPortFree, guardBrowser } from "../support/browser.mjs";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
@@ -109,7 +109,7 @@ async function loginAdmin() {
   await fill("input[name=phone]", "07700000001");
   await ev(`document.querySelector("input[name=phone]").form.requestSubmit()`);
   await waitFor(`!!document.querySelector("input[name=password]")`, 8000);
-  await fill("input[name=password]", STAFF_PW);
+  await fill("input[name=password]", ADMIN_PW);
   await ev(`document.querySelector("input[name=password]").form.requestSubmit()`);
   await waitFor(`location.pathname.startsWith('/admin')`, 15000); await sleep(1200);
   return cookieNow();
