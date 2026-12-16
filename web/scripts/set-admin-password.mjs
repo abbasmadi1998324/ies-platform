@@ -53,7 +53,9 @@ if (password.length < 12) fail("اضبط ADMIN_PASSWORD بكلمة مرور من
 async function connect() {
   if (process.env.DATABASE_URL) {
     const { default: postgres } = await import("postgres");
-    const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
+    // التحقق من شهادة الخادم إن وُجدت (كما في lib/db/index.ts)
+    const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, "\n").trim();
+    const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false, ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}) });
     return { query: (q, p = []) => sql.unsafe(q, p), close: () => sql.end() };
   }
   if (process.env.PGLITE_DIR) {

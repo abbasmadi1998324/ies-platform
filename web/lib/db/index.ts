@@ -16,13 +16,23 @@ const holder: Holder = (globalHolder.__engDb ??= {});
 
 const MIGRATIONS = path.join(process.cwd(), "drizzle");
 
+/**
+ * التحقق من شهادة خادم القاعدة: DATABASE_CA_CERT (نص الشهادة PEM، مثل ${db.CA_CERT} في DigitalOcean).
+ * sslmode=require في الرابط يشفّر فقط ولا يتحقق من هوية الخادم؛ مع الشهادة يُرفض أي خادم لا توقّعه.
+ * (المنطق نفسه منسوخ في scripts/migrate.mjs وscripts/set-admin-password.mjs)
+ */
+function databaseTls(): { ssl?: { ca: string; rejectUnauthorized: true } } {
+  const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, "\n").trim();
+  return ca ? { ssl: { ca, rejectUnauthorized: true } } : {};
+}
+
 async function connect(): Promise<Database> {
   const url = process.env.DATABASE_URL;
 
   if (url) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    const client = postgres(url, { max: Number(process.env.DATABASE_POOL_MAX ?? 5), prepare: false });
+    const client = postgres(url, { max: Number(process.env.DATABASE_POOL_MAX ?? 5), prepare: false, ...databaseTls() });
     const db = drizzle(client, { schema });
     if (process.env.DATABASE_AUTO_MIGRATE === "true") {
       const { migrate } = await import("drizzle-orm/postgres-js/migrator");
