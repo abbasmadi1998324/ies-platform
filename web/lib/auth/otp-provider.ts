@@ -4,6 +4,7 @@ import { and, count, desc, eq, gt, isNull, lt, lte, ne, or, sql, type SQL } from
 import { getDb, schema } from "@/lib/db";
 import { appSecret } from "@/lib/env";
 import { brand } from "@/lib/brand";
+import { stagingLockValid } from "@/lib/env-guard";
 
 /**
  * رموز التحقق من ملكية رقم الهاتف (OTP).
@@ -42,14 +43,8 @@ const devRelaxed = () => !isProd() && process.env.DEV_DISABLE_RATE_LIMIT === "tr
  * لا يعمل إلا والموقع مقفل بـ STAGING_BASIC_AUTH صالحة (user:password بكلمة مرور 12+ حرفاً)؛ غير ذلك = لا مزوّد.
  * الرمز عشوائي كالمعتاد وكل الحدود سارية — ليس رمزاً ثابتاً ولا باباً خلفياً. **ممنوع ضبطه في الإنتاج.**
  */
-function stagingLogAllowed(): boolean {
-  const raw = process.env.STAGING_BASIC_AUTH ?? "";
-  const i = raw.indexOf(":");
-  return i > 0 && raw.slice(i + 1).length >= 12;
-}
-
 export function otpProviderName(): ProviderName {
-  if (process.env.STAGING_OTP_LOG === "true") return stagingLogAllowed() ? "staging_log" : "none";
+  if (process.env.STAGING_OTP_LOG === "true") return stagingLockValid(process.env) ? "staging_log" : "none";
   const forced = process.env.OTP_PROVIDER;
   const smsReady = !!(process.env.SMS_HTTP_URL && process.env.SMS_HTTP_TOKEN);
   const twilioReady = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID);

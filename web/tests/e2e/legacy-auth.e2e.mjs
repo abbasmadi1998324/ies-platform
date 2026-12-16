@@ -1,8 +1,8 @@
 // مسار الدخول القديم (lib/actions/auth.ts) باستدعاء الإجراءات مباشرة على خادم إنتاج محلي.
 // التشغيل: next build ثم next start -p 3100 بقاعدة مؤقتة جديدة ومع:
 //   OTP_PROVIDER=sms_http SMS_HTTP_URL=http://127.0.0.1:3299/send SMS_HTTP_TOKEN=prod-test-token
-//   ADMIN_PHONES=07700000123,07700000124 ALLOW_LOCAL_DB=true ALLOW_LOCAL_STORAGE=true
-// ثم: ACTION_PATH=account node tests/e2e/legacy-auth.e2e.mjs .next/server/server-reference-manifest.json
+//   ADMIN_PHONES=07700000123,07700000124 ALLOW_LOCAL_DB=true ALLOW_LOCAL_STORAGE=true STAGING_BASIC_AUTH=qa:local-e2e-lock-2026
+// ثم: E2E_BASIC_AUTH=qa:local-e2e-lock-2026 ACTION_PATH=account node tests/e2e/legacy-auth.e2e.mjs .next/server/server-reference-manifest.json
 // كلمة مرور الفريق المشتركة أُزيلت: يتحقق هذا الاختبار من أن مسار «الفريق» القديم لم يعد يفتح أي جلسة.
 // ملاحظة: الإجراءات القديمة مسجّلة على صفحة /account فقط؛ الاستدعاء عبر /login يُحوَّل داخلياً ولا تُرسل فيه ترويسة الجلسة.
 // اختبار المسار القديم (lib/actions/auth.ts) باستدعاء الإجراءات مباشرة على خادم إنتاج
@@ -10,6 +10,18 @@ import http from "node:http";
 const ANY_PW = "any-old-shared-team-password";
 import fs from "node:fs";
 const BASE = "http://localhost:3100";
+// خادم إنتاج محلي بقاعدة مؤقتة (ALLOW_LOCAL_DB) لا يقلع إلا كنسخة تجربة مقفلة (lib/env-guard.ts):
+// شغّله مع STAGING_BASIC_AUTH=… ومرّر القيمة نفسها هنا في E2E_BASIC_AUTH لتُرسل مع كل طلب إلى الخادم.
+if (process.env.E2E_BASIC_AUTH) {
+  const basic = "Basic " + Buffer.from(process.env.E2E_BASIC_AUTH).toString("base64");
+  const nativeFetch = globalThis.fetch;
+  globalThis.fetch = (input, init = {}) => {
+    if (!String(input instanceof Request ? input.url : input).startsWith(BASE)) return nativeFetch(input, init);
+    const headers = new Headers(init.headers);
+    if (!headers.has("authorization")) headers.set("authorization", basic);
+    return nativeFetch(input, { ...init, headers });
+  };
+}
 const man = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const ids = {};
 for (const [id, v] of Object.entries(man.node)) if (v.filename === "lib/actions/auth.ts") ids[v.exportedName] = id;

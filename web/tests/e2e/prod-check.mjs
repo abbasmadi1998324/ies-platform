@@ -2,6 +2,18 @@
 // none: بلا مزوّد رسائل. sms: شغّل الخادم مع OTP_PROVIDER=sms_http و SMS_HTTP_URL=http://127.0.0.1:3299/send و SMS_HTTP_TOKEN=prod-test-token (بوابة وهمية يشغلها هذا الملف)
 import http from "node:http";
 const BASE = "http://localhost:3100";
+// خادم إنتاج محلي بقاعدة مؤقتة (ALLOW_LOCAL_DB) لا يقلع إلا كنسخة تجربة مقفلة (lib/env-guard.ts):
+// شغّله مع STAGING_BASIC_AUTH=… ومرّر القيمة نفسها هنا في E2E_BASIC_AUTH لتُرسل مع كل طلب إلى الخادم.
+if (process.env.E2E_BASIC_AUTH) {
+  const basic = "Basic " + Buffer.from(process.env.E2E_BASIC_AUTH).toString("base64");
+  const nativeFetch = globalThis.fetch;
+  globalThis.fetch = (input, init = {}) => {
+    if (!String(input instanceof Request ? input.url : input).startsWith(BASE)) return nativeFetch(input, init);
+    const headers = new Headers(init.headers);
+    if (!headers.has("authorization")) headers.set("authorization", basic);
+    return nativeFetch(input, { ...init, headers });
+  };
+}
 const MODE = process.argv[2];
 let ok = 0, n = 0;
 const check = (name, c, x) => { n++; if (c) ok++; console.log(c ? "✓" : "✗", name, x ?? ""); };
