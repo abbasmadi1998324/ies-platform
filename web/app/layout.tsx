@@ -1,21 +1,50 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Kufi_Arabic, Noto_Sans_Arabic } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/layout/Footer";
 import AccountNav from "@/components/layout/AccountNav";
 import PricesNavLink from "@/components/layout/PricesNavLink";
 import { brand } from "@/lib/brand";
+/**
+ * خطوط الهوية الرسمية — مستضافة ذاتياً من حزم @fontsource (لا اتصال بـ Google لا وقت البناء ولا وقت التصفح):
+ * Noto Kufi Arabic للعناوين وعناصر القائمة · Noto Sans Arabic للنص · Inter للتسميات اللاتينية الصغيرة.
+ * - الحروف العربية عبر next/font/local مع preload (النص الأكبر في الصفحة عربي، فيُطلب خطه مبكراً مع HTML).
+ * - الحروف اللاتينية وInter عبر ملفات CSS من @fontsource (بـ unicode-range، تُنزَّل فقط إن احتاجتها الصفحة).
+ * adjustFontFallback: false كي لا يلتقط خط Arial البديل الحروف اللاتينية قبل ملفاتها؛ سلسلة العائلات في app/globals.css.
+ * ملفات PDF (العقود، تقرير الحصر، تصدير الأدوات) تضمّن خطها الخاص ولا تتأثر.
+ */
+import "@fontsource/noto-sans-arabic/latin-400.css";
+import "@fontsource/noto-sans-arabic/latin-500.css";
+import "@fontsource/noto-sans-arabic/latin-600.css";
+import "@fontsource/noto-sans-arabic/latin-700.css";
+import "@fontsource/noto-kufi-arabic/latin-600.css";
+import "@fontsource/noto-kufi-arabic/latin-700.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
 import "./globals.css";
 
-/**
- * خطوط الهوية الرسمية (تُنزَّل وقت البناء وتُستضاف ذاتياً — لا طلبات إلى Google وقت التصفح):
- * Noto Kufi Arabic للعناوين وعناصر القائمة · Noto Sans Arabic للنص · Inter للتسميات اللاتينية الصغيرة.
- * ملفات PDF (العقود، تقرير الحصر، تصدير الأدوات) تضمّن خطها الخاص من @fontsource ولا تتأثر.
- */
-const kufi = Noto_Kufi_Arabic({ variable: "--font-kufi", subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap" });
-const notoSans = Noto_Sans_Arabic({ variable: "--font-noto", subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], display: "swap" });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
+const notoArabic = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-noto",
+  display: "swap",
+  adjustFontFallback: false,
+});
+const kufiArabic = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/noto-kufi-arabic/files/noto-kufi-arabic-arabic-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../node_modules/@fontsource/noto-kufi-arabic/files/noto-kufi-arabic-arabic-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-kufi",
+  display: "swap",
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   title: { default: `${brand.short} — ${brand.name} | ${brand.tagline}`, template: `%s | ${brand.short}` },
@@ -26,7 +55,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${kufi.variable} ${notoSans.variable} ${inter.variable} h-full`}>
+    <html lang="ar" dir="rtl" className={`${notoArabic.variable} ${kufiArabic.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-page font-sans text-ink antialiased">
         <a
           href="#main"

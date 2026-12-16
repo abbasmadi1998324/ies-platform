@@ -207,11 +207,20 @@
 }
 [dir="ltr"] .animate-slide-in { animation-name: ies-fade-in; }
 
+/*
+ * الخطوط المستضافة ذاتياً (app/layout.tsx):
+ * --font-noto و--font-kufi يضبطهما next/font/local على <html> للحروف العربية (مع preload).
+ * "Noto Sans Arabic" و"Noto Kufi Arabic" و"Inter" عائلات @fontsource للحروف اللاتينية (unicode-range).
+ */
+:root {
+  --font-inter: "Inter";
+}
+
 @theme inline {
   /* Noto Sans Arabic للنص · Noto Kufi Arabic للعناوين والقائمة · Inter للاتينية والأرقام المرجعية */
   --font-sans: var(--font-noto), "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
   --font-ar: var(--font-noto), "Noto Sans Arabic", system-ui, sans-serif;
-  --font-head: var(--font-kufi), var(--font-noto), sans-serif;
+  --font-head: var(--font-kufi), "Noto Kufi Arabic", var(--font-noto), "Noto Sans Arabic", sans-serif;
   --font-label: var(--font-inter), system-ui, sans-serif;
   --font-en: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-inter), ui-monospace, monospace;
