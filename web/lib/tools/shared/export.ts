@@ -1,7 +1,7 @@
 import "server-only";
 import ExcelJS from "exceljs";
 import { brand } from "@/lib/brand";
-import { browserPath, contractFontCss } from "@/lib/contracts/pdf";
+import { browserPath, CHROMIUM_ARGS, contractFontCss } from "@/lib/contracts/pdf";
 import { letterhead, letterheadCss, printFooterTemplate, styleXlsxHeader, styleXlsxNote, styleXlsxTitle } from "@/lib/print/brand";
 
 /**
@@ -66,7 +66,7 @@ export async function pdfResponse(html: string, filename: string, footerLabel: s
     return new Response(html.replace("</body>", `<script>window.print()</script></body>`), { headers: { "Content-Type": "text/html; charset=utf-8", ...noStore } });
   }
   const { default: puppeteer } = await import("puppeteer-core");
-  const browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"] });
+  const browser = await puppeteer.launch({ executablePath, headless: true, args: CHROMIUM_ARGS });
   try {
     const page = await browser.newPage();
     await page.setRequestInterception(true);

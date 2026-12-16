@@ -27,6 +27,12 @@ export function browserPath(): string | null {
   return CANDIDATES.find((p) => existsSync(p)) ?? null;
 }
 
+/**
+ * وسائط تشغيل Chromium لكل ملفات PDF.
+ * --disable-dev-shm-usage: الذاكرة المشتركة (/dev/shm) صغيرة في الحاويات وبيئات البناء (64MB)، فيتعطل المتصفح بدونها.
+ */
+export const CHROMIUM_ARGS = ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--font-render-hinting=none"];
+
 let fontCssCache: Promise<string> | null = null;
 
 /**
@@ -82,7 +88,7 @@ export async function generateContractPdf(render: ContractRenderer, number: stri
   const browser = await puppeteer.launch({
     executablePath,
     headless: true,
-    args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"],
+    args: CHROMIUM_ARGS,
   });
   try {
     const page = await browser.newPage();

@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/session";
 import { getEstimate } from "@/lib/takeoff/server";
 import { renderEstimateHtml } from "@/lib/takeoff/report-html";
-import { browserPath, contractFontCss } from "@/lib/contracts/pdf";
+import { browserPath, CHROMIUM_ARGS, contractFontCss } from "@/lib/contracts/pdf";
 import { audit } from "@/lib/audit";
 import { printFooterTemplate } from "@/lib/print/brand";
 
@@ -23,7 +23,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/takeoff/[id]
   }
 
   const { default: puppeteer } = await import("puppeteer-core");
-  const browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"] });
+  const browser = await puppeteer.launch({ executablePath, headless: true, args: CHROMIUM_ARGS });
   try {
     const page = await browser.newPage();
     await page.setRequestInterception(true);
