@@ -7,15 +7,17 @@ import { redirect } from "next/navigation";
 import { and, eq, gt } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { User, UserRole } from "@/lib/db/schema";
+import { resolveClientIp } from "@/lib/auth/client-ip";
 
 const COOKIE = "eng_session";
 const SESSION_DAYS = 30;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
+/** عنوان العميل الحقيقي — القاعدة وإعداداتها في lib/auth/client-ip.ts */
 export async function clientIp(): Promise<string | null> {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
+  return resolveClientIp((name) => h.get(name));
 }
 
 export async function createSession(userId: string) {
