@@ -12,6 +12,7 @@ import { ActionError } from "@/lib/requests/core";
 import { audit } from "@/lib/audit";
 import { putObject } from "@/lib/storage";
 import { specTypeInfo } from "@/lib/contracts/library";
+import { houseTypeInfo } from "@/lib/contracts/house";
 import { isSpec, normalizeSpec, validateSpec, type Issue, type SpecData } from "@/lib/contracts/spec";
 import { renderSpecHtml } from "@/lib/contracts/render-spec";
 import { generateContractPdf, PdfUnavailableError } from "@/lib/contracts/pdf";
@@ -34,7 +35,7 @@ async function loadOwned(user: CurrentUser, id: string) {
 const LEGACY = "هذا العقد أُعدّ بالنظام السابق ولا يمكن تعديله. أنشئ عقداً جديداً.";
 
 function contractTitle(d: SpecData) {
-  const type = specTypeInfo(d.type)?.label ?? "عقد";
+  const type = (d.mode === "house" ? houseTypeInfo(d.type)?.title : specTypeInfo(d.type)?.label) ?? "عقد";
   const where = d.project.name?.trim() || d.parties.second.name?.trim() || d.project.address?.trim();
   return (where ? `${type} — ${where}` : type).slice(0, 200);
 }

@@ -1,43 +1,66 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { FilePlus2 } from "lucide-react";
+import { ArrowLeft, Briefcase, Home } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
-import { btn } from "@/components/ui/controls";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listContracts } from "@/lib/contracts/queries";
 import { specTypeInfo, specTypes } from "@/lib/contracts/library";
+import { houseTypes } from "@/lib/contracts/house";
 import { typeInfo } from "@/lib/contracts/v1/types";
 import { fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "منشئ العقود",
-  description: "إعداد عقد مقاولة (تسليم مفتاح، هيكل، تشطيبات، مقاولة ثانوية، أعمال تخصصية) من فقرات عمل يتفق عليها الطرفان فقرةً فقرة، ويصدر كملف PDF واحد.",
+  title: "العقود الهندسية",
+  description: "عقد بناء منزل سكني (هيكل، تشطيبات، تسليم مفتاح) بالفقرات الأساسية، أو عقد احترافي شامل للمناقصات والمقاولات. يصدر كملف PDF بصيغة عراقية.",
 };
 
 export default function ContractsPage() {
   return (
     <>
       <PageHeader
-        title="منشئ عقود المقاولة"
-        description="العقد يُبنى من فقرات عمل، ولكل فقرة سؤال واضح: يجيب الطرف الأول، ويوافق الطرف الثاني أو يقترح تعديلاً، وتُكتب المواصفة النهائية المتفق عليها. لا يصدر العقد قبل حسم كل فقرة إلزامية، ويصدر كملف PDF واحد."
-        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "العقود" }]}
-        actions={
-          <Link href="/contracts/new" className={btn.primary}>
-            <FilePlus2 className="size-4" /> عقد جديد
-          </Link>
-        }
+        title="العقود الهندسية"
+        description="قسمان: عقد بناء منزل سكني بالفقرات الأساسية (اختيار وكتابة)، وعقد احترافي شامل لكل الفقرات للمناقصات والمقاولات. يصدر العقد كملف PDF واحد بصيغة عراقية."
+        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الأدوات الهندسية", href: "/tools" }, { label: "العقود" }]}
       />
-      <div className="mx-auto max-w-5xl space-y-10 px-6 py-10">
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {specTypes.map((t) => (
-            <Link key={t.value} href={`/contracts/new?type=${t.value}`} className="group ies-card p-5 transition-colors hover:border-gray/50">
-              <p className="font-bold text-charcoal">{t.label}</p>
-              <p className="mt-2 text-sm leading-7 text-muted">{t.description}</p>
-              <p className="mt-3 text-xs font-semibold text-charcoal underline-offset-4 group-hover:underline">ابدأ هذا العقد</p>
-            </Link>
-          ))}
+      <div className="mx-auto max-w-5xl space-y-12 px-6 py-10">
+        <section aria-labelledby="house-title">
+          <h2 id="house-title" className="flex items-center gap-2 text-lg font-semibold text-heading">
+            <Home aria-hidden className="size-5 text-gold-ink" /> عقد بناء منزل سكني
+          </h2>
+          <p className="mt-1 max-w-3xl text-sm leading-7 text-muted">أهم تفاصيل البناء فقط: لكل فقرة تختار النوع وتكتب التفاصيل، والفقرات الثانوية اختيارية تضيفها إذا احتجتها.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {houseTypes.map((t) => (
+              <Link key={t.value} href={`/contracts/new?kind=house&type=${t.value}`} className="group ies-card flex flex-col p-5 transition-colors hover:border-gray/50">
+                <p className="font-bold text-charcoal">{t.label}</p>
+                <p className="mt-2 text-sm leading-7 text-muted">{t.description}</p>
+                <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-semibold text-charcoal underline-offset-4 group-hover:underline">
+                  ابدأ العقد <ArrowLeft aria-hidden className="size-3.5 ltr:rotate-180" />
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="pro-title">
+          <h2 id="pro-title" className="flex items-center gap-2 text-lg font-semibold text-heading">
+            <Briefcase aria-hidden className="size-5 text-gold-ink" /> عقد احترافي
+          </h2>
+          <p className="mt-1 max-w-3xl text-sm leading-7 text-muted">
+            عقد شامل لكل الفقرات يصلح للمناقصات والمقاولات: لكل فقرة سؤال يجيب عنه الطرف الأول ويوافق الطرف الثاني أو يقترح تعديلاً، وتقدر تضيف فقرات ومجموعات وشروطاً خاصة.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {specTypes.map((t) => (
+              <Link key={t.value} href={`/contracts/new?type=${t.value}`} className="group ies-card flex flex-col p-5 transition-colors hover:border-gray/50">
+                <p className="font-bold text-charcoal">{t.label}</p>
+                <p className="mt-2 text-sm leading-7 text-muted">{t.description}</p>
+                <p className="mt-auto flex items-center gap-1.5 pt-3 text-xs font-semibold text-charcoal underline-offset-4 group-hover:underline">
+                  ابدأ العقد <ArrowLeft aria-hidden className="size-3.5 ltr:rotate-180" />
+                </p>
+              </Link>
+            ))}
+          </div>
         </section>
         <Suspense fallback={<Loading />}>
           <MyContracts />

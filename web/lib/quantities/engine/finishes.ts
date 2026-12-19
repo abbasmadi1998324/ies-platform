@@ -38,8 +38,8 @@ export function analyzeFinishes(m: QModel, cfg: QConfig, rooms: RoomCalc[]): Roo
   return rooms.map((r) => {
     const src = m.rooms.find((x) => x.id === r.id)!;
     const bathH = Math.min(cfg.tiles.bathHeight.value, r.height);
-    const bathTiles = r.wet === "bath" ? Math.max(0, r.perimeter * bathH - sum(r.openings.map((o) => openingBelow(o, bathH)))) : 0;
-    const counter = src.counterLength?.v ?? r.perimeter * cfg.tiles.kitchenCounterRatio.value;
+    const bathTiles = r.wet === "bath" ? Math.max(0, r.wallPerimeter * bathH - sum(r.openings.map((o) => openingBelow(o, bathH)))) : 0;
+    const counter = src.counterLength?.v ?? r.wallPerimeter * cfg.tiles.kitchenCounterRatio.value;
     const kitchenTiles = r.wet === "kitchen" ? counter * cfg.tiles.kitchenHeight.value : 0;
     const rev = reveals ? sum(r.openings.map((o) => (frameLength(o) * o.t) / 2)) : 0;
     const hasFloor = r.floor !== "none";
@@ -52,7 +52,7 @@ export function analyzeFinishes(m: QModel, cfg: QConfig, rooms: RoomCalc[]): Roo
       gypsumWalls: Math.max(0, r.wallsNet - bathTiles - kitchenTiles) + rev,
       ceiling: r.area,
       floorTiles: hasFloor ? r.area : 0,
-      skirting: hasFloor && r.wet !== "bath" ? Math.max(0, r.perimeter - skirtingOpenings) : 0,
+      skirting: hasFloor && r.wet !== "bath" ? Math.max(0, r.wallPerimeter - skirtingOpenings) : 0,
       from: weakest(r.from, r.wet === "kitchen" && src.counterLength ? src.counterLength : null, r.wet === "kitchen" && !src.counterLength ? { src: "default", conf: null } : null),
     };
   });

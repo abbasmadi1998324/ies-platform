@@ -8,7 +8,8 @@ import { directUpload } from "@/components/uploads/directUpload";
 import { finishPlanUpload, startPlanUpload } from "@/lib/actions/uploads";
 
 /** رفع المخطط عبر مسار الرفع المباشر الموجود (نفس الحدود اليومية لأداة الحصر الحالية) */
-export default function PlanUpload({ maxMb, perDay }: { maxMb: number; perDay: number }) {
+/** target: وجهة ما بعد الرفع — صفحة المخطط في حصر الكميات (الافتراضي) أو العارض ثلاثي الأبعاد */
+export default function PlanUpload({ maxMb, perDay, target = "quantities" }: { maxMb: number; perDay: number; target?: "quantities" | "3d" }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export default function PlanUpload({ maxMb, perDay }: { maxMb: number; perDay: n
     setProgress(0);
     try {
       const r = await directUpload(file, () => startPlanUpload({ name: file.name, size: file.size }), finishPlanUpload, setProgress);
-      router.push(`/quantities/plan/${r.id}`);
+      router.push(target === "3d" ? `/plan-3d/${r.id}` : `/quantities/plan/${r.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذّر رفع المخطط. حاول مجدداً.");
       setBusy(false);

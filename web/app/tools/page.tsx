@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Calculator, Download, FileSignature, FileText, ListChecks, PencilRuler, Ruler, UserRoundCheck } from "lucide-react";
+import { ArrowLeft, Box, Calculator, Download, FileSignature, ListChecks, UserRoundCheck, Wallet } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import IconTile from "@/components/ui/IconTile";
-import Badge, { SoonBadge } from "@/components/ui/Badge";
-import SectionTitle from "@/components/ui/SectionTitle";
+import Badge from "@/components/ui/Badge";
 import Alert from "@/components/ui/Alert";
 import { toolSections } from "@/lib/legacy/sections";
 
 export const metadata: Metadata = {
   title: "الأدوات الهندسية",
-  description: "أدوات هندسية مجانية: حصر كميات تقديري من المخطط المعماري، ومنشئ مواصفات عقود المقاولة بصيغة عراقية وملف PDF.",
+  description: "أدوات هندسية تعملها المنصة تلقائياً: حصر الكميات من المخطط، والعقود الهندسية بصيغة عراقية وملف PDF.",
   alternates: { canonical: "/tools" },
 };
 
@@ -35,12 +34,40 @@ export default function ToolsPage() {
       <PageHeader
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الأدوات الهندسية" }]}
         title="الأدوات الهندسية"
-        description="أدوات تقدمها المنصة نفسها بإدخال البيانات والحساب الآلي، وتختلف عن خدمات السوق الهندسي التي ينفذها مهندسون وشركات."
+        description="أدوات تعملها المنصة تلقائياً بإدخال البيانات والحساب الآلي، وتختلف عن الخدمات الهندسية (طلب تصميم، مراجعة، استشارة) التي ينفذها مهندسون وشركات."
       />
       <div className="mx-auto max-w-7xl px-6 py-12">
         <Alert tone="info" title="نتائج تقديرية">
-          نتائج الأدوات تعتمد على المدخلات والافتراضات المعروضة، ولا تغني عن دراسة مهندس مختص. يمكنك من كل أداة طلب مهندس لتدقيق النتيجة.
+          نتائج الأدوات تعتمد على المدخلات والافتراضات المعروضة، ولا تغني عن دراسة مهندس مختص.
         </Alert>
+
+        <Link href="/tools/cost" className="mt-10 flex flex-wrap items-center gap-4 ies-card p-6 hover:bg-sand">
+          <IconTile icon={Wallet} size="lg" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-heading">كم تكلف بنايتك؟</h2>
+              <Badge tone="ok" dot>
+                مجانية
+              </Badge>
+            </div>
+            <p className="mt-2 text-sm leading-7 text-muted">جاوب على أسئلة بسيطة واعرف كلفة الهيكل أو التشطيب أو تسليم المفتاح حسب محافظتك، مع تفصيل المراحل ومدة التنفيذ وتقرير PDF.</p>
+          </div>
+          <ArrowLeft aria-hidden className="size-5 text-gold-ink" />
+        </Link>
+
+        <Link href="/plan-3d" className="mt-4 flex flex-wrap items-center gap-4 ies-card p-6 hover:bg-sand">
+          <IconTile icon={Box} size="lg" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-heading">حوّل مخططك إلى 3D</h2>
+              <Badge tone="ok" dot>
+                مجانية
+              </Badge>
+            </div>
+            <p className="mt-2 text-sm leading-7 text-muted">ارفع المسقط الأفقي وشاهده نموذجاً ثلاثي الأبعاد، ونزّل صورة أو نموذج GLB — دون تسجيل.</p>
+          </div>
+          <ArrowLeft aria-hidden className="size-5 text-gold-ink" />
+        </Link>
 
         <ul className="mt-10 grid gap-6 lg:grid-cols-2">
           {tools.map((t) => {
@@ -112,32 +139,6 @@ export default function ToolsPage() {
             );
           })}
         </ul>
-
-        <section id="next" className="mt-16 scroll-mt-24" aria-labelledby="next-title">
-          <SectionTitle
-            id="next-title"
-            eyebrow="قيد الإعداد"
-            title="أدوات قادمة"
-            description="لا تظهر أي أداة هنا على أنها متاحة قبل أن تعمل فعلاً وتُراجَع معادلاتها."
-          />
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              [Ruler, "حاسبات هندسية", "الخرسانة والحديد والطابوق"],
-              [Calculator, "تقدير الكلفة", "كلفة تقديرية حسب المساحة والمواصفات"],
-              [PencilRuler, "تقدير المواد", "كميات المواد لكل مرحلة"],
-              [FileText, "تقارير آلية", "تقارير جاهزة من مخرجات الأدوات"],
-            ].map(([Icon, title, text]) => (
-              <li key={title as string} className="border border-dashed border-line bg-surface-2 p-5 rounded-lg">
-                <div className="flex items-start justify-between gap-3">
-                  <IconTile icon={Icon as typeof Ruler} tone="muted" />
-                  <SoonBadge />
-                </div>
-                <h3 className="mt-4 font-semibold text-charcoal">{title as string}</h3>
-                <p className="mt-1 text-sm leading-6 text-muted">{text as string}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </>
   );

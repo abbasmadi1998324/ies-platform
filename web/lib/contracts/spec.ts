@@ -1,10 +1,16 @@
 import { clauseDefs } from "./clauses";
 import { groupsForType, specTypeInfo, type DetailKey, type GroupDef, type ItemDef, type SpecType } from "./library";
+import { HOUSE_CLAUSES, emptyHouse, houseActive, houseItemMissing, isHouseType, normalizeHouse, type HouseState } from "./house";
 
 /**
  * عقد المواصفات (الإصدار 2): العقد يُبنى من فقرات عمل، لكل فقرة سؤال يجيب عنه الطرف الأول،
  * ويوافق عليه الطرف الثاني أو يقترح تعديلاً، فتنتج "المواصفة النهائية المتفق عليها".
  * الطرفان يعبئان على جهاز واحد. المنصة لا تراجع المحتوى ولا تضع قيماً فنية.
+ *
+ * نوعان من العقود (ديسمبر 2026):
+ *  - العقد الاحترافي (mode غير محدد): فقرات المكتبة الشاملة بأسلوب الإجابة والموافقة — كل العقود السابقة من هذا النوع.
+ *  - عقد بناء منزل سكني (mode = "house"): فقرات أساسية بالاختيار والكتابة (lib/contracts/house.ts).
+ *    يشترك مع الاحترافي في الأطراف والمبلغ والمدة والشروط والإصدار وملف PDF.
  */
 
 export type ItemState = {
@@ -66,6 +72,9 @@ export type CustomItem = { id: string; group: string; title?: string; question?:
 export type SpecData = {
   schema: 2;
   type?: SpecType;
+  /** "house" = عقد بناء منزل سكني. غير محدد = العقد الاحترافي */
+  mode?: "house";
+  house?: HouseState;
   /** وصف الأعمال للمقاولة الثانوية والأعمال التخصصية */
   scopeNote?: string;
   contractDate?: string;
@@ -83,11 +92,12 @@ export type SpecData = {
   options: { witnesses?: boolean | null };
 };
 
-export const emptySpec = (type?: SpecType): SpecData => ({
+export const emptySpec = (type?: SpecType, mode?: "house"): SpecData => ({
   schema: 2,
   type,
+  ...(mode === "house" ? { mode, house: emptyHouse() } : {}),
   parties: { first: {}, second: {} },
-  project: {},
+  project: mode === "house" ? { buildingType: "دار سكنية" } : {},
   groups: {},
   items: {},
   customGroups: [],
@@ -108,11 +118,14 @@ const obj = <T extends object>(v: unknown): T => (v && typeof v === "object" && 
 export function normalizeSpec(input: unknown): SpecData {
   const d = obj<Partial<SpecData>>(input);
   const base = emptySpec();
+  const house = d.mode === "house";
   return {
     ...base,
     ...d,
     schema: 2,
-    type: specTypeInfo(d.type) ? d.type : undefined,
+    type: house ? (isHouseType(d.type) ? d.type : undefined) : specTypeInfo(d.type) ? d.type : undefined,
+    mode: house ? "house" : undefined,
+    house: house ? normalizeHouse(d.house) : undefined,
     parties: { first: { ...obj(d.parties?.first) }, second: { ...obj(d.parties?.second) } },
     project: { ...obj(d.project) },
     groups: { ...obj(d.groups) },
@@ -199,6 +212,28 @@ export function activeGroups(d: SpecData): ActiveGroup[] {
 
 /** هل تدخل الفقرة العقد النهائي؟ */
 export const inContract = (i: ActiveItem) => i.status === "agreed";
+
+export const isHouse = (d: Pick<SpecData, "mode">) => d.mode === "house";
+
+/** الشروط المعروضة في العقد: عقد المنزل يكتفي بالشروط الأساسية */
+export const clausesFor = (d: Pick<SpecData, "mode">) => (isHouse(d) ? clauseDefs.filter((c) => HOUSE_CLAUSES.includes(c.key)) : clauseDefs);
+
+/** الشروط الفنية العامة حسب نوع العقد (عقد المنزل يحدد توفير المواد بفقرة «نوع المقاولة») */
+export const conditionsFor = (d: Pick<SpecData, "mode">) => (isHouse(d) ? generalConditions.filter((c) => !c.includes("لكل مجموعة أعمال")) : generalConditions);
+
+/** فقرات عقد المنزل غير المكتملة */
+function houseIssues(d: SpecData, add: AddIssue) {
+  const h = d.house ?? emptyHouse();
+  for (const s of houseActive(isHouseType(d.type) ? d.type : undefined, h)) {
+    for (const i of s.active) {
+      const m = houseItemMissing(i);
+      if (m) add("items", `house.${i.id}`, `${s.label}: ${i.title} — ${m}`, s.key);
+    }
+  }
+  h.extras.forEach((e, n) => {
+    if (!filled(e.title) || !filled(e.text)) add("items", `house.extras.${e.id}`, `الفقرة المضافة ${n + 1}: العنوان والمواصفة`, "extras");
+  });
+}
 
 /* ───────────── التحقق قبل الإصدار ───────────── */
 
@@ -292,7 +327,8 @@ export function validateSpec(d: SpecData): Issue[] {
   if (!filled(d.project.address)) add("parties", "project.address", "موقع المشروع");
   if (!filled(d.project.buildingType)) add("parties", "project.buildingType", "نوع البناء");
 
-  scopeIssues(d, add, false);
+  if (isHouse(d)) houseIssues(d, add);
+  else scopeIssues(d, add, false);
 
   /* المبلغ والمدة */
   if (!d.money.method) add("money", "money.method", "طريقة تحديد مبلغ العقد");
@@ -308,7 +344,7 @@ export function validateSpec(d: SpecData): Issue[] {
   if (d.duration.start === "date" && !filled(d.duration.startDate)) add("money", "duration.startDate", "تاريخ بدء المدة");
 
   /* الشروط */
-  for (const c of clauseDefs) {
+  for (const c of clausesFor(d)) {
     const e = d.clauses[c.key];
     if (!c.always && e?.has !== true && e?.has !== false) {
       add("clauses", `clauses.${c.key}.has`, `${c.title}: تضمين أم لا؟`);
@@ -335,6 +371,7 @@ export function specWarnings(d: SpecData): string[] {
   if (d.money.method === "lump" && total && sum && sum !== total) {
     out.push(`مجموع الدفعات (${sum.toLocaleString("en-US")}) لا يساوي مبلغ العقد (${total.toLocaleString("en-US")}).`);
   }
+  if (isHouse(d)) return out;
   const unanswered = activeGroups(d).flatMap((g) => g.items).filter((i) => i.status === "unanswered" && !i.required).length;
   if (unanswered) out.push(`${unanswered} فقرة اختيارية بلا إجابة — لن تظهر في العقد. أجيبوا عنها أو علّموها «غير منطبقة» إذا لا تخص مشروعكم.`);
   return out;

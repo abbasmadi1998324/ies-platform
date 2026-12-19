@@ -10,7 +10,7 @@ import { fmtDateTime } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "حصر الكميات",
-  description: "حصر كميات بمخططات كاملة ينفذه مهندس المنصة، أو حصر كميات بمخططات محدودة من المخطط المعماري وفضاءاته مع تقرير PDF وExcel.",
+  description: "حصر كميات تلقائي من المخطط المعماري وفضاءاته مع تقرير PDF وExcel.",
 };
 
 export default function QuantitiesPage() {
@@ -19,7 +19,7 @@ export default function QuantitiesPage() {
       <PageHeader
         title="حصر الكميات"
         description="اختر المسار حسب المخططات المتوفرة لديك. في المسارين المخطط المعماري شرط أساسي: لا حصر بدونه."
-        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الخدمات", href: "/services" }, { label: "حصر الكميات" }]}
+        crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الأدوات الهندسية", href: "/tools" }, { label: "حصر الكميات" }]}
       />
       <div className="mx-auto max-w-5xl space-y-12 px-6 py-10">
         <section>

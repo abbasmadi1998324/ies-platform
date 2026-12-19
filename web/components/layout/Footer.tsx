@@ -42,7 +42,7 @@ export default function Footer() {
         </div>
 
         <FooterCol title="أقسام المنصة" className="lg:col-span-3">
-          {SECTORS.map((s) => (
+          {SECTORS.filter((s) => s.status !== "soon").map((s) => (
             <li key={s.key}>
               <Link href={s.href} className="inline-flex items-center gap-2 transition-colors hover:text-accent">
                 {s.name}

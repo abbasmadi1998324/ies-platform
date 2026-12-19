@@ -56,10 +56,13 @@ export function findStairs(buckets: Bucket[], x: Ctx): RawStair[] {
           const sp = (sOf(bk.th, p) + sOf(bk.th, q)) / 2;
           const cp0 = Math.min(cOf(bk.th, p), cOf(bk.th, q));
           const cp1 = Math.max(cOf(bk.th, p), cOf(bk.th, q));
-          if (sp > s0 + tol && sp < s1 - tol && cp0 < c1 - tol && cp1 > c0 + tol) crossing++;
+          // تُعد فقط الخطوط التي تعبر المجموعة كلها تقريباً (خطوط الشبكة)؛ مستطيل الدرج وسهمه وتهشير الجدران قصيرة
+          const cover = (Math.min(cp1, c1) - Math.max(cp0, c0)) / Math.max(c1 - c0, tol);
+          if (sp > s0 + tol && sp < s1 - tol && cover >= 0.8) crossing++;
         }
       }
-      if (crossing > 1) continue;
+      // الدرج يُرسم غالباً مع خط المسار وسهمه أو خط منتصف (حتى 3 خطوط عابرة)؛ شبكة التبليط تعبرها خطوط كثيرة
+      if (crossing > 3) continue;
       run.forEach((l) => used.add(l));
       const spacing = median(run.slice(1).map((l, k) => l.c - run[k].c));
       out.push({

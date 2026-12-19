@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { supportPhone } from "@/lib/market/nav";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Building2, FileSignature, HardHat, Inbox, Info, Send, Workflow } from "lucide-react";
@@ -74,7 +75,7 @@ export default function JoinPage() {
           </Suspense>
         </section>
         <p className="text-sm text-muted">
-          للاستفسار: خدمة العملاء <a href="tel:+9647752042998" dir="ltr" className="font-label underline hover:text-charcoal">0775 204 2998</a>، أو صفحة <Link href="/about" className="underline hover:text-charcoal">عن المنصة</Link>.
+          للاستفسار: خدمة العملاء <a href={`tel:${supportPhone.tel}`} dir="ltr" className="font-label underline hover:text-charcoal">{supportPhone.display}</a>، أو صفحة <Link href="/about" className="underline hover:text-charcoal">عن المنصة</Link>.
         </p>
       </div>
     </>

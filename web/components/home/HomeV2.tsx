@@ -130,13 +130,13 @@ async function StartBox() {
   );
 }
 
-/* ── 2. الخدمات الهندسية: أول 6 أقسام من الكتالوج ─────────────────────────── */
+/* ── 2. الخدمات الهندسية: أقسام الكتالوج الفعّالة (طلب تصميم · مراجعة التصميم · الاستشارات) ── */
 
 export function ServicesV2() {
   return (
     <section className="bg-alt" aria-labelledby="services-title">
       <div className={`${section} ${wrap}`}>
-        <SectionTitle id="services-title" title="الخدمات الهندسية" description="اختر القسم ثم الخدمة، وصِف مشروعك، لتصلك عروض من مقدّمي خدمة مطابقين للتخصص والمحافظة." link={{ href: "/services", label: "جميع الخدمات الهندسية" }} />
+        <SectionTitle id="services-title" title="الخدمات الهندسية" description="طلب تصميم، أو مراجعة تصميم، أو استشارة هندسية: صِف مشروعك لتصلك عروض من مقدّمي خدمة مطابقين للتخصص والمحافظة." link={{ href: "/services", label: "جميع الخدمات الهندسية" }} />
         <Suspense fallback={<Skeleton className="mt-12 h-80 w-full" />}>
           <ServiceCards />
         </Suspense>
@@ -234,7 +234,7 @@ export function ToolsV2() {
   return (
     <section className="bg-page" aria-labelledby="tools-title">
       <div className={`${section} ${wrap}`}>
-        <SectionTitle id="tools-title" title="الأدوات الهندسية" description="نتائجها تقديرية وتعتمد على مدخلاتك، ويمكنك من كل أداة طلب مهندس لتدقيق النتيجة." link={{ href: "/tools", label: "جميع الأدوات الهندسية" }} />
+        <SectionTitle id="tools-title" title="الأدوات الهندسية" description="تعملها المنصة تلقائياً من مدخلاتك، ونتائجها تعتمد على البيانات والافتراضات المعروضة." link={{ href: "/tools", label: "جميع الأدوات الهندسية" }} />
         <ul className="ies-card mx-auto mt-12 max-w-4xl divide-y divide-line">
           {TOOL_LINKS.map((t) => (
             <li key={t.href}>

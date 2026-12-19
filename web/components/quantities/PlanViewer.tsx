@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Hand, Layers, Loader2, Maximize, Minus, Plus, Ruler, Crosshair, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, ArrowLeft, Calculator, CheckCircle2, Hand, Layers, Loader2, Maximize, Minus, Plus, Ruler, Crosshair, Trash2 } from "lucide-react";
 import { resolveConfig } from "@/config/quantities";
 import { scaleMethodLabels, verifyWithDims, type ScaleCandidate } from "@/lib/quantities/plan/scale";
 import type { PlanView } from "@/lib/quantities/plan/view";
@@ -565,6 +566,23 @@ export default function PlanViewer({ planId }: { planId: string }) {
                 {w}
               </p>
             ))}
+          </section>
+
+          {/* الخطوة التالية: الحصر (مراجعة ما استُخرج وتصحيحه ثم الحساب والتقرير) */}
+          <section className="ies-card space-y-2 border-primary/30 p-4" aria-labelledby="next-step-title">
+            <h2 id="next-step-title" className="flex items-center gap-2 text-base font-semibold text-heading">
+              <Calculator aria-hidden className="size-5 text-gold-ink" /> حصر الكميات
+            </h2>
+            {mpu && view && view.kind !== "pdf-raster" && view.kind !== "image" ? (
+              <>
+                <p className="text-xs leading-6 text-muted">تأكد أن المقياس صحيح، ثم انتقل لمراجعة الجدران والغرف المستخرجة وتصحيحها وحساب الكميات.</p>
+                <Link href={`/quantities/plan/${planId}/takeoff?page=${page}&mpu=${mpu}`} className={`${btn.primary} w-full justify-center`}>
+                  متابعة إلى الحصر <ArrowLeft aria-hidden className="size-4 ltr:rotate-180" />
+                </Link>
+              </>
+            ) : (
+              <p className="text-xs leading-6 text-warn">{view && (view.kind === "pdf-raster" || view.kind === "image") ? "المخطط صورة بلا خطوط: الاستخراج التلقائي غير متاح. ارفع ملف PDF مصدّراً من أوتوكاد أو ملف DWG/DXF." : "عايِر المخطط أولاً (أو انتظر اكتشاف المقياس) لتتمكن من الحصر."}</p>
+            )}
           </section>
 
           <ExtractPanel

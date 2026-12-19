@@ -26,11 +26,11 @@ export type RawOpening = {
 export const DOOR_BLOCK = /door|باب|ابواب|أبواب|flush|swing|sliding.?door|^d\d|_d\d/i;
 export const WINDOW_BLOCK = /window|شباك|شبابيك|casement|awning|^w\d|_w\d|glaz/i;
 
-/** خطوط داخل شريط الجدار (لا على وجهيه) بإحداثيات الجدار */
-function innerIntervals(w: Joined, all: Bucket[], x: Ctx): [number, number][] {
+/** خطوط داخل شريط الجدار (لا على وجهيه) بإحداثيات الجدار، مع بُعد كل خط عن المحور */
+function innerLines(w: Joined, all: Bucket[], x: Ctx): { a: number; b: number; c: number }[] {
   const tol = x.u(x.X.collinearTol.value);
   const minLen = x.u(x.X.innerMinLen.value);
-  const out: [number, number][] = [];
+  const out: { a: number; b: number; c: number }[] = [];
   for (const bk of all) {
     if (angleDiff(bk.th, w.th) > x.X.angleTol.value) continue;
     for (const l of bk.lines) {
@@ -41,11 +41,28 @@ function innerIntervals(w: Joined, all: Bucket[], x: Ctx): [number, number][] {
         const k1 = sOf(w.th, s.b);
         const a = Math.min(k0, k1);
         const b = Math.max(k0, k1);
-        if (b - a >= minLen) out.push([a, b]);
+        if (b - a >= minLen) out.push({ a, b, c: c - w.c });
       }
     }
   }
-  return mergeIntervals(out, x.u(x.X.mergeGap.value));
+  return out;
+}
+
+/**
+ * مدى الزجاج داخل جدار متصل: خط داخلي واحد قد يكون حافة أثاث ملاصق (خزانة، وحدة تلفزيون، كاونتر) أو خطاً وسطياً للجدار،
+ * أما الشباك فيُرسم بخطين متوازيين على الأقل. نقبل المدى الذي يغطيه خطان بإزاحتين مختلفتين.
+ */
+function multiLine(lines: { a: number; b: number; c: number }[], t: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (const l of lines) {
+    for (const m of lines) {
+      if (m === l || Math.abs(m.c - l.c) < t * 0.15) continue;
+      const a = Math.max(l.a, m.a);
+      const b = Math.min(l.b, m.b);
+      if (b - a >= 0.7 * Math.min(l.b - l.a, m.b - m.a)) out.push([a, b]);
+    }
+  }
+  return out;
 }
 
 function classifyGap(A: Pt, B: Pt, t: number, glass: number, x: Ctx, arcs: Arc[], blocks: BlockRef[]): Pick<RawOpening, "type" | "conf" | "evidence"> {
@@ -70,7 +87,9 @@ export function findOpenings(walls: Joined[], all: Bucket[], evidence: Map<numbe
   const { X, u, d } = x;
   const out: RawOpening[] = [];
   walls.forEach((w, wi) => {
-    const inner = mergeIntervals([...innerIntervals(w, all, x), ...(evidence.get(wi) ?? [])], u(X.mergeGap.value));
+    const lines = innerLines(w, all, x);
+    const inner = mergeIntervals([...lines.map((l): [number, number] => [l.a, l.b]), ...(evidence.get(wi) ?? [])], u(X.mergeGap.value));
+    const glassInner = mergeIntervals([...multiLine(lines, w.t), ...(evidence.get(wi) ?? [])], u(X.mergeGap.value));
     for (const g of w.gaps) {
       const A = at(w.th, w.c, g.s0);
       const B = at(w.th, w.c, g.s1);
@@ -79,7 +98,7 @@ export function findOpenings(walls: Joined[], all: Bucket[], evidence: Map<numbe
     }
     // شبابيك في جدار متصل الوجهين: خطوط زجاج خارج الفجوات
     const len = w.s1 - w.s0;
-    for (const [a, b] of inner) {
+    for (const [a, b] of glassInner) {
       if (w.gaps.some((g) => a < g.s1 && b > g.s0)) continue;
       const wm = (b - a) * x.mpu;
       if (wm < X.windowMin.value || wm > X.windowMax.value || b - a > len * frac(X.innerCoverMax.value)) continue;

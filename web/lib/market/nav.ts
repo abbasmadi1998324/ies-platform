@@ -8,8 +8,8 @@ export const marketNav = [
 ] as const;
 
 /**
- * شريط القائمة الكحلي (الهوية الرسمية) بهذا الترتيب: الرئيسية · الخدمات (منسدلة) · الأدوات الهندسية (منسدلة) ·
- * المهندسون والشركات · الأكاديمية · [أسعار المواد — تُضاف من الخادم حين تكون الصفحة متاحة] · عن المنصة.
+ * شريط القائمة الكحلي (الهوية الرسمية) بهذا الترتيب: الرئيسية · الخدمات (منسدلة: طلب تصميم، مراجعة التصميم، الاستشارات) · الأدوات الهندسية (منسدلة: حصر الكميات، العقود، المخطط 3D) ·
+ * المهندسون والشركات · الوظائف (الأكاديمية مخفية حتى تحتوي دورات حقيقية؛ صفحتها باقية) · [أسعار المواد — تُضاف من الخادم حين تكون الصفحة متاحة] · عن المنصة.
  * match: مسارات إضافية يُعدّ العنصر نشطاً فيها.
  */
 export type BarItem = { key: string; label: string; href: string; match?: string[]; menu?: NavItem[] };
@@ -23,9 +23,9 @@ export const navBar: { before: BarItem[]; after: BarItem[] } = {
       href: "/services",
       match: ["/specialties", "/requests"],
       menu: [
-        { label: "جميع الخدمات الهندسية", href: "/services", description: "عشرة أقسام من التصميم حتى الإشراف والمقاولات", icon: "LayoutGrid" },
-        { label: "التخصصات الهندسية", href: "/specialties", description: "تصفّح المهندسين والشركات حسب التخصص", icon: "Compass" },
-        { label: "إجراءات الطلب", href: "/#how", description: "تقديم الطلب، والعروض، والاتفاق، والتسليم", icon: "ListChecks" },
+        { label: "طلب تصميم", href: "/services/design", description: "خارطة، واجهة، سيت كامل، داخلي، إنشائي، كهربائي، صحي", icon: "PencilRuler" },
+        { label: "مراجعة التصميم", href: "/services/plan-review", description: "مراجعة معمارية أو إنشائية أو كهربائية أو صحية", icon: "FileSearch" },
+        { label: "الاستشارات الهندسية", href: "/services/consulting", description: "استشارة تنفيذ أو معمارية أو إنشائية أو كهربائية أو صحية", icon: "MessagesSquare" },
         { label: "الانضمام كمقدّم خدمة", href: "/join", description: "للمهندسين والمكاتب والشركات الهندسية", icon: "BadgeCheck" },
       ],
     },
@@ -33,21 +33,23 @@ export const navBar: { before: BarItem[]; after: BarItem[] } = {
       key: "tools",
       label: "الأدوات الهندسية",
       href: "/tools",
-      match: ["/quantities", "/contracts"],
+      match: ["/quantities", "/contracts", "/plan-3d"],
       menu: [
-        { label: "حصر الكميات", href: "/quantities", description: "حصر تقديري من المخطط المعماري وفضاءاته", icon: "Calculator" },
-        { label: "منشئ العقود", href: "/contracts", description: "مواصفات عقد مقاولة بصيغة عراقية وملف PDF", icon: "FileSignature" },
+        { label: "حاسبة كلفة البناء", href: "/tools/cost", description: "كم يكلف بناء بيتك؟ هيكل أو تشطيب أو تسليم مفتاح", icon: "Wallet" },
+        { label: "حصر الكميات", href: "/quantities", description: "حصر الكميات والمواد من المخطط تلقائياً", icon: "Calculator" },
+        { label: "العقود الهندسية", href: "/contracts", description: "عقد بصيغة عراقية يصدر كملف PDF", icon: "FileSignature" },
+        { label: "المخطط ثلاثي الأبعاد", href: "/plan-3d", description: "ارفع المسقط وشاهده مجسّماً 3D مجاناً", icon: "Box" },
         { label: "جميع الأدوات الهندسية", href: "/tools", description: "الأدوات المتاحة والأدوات قيد الإعداد", icon: "Ruler" },
       ],
     },
     { key: "network", label: "المهندسون والشركات", href: "/engineers", match: ["/companies", "/discover"] },
-    { key: "academy", label: "الأكاديمية", href: "/academy" },
+    { key: "careers", label: "الوظائف", href: "/careers" },
   ],
   after: [{ key: "about", label: "عن المنصة", href: "/about" }],
 };
 
 /** رقم خدمة العملاء في الشريط العلوي */
-export const supportPhone = { display: "0775 204 2998", tel: "+9647752042998" };
+export const supportPhone = { display: "0778 272 2808", tel: "+9647782722808" };
 
 export const footerLinks = {
   platform: [
@@ -61,7 +63,6 @@ export const footerLinks = {
     { label: "عن المنصة", href: "/about" },
     { label: "الأدوات الهندسية", href: "/tools" },
     { label: "إجراءات الطلب", href: "/#how" },
-    { label: "الأقسام السابقة", href: "/legacy" },
   ],
 } as const;
 
@@ -93,7 +94,7 @@ export const mainNav: NavGroup[] = [
     description: "أدوات هندسية رقمية تعمل مباشرة من المتصفح، بلا تسجيل.",
     items: [
       { label: "حصر الكميات", href: "/quantities", description: "حصر تقديري من المخطط المعماري وفضاءاته", icon: "Calculator" },
-      { label: "منشئ العقود", href: "/contracts", description: "مواصفات عقد مقاولة بصيغة عراقية وملف PDF", icon: "FileSignature" },
+      { label: "العقود الهندسية", href: "/contracts", description: "عقد بصيغة عراقية يصدر كملف PDF", icon: "FileSignature" },
       { label: "حاسبات وأدوات تقدير", href: "/tools#next", description: "حاسبات هندسية وتقدير كلفة ومواد", icon: "Ruler", status: "soon" },
     ],
     footer: { label: "كل الأدوات", href: "/tools" },
@@ -105,7 +106,7 @@ export const mainNav: NavGroup[] = [
     icon: "LayoutGrid",
     description: "اطلب خدمة هندسية، قارن العروض، ووقّع اتفاقاً مكتوباً وتابع التنفيذ.",
     items: [
-      { label: "جميع الخدمات", href: "/services", description: "عشرة أقسام من التصميم حتى الإشراف والمقاولات", icon: "LayoutGrid" },
+      { label: "جميع الخدمات", href: "/services", description: "طلب تصميم، مراجعة التصميم، الاستشارات الهندسية", icon: "LayoutGrid" },
       { label: "التخصصات الهندسية", href: "/specialties", description: "تصفح المهندسين والشركات حسب التخصص", icon: "Compass" },
       { label: "إجراءات الطلب", href: "/#how", description: "تقديم الطلب، والعروض، والاتفاق، والتسليم", icon: "ListChecks" },
       { label: "الانضمام كمقدّم خدمة", href: "/join", description: "للمهندسين والمكاتب والشركات", icon: "BadgeCheck" },

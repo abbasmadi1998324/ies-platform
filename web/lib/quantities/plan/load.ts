@@ -8,6 +8,7 @@ import { getObjectBytes } from "@/lib/storage";
 import { planKindOf } from "@/lib/takeoff/plans";
 import { encodePng } from "./png";
 import { detectScale } from "./scale";
+import { wallThicknessScale } from "./wall-scale";
 import { toView, type PlanView } from "./view";
 
 /**
@@ -51,7 +52,18 @@ async function read(plan: Plan, page: number): Promise<Loaded> {
     // صورة: تُعرض كما هي في المتصفح، وأبعادها تُقرأ هناك
     drawing = { kind: "image", unit: "px", segs: [], arcs: [], texts: [], dims: [], blocks: [], bbox: { x0: 0, y0: 0, x1: 1, y1: 1 }, warnings: [], pages: 1, page: 1 };
   }
-  return { view: toView(drawing, detectScale(drawing, cfg)), drawing, png };
+  const scale = detectScale(drawing, cfg);
+  // لا أبعاد مكتوبة ولا مقياس ولا وحدات: نقدّر المقياس من سماكة الجدران (الجدار الخارجي ≈ 25 سم)
+  if (!scale.chosen && !scale.scanned) {
+    const w = wallThicknessScale(drawing, cfg);
+    if (w) {
+      scale.candidates.push(w);
+      scale.chosen = w;
+      scale.warnings = scale.warnings.filter((x) => !x.startsWith("لم يُعثر على أبعاد مكتوبة"));
+      scale.warnings.push("المقياس مقدّر من سماكة الجدران (الجدار الخارجي ≈ 25 سم) لعدم وجود أبعاد مكتوبة مقروءة: الأبعاد تقريبية بحدود ±5%. للحصر الدقيق عايِر المخطط يدوياً بنقطتين على بُعد معروف.");
+    }
+  }
+  return { view: toView(drawing, scale), drawing, png };
 }
 
 export function loadPlan(plan: Plan, page = 1): Promise<Loaded> {

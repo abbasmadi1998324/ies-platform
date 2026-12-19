@@ -1,5 +1,6 @@
 import type { Arc, Drawing, Pt, Seg, Txt } from "../types";
 import { bboxOf, dist } from "../geom";
+import { polylineArcs } from "../polyarcs";
 import { cleanText } from "../text";
 
 /**
@@ -62,19 +63,44 @@ export async function readPdf(
   const ops = await page.getOperatorList();
 
   const segs: Seg[] = [];
+  const fills: Pt[][] = [];
   const arcs: Arc[] = [];
   let images = 0;
   let largestImage: { id: string; area: number; ctm: M } | null = null;
   let ctm: M = [1, 0, 0, 1, 0, 0];
   const stack: M[] = [];
+  /** لون التعبئة الحالي: التعبئة البيضاء (أو شبه البيضاء) قناع يغطي ما تحته (أثاث، خلفية نص) وليست تهشير جدران */
+  let whiteFill = false;
+  const fillStack: boolean[] = [];
+  const isWhite = (args: unknown): boolean => {
+    const a = args as unknown[] | undefined;
+    if (!a) return false;
+    let r: number, g: number, b: number;
+    if (typeof a[0] === "string" && /^#[0-9a-f]{6}$/i.test(a[0])) {
+      const h = a[0];
+      r = parseInt(h.slice(1, 3), 16);
+      g = parseInt(h.slice(3, 5), 16);
+      b = parseInt(h.slice(5, 7), 16);
+    } else if (a.length >= 3 && a.slice(0, 3).every((v) => typeof v === "number")) {
+      [r, g, b] = a as number[];
+      if (r <= 1 && g <= 1 && b <= 1) [r, g, b] = [r * 255, g * 255, b * 255];
+    } else return false;
+    return r > 235 && g > 235 && b > 235;
+  };
   const PAINT = new Set([OPS.stroke, OPS.closeStroke, OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke]);
   const FILL = new Set([OPS.fill, OPS.eoFill]);
 
   for (let i = 0; i < ops.fnArray.length; i++) {
     const fn = ops.fnArray[i];
     const args = ops.argsArray[i];
-    if (fn === OPS.save) stack.push(ctm);
-    else if (fn === OPS.restore) ctm = stack.pop() ?? ctm;
+    if (fn === OPS.save) {
+      stack.push(ctm);
+      fillStack.push(whiteFill);
+    } else if (fn === OPS.restore) {
+      ctm = stack.pop() ?? ctm;
+      whiteFill = fillStack.pop() ?? whiteFill;
+    } else if (fn === OPS.setFillRGBColor) whiteFill = isWhite(args);
+    else if (fn === OPS.setFillGray) whiteFill = Array.isArray(args) && typeof args[0] === "number" && args[0] > 0.92;
     else if (fn === OPS.transform) ctm = mul(ctm, args as M);
     else if (fn === OPS.paintFormXObjectBegin) {
       stack.push(ctm);
@@ -88,13 +114,20 @@ export async function readPdf(
     } else if (fn === OPS.constructPath) {
       const [paintOp, data] = args as [number, (Float32Array | number[])[]];
       if (!PAINT.has(paintOp)) continue;
-      const fill = FILL.has(paintOp);
+      // التعبئة البيضاء بلا حدود: قناع لا يُرسم منه شيء مرئي، فلا نعدّ حوافه خطوطاً
+      if (FILL.has(paintOp) && whiteFill) continue;
+      const fill = FILL.has(paintOp) && !whiteFill;
       const T = mul(V, ctm);
       const path = data?.[0];
       if (!path) continue;
       let cur: Pt | null = null;
       let start: Pt | null = null;
       let k = 0;
+      let poly: Pt[] = [];
+      const flushPoly = () => {
+        if (fill && poly.length >= 3) fills.push(poly);
+        poly = [];
+      };
       // أقواس متتالية من المنحنيات (AutoCAD يقسم القوس إلى منحنيات ≤ 90°)
       let pending: { c: Pt; r: number; a0: number; a1: number } | null = null;
       const flushArc = () => {
@@ -105,8 +138,10 @@ export async function readPdf(
         const op = path[k++];
         if (op === 0) {
           flushArc();
+          flushPoly();
           cur = ap(T, path[k], path[k + 1]);
           start = cur;
+          poly.push(cur);
           k += 2;
         } else if (op === 1) {
           flushArc();
@@ -114,6 +149,7 @@ export async function readPdf(
           k += 2;
           if (cur) segs.push({ a: cur, b: p, ...(fill ? { fill } : {}) });
           cur = p;
+          poly.push(p);
         } else if (op === 2) {
           const c1 = ap(T, path[k], path[k + 1]);
           const c2 = ap(T, path[k + 2], path[k + 3]);
@@ -148,6 +184,7 @@ export async function readPdf(
             } else flushArc();
           }
           cur = p3;
+          poly.push(p3);
         } else if (op === 3) {
           // منحنى تربيعي: نقطة تحكم + نهاية (نادر في مخرجات CAD)
           flushArc();
@@ -157,9 +194,11 @@ export async function readPdf(
           flushArc();
           if (cur && start && (cur.x !== start.x || cur.y !== start.y)) segs.push({ a: cur, b: start, ...(fill ? { fill } : {}) });
           cur = start;
+          flushPoly();
         } else break;
       }
       flushArc();
+      flushPoly();
     }
   }
 
@@ -184,10 +223,16 @@ export async function readPdf(
   const pts = [...segs.flatMap((s) => [s.a, s.b]), ...texts.map((t) => t.p)];
   const vectorRich = segs.length >= (opts.minVectorSegs ?? 40);
   const isRaster = !vectorRich && images > 0;
+  // أقواس الأبواب المرسومة كمضلعات قصيرة (لا منحنيات)
+  if (!isRaster && segs.length) {
+    const bb = bboxOf(segs.flatMap((s) => [s.a, s.b]));
+    arcs.push(...polylineArcs(segs, Math.hypot(bb.x1 - bb.x0, bb.y1 - bb.y0) * 0.012));
+  }
   const drawing: Drawing = {
     kind: isRaster ? "pdf-raster" : "pdf-vector",
     unit: "pt",
     segs: isRaster ? [] : segs,
+    fills: isRaster ? [] : fills,
     arcs: isRaster ? [] : arcs,
     texts,
     dims: [],

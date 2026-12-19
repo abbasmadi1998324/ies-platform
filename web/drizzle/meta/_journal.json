@@ -113,6 +113,20 @@
       "when": 1797246622107,
       "tag": "0015_tools",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797627000000,
+      "tag": "0016_services_restructure",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797638000000,
+      "tag": "0017_jobs",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
-import { clauseDefs, fmtMoney } from "./clauses";
+import { fmtMoney } from "./clauses";
 import { detailLabels, specTypeInfo } from "./library";
-import { activeGroups, execLabels, generalConditions, inContract, startLabels, supplyLabels, toNumber, type Party, type SpecData } from "./spec";
+import { houseActive, houseItemText, houseTypeInfo, isHouseType } from "./house";
+import { activeGroups, clausesFor, conditionsFor, execLabels, inContract, isHouse, startLabels, supplyLabels, toNumber, type Party, type SpecData } from "./spec";
 import { letterhead } from "@/lib/print/brand";
 import { contractCss, esc, fmtContractDate, para } from "./style";
 import { amountInWords } from "./words";
@@ -41,14 +42,14 @@ export function renderSpecHtml(d: SpecData, opts: RenderOptions = {}): string {
 
   articles.push({
     title: "موضوع العقد",
-    body: `<p>يتعهد الطرف الثاني بتنفيذ ${scope} في المشروع المبين في التمهيد، وفق فقرات العمل والمواصفات المتفق عليها في المادة (3) من هذا العقد${annexes.length ? " وملاحقه" : ""}.</p>${
+    body: `<p>يتعهد الطرف الثاني بتنفيذ ${scope}${isHouse(d) ? " لدار سكنية" : ""} في المشروع المبين في التمهيد، وفق ${isHouse(d) ? "مواصفات الأعمال" : "فقرات العمل والمواصفات"} المتفق عليها في المادة (3) من هذا العقد${annexes.length ? " وملاحقه" : ""}.</p>${
       d.scopeNote?.trim() ? `<p>وصف الأعمال: ${para(d.scopeNote)}</p>` : ""
     }${d.type === "subcontract" && d.project.mainContract?.trim() ? `<p>تُنفَّذ هذه الأعمال ضمن العقد الرئيسي: ${esc(d.project.mainContract)}.</p>` : ""}
 <p>كل عمل أو فقرة غير مذكورة في المادة (3) لا تُعدّ مشمولة بهذا العقد ما لم يتفق عليها الطرفان تحريرياً.</p>`,
   });
 
-  articles.push({ title: "فقرات العمل والمواصفات المتفق عليها", body: renderItems(d) });
-  articles.push({ title: "الشروط الفنية العامة", body: `<ol class="clauses">${generalConditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>` });
+  articles.push(isHouse(d) ? { title: "مواصفات الأعمال المتفق عليها", body: renderHouseItems(d) } : { title: "فقرات العمل والمواصفات المتفق عليها", body: renderItems(d) });
+  articles.push({ title: "الشروط الفنية العامة", body: `<ol class="clauses">${conditionsFor(d).map((c) => `<li>${esc(c)}</li>`).join("")}</ol>` });
 
   const total = toNumber(d.money.total);
   articles.push({
@@ -73,7 +74,7 @@ ${d.money.payments.map((p, n) => `<tr><td class="n">${n + 1}</td><td>${para(p.wh
     body: `<p>يلتزم الطرف الثاني بإنجاز الأعمال موضوع هذا العقد وتسليمها خلال مدة (<b>${esc(d.duration.days)}</b>) يوماً تبدأ ${esc(start)}، ولا تُمدد هذه المدة إلا باتفاق تحريري بين الطرفين.</p>`,
   });
 
-  for (const c of clauseDefs) {
+  for (const c of clausesFor(d)) {
     const e = d.clauses[c.key];
     if (!c.always && e?.has !== true) continue;
     const lines = c.text(e?.fields ?? {}).map((t) => esc(t));
@@ -95,7 +96,7 @@ ${d.money.payments.map((p, n) => `<tr><td class="n">${n + 1}</td><td>${para(p.wh
 </ol>`,
   });
 
-  const title = info?.title ?? "عقد مقاولة";
+  const title = (isHouse(d) ? houseTypeInfo(d.type)?.title : info?.title) ?? "عقد مقاولة";
   const projectRows: [string, string | undefined][] = [
     ["اسم المشروع", d.project.name],
     ["المحافظة", d.project.governorate],
@@ -141,6 +142,31 @@ ${
     : ""
 }
 </body></html>`;
+}
+
+/** عقد المنزل: جدول لكل قسم (البند · النوع · المواصفة والتفاصيل) ثم الفقرات المضافة */
+function renderHouseItems(d: SpecData): string {
+  const h = d.house;
+  if (!h) return "";
+  const sections = houseActive(isHouseType(d.type) ? d.type : undefined, h);
+  const extras = h.extras.filter((e) => e.title?.trim() && e.text?.trim());
+  const table = (rows: string[]) =>
+    `<table class="grid"><thead><tr><th class="n">ت</th><th class="hi">البند</th><th class="hk">النوع</th><th>المواصفة والتفاصيل</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  const out = sections
+    .filter((s) => s.active.length)
+    .map((s, si) => {
+      const rows = s.active.map((i, n) => {
+        const { kind, detail } = houseItemText(i);
+        return `<tr><td class="n">${n + 1}</td><td>${esc(i.title)}</td><td>${esc(kind) || "—"}</td><td>${para(detail) || "—"}</td></tr>`;
+      });
+      return `<div class="group"><h3><span class="num">3-${si + 1}</span> ${esc(s.label)}</h3>${table(rows)}</div>`;
+    });
+  if (extras.length) {
+    const n0 = out.length + 1;
+    const rows = extras.map((e, n) => `<tr><td class="n">${n + 1}</td><td>${esc(e.title)}</td><td>—</td><td>${para(e.text)}</td></tr>`);
+    out.push(`<div class="group"><h3><span class="num">3-${n0}</span> فقرات أخرى متفق عليها</h3>${table(rows)}</div>`);
+  }
+  return `<p class="keep">يلتزم الطرف الثاني بتنفيذ الأعمال وفق المواصفات الآتية التي اتفق عليها الطرفان، وكل عمل غير مذكور فيها لا يُعدّ مشمولاً بهذا العقد:</p>${out.join("")}`;
 }
 
 function renderItems(d: SpecData): string {
@@ -194,5 +220,7 @@ function signCell(label: string, name: string | undefined) {
 }
 
 const EXTRA_CSS = `
+table.grid .hi { width: 26%; }
+table.grid .hk { width: 22%; }
 .resp { font-size: 10pt; color: #5A6473; background: #F4F7FB; border: 1px solid #E3E8EF; padding: 3px 8px; margin: 2px 0 8px; }
 `;

@@ -9,8 +9,9 @@ import { detailLabels, groupsForType, specTypeInfo, specTypes, type SpecType } f
 import {
   activeGroups,
   buildingTypes,
+  conditionsFor,
   execLabels,
-  generalConditions,
+  isHouse,
   newId,
   sections,
   specWarnings,
@@ -29,6 +30,7 @@ import {
 import { issueContract, saveContractDraft } from "@/lib/actions/contracts";
 import { Choice, Labeled, TextArea, TextInput, YesNo } from "./bits";
 import { StepClauses, StepIntro, StepMoney, type Update } from "./MoneyClauses";
+import { HouseItems, HouseTypePicker } from "./HouseItems";
 
 /** وضع التندر: صاحب العمل وحده يجيب عن الفقرات، والمقاولون يردّون بعروضهم (لا موافقة طرف ثانٍ) */
 export const TenderMode = createContext(false);
@@ -147,15 +149,18 @@ export default function SpecBuilder(props: Props) {
     router.replace(`/contracts/${id}?issued=${res.version ?? 1}`);
   }
 
+  const house = isHouse(data);
+  const sectionLabel = (key: SectionKey, label: string) => (house && key === "items" ? "مواصفات البناء" : label);
+
   return (
     <div>
-      <StepType data={data} update={update} />
+      {house ? <HouseTypePicker data={data} update={update} /> : <StepType data={data} update={update} />}
 
       {data.type && (
         <>
           <nav aria-label="أقسام العقد" className="sticky top-[4.25rem] z-20 -mx-6 mt-10 flex gap-2 overflow-x-auto border-y border-line bg-white/95 px-6 py-3 backdrop-blur">
             {sections
-              .filter((s) => s.key !== "type")
+              .filter((s) => s.key !== "type" && !(house && s.key === "scope"))
               .map((s, n) => {
                 const c = countFor(s.key);
                 return (
@@ -166,7 +171,7 @@ export default function SpecBuilder(props: Props) {
                     className="flex shrink-0 items-center gap-1.5 rounded-sm border border-line bg-white px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary hover:text-charcoal"
                   >
                     <span className="tabular-nums text-accent-text">{String(n + 1).padStart(2, "0")}</span>
-                    {s.label}
+                    {sectionLabel(s.key, s.label)}
                     {s.key !== "review" &&
                       (c ? (
                         <span className={`rounded-full px-1.5 text-xs font-semibold ${showMissing ? "bg-danger/10 text-danger" : "bg-sand text-muted"}`}>{c}</span>
@@ -182,11 +187,13 @@ export default function SpecBuilder(props: Props) {
             <Section k="parties">
               <StepParties data={data} update={update} show={show} />
             </Section>
-            <Section k="scope">
-              <StepScope data={data} update={update} show={show} />
-            </Section>
+            {!house && (
+              <Section k="scope">
+                <StepScope data={data} update={update} show={show} />
+              </Section>
+            )}
             <Section k="items">
-              <StepItems data={data} update={update} show={show} showMissing={showMissing} />
+              {house ? <HouseItems data={data} update={update} show={show} /> : <StepItems data={data} update={update} show={show} showMissing={showMissing} />}
             </Section>
             <Section k="money">
               <StepMoney data={data} update={update} show={show} />
@@ -196,7 +203,7 @@ export default function SpecBuilder(props: Props) {
               <div className={`${card} mt-4 p-5`}>
                 <h3 className="text-sm font-semibold text-charcoal">الشروط الفنية العامة (تدخل كل عقد)</h3>
                 <ol className="mt-2 list-decimal space-y-1 ps-5 text-xs leading-6 text-muted">
-                  {generalConditions.map((c) => (
+                  {conditionsFor(data).map((c) => (
                     <li key={c}>{c}</li>
                   ))}
                 </ol>
@@ -871,9 +878,13 @@ function StepReview({
   setContactPhone: (v: string) => void;
   contactErrors: Record<string, string>;
 }) {
+  const house = isHouse(data);
   const counts = statusCounts(data);
   const warnings = specWarnings(data);
-  const bySection = sections.map((s) => ({ ...s, items: issues.filter((i) => i.section === s.key) })).filter((s) => s.items.length);
+  const bySection = sections
+    .map((s) => ({ ...s, label: house && s.key === "items" ? "مواصفات البناء" : s.label, items: issues.filter((i) => i.section === s.key) }))
+    .filter((s) => s.items.length);
+  const houseMissing = issues.filter((i) => i.section === "items").length;
   const [annex, setAnnex] = useState("");
   const addAnnex = (a: string) => {
     const v = a.trim();
@@ -883,12 +894,19 @@ function StepReview({
   return (
     <section className="space-y-6">
       <StepIntro title="المراجعة والإصدار" text="عاينوا العقد بصيغته النهائية ثم أصدروه كملف PDF واحد. لا يظهر في العقد إلا ما اتُّفق عليه." />
+      {house ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Stat label="فقرات مواصفات البناء الناقصة" value={houseMissing} danger={houseMissing > 0} />
+          <Stat label="نقاط غير محسومة في العقد كله" value={issues.length} danger={issues.length > 0} />
+        </div>
+      ) : (
       <div className="grid gap-3 sm:grid-cols-4">
         <Stat label="فقرات متفق عليها" value={counts.agreed} />
         <Stat label="بانتظار الطرف الثاني" value={counts.awaiting} danger={counts.awaiting > 0} />
         <Stat label="اقتراحات تعديل / مراجعة فنية" value={counts.proposal + counts.review} danger={counts.proposal + counts.review > 0} />
         <Stat label="غير منطبقة أو غير مشمولة" value={counts.na + counts.excluded} />
       </div>
+      )}
 
       {bySection.length ? (
         <div className="border border-danger/30 bg-danger-soft p-5 rounded-lg">

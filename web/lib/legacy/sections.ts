@@ -25,18 +25,17 @@ export type LegacySection = {
 export const legacySections: LegacySection[] = [
   {
     key: "quantities-estimator",
-    title: "حصر كميات بمخططات محدودة (أداة آلية)",
-    description: "حصر تقديري من المخطط المعماري وفضاءاته مع مكتبة بيانات هندسية قابلة للتعديل.",
+    title: "حصر الكميات",
+    description: "ترفع المخطط وتدخل المعلومات الأساسية، والمنصة تحسب الجدران والفضاءات وكميات المواد تلقائياً.",
     state: "tool",
     acceptsNew: true,
     href: "/quantities",
-    replacement: { label: "حصر الكميات والتكاليف بيد مهندس", href: "/services/quantity-surveying" },
     tables: ["takeoff_estimates", "takeoff_rates", "takeoff_rate_history", "takeoff_plans"],
   },
   {
     key: "contracts-builder",
-    title: "منشئ مواصفات العقود",
-    description: "إعداد مواصفات عقد مقاولة (هيكل، تشطيبات، تسليم مفتاح) بصيغة عراقية وملف PDF.",
+    title: "العقود الهندسية",
+    description: "إعداد عقد مقاولة (هيكل، تشطيبات، تسليم مفتاح) بصيغة عراقية وملف PDF.",
     state: "tool",
     acceptsNew: true,
     href: "/contracts",
@@ -49,7 +48,7 @@ export const legacySections: LegacySection[] = [
     state: "archived",
     acceptsNew: false,
     href: "/legacy/services/quantities",
-    replacement: { label: "حصر الكميات والتكاليف", href: "/services/quantity-surveying" },
+    replacement: { label: "حصر الكميات", href: "/quantities" },
     tables: ["service_requests", "quantity_items"],
   },
   {
@@ -59,7 +58,7 @@ export const legacySections: LegacySection[] = [
     state: "archived",
     acceptsNew: false,
     href: "/legacy/services/design-review",
-    replacement: { label: "مراجعة وتدقيق المخططات", href: "/services/plan-review" },
+    replacement: { label: "مراجعة التصميم", href: "/services/plan-review" },
     tables: ["service_requests", "review_comments"],
   },
   {
@@ -69,7 +68,7 @@ export const legacySections: LegacySection[] = [
     state: "archived",
     acceptsNew: false,
     href: "/legacy/services/design-request",
-    replacement: { label: "التصميم المعماري", href: "/services/architectural-design" },
+    replacement: { label: "طلب تصميم", href: "/services/design" },
     tables: ["service_requests"],
   },
   {
@@ -79,7 +78,7 @@ export const legacySections: LegacySection[] = [
     state: "archived",
     acceptsNew: false,
     href: "/legacy/services/tenders",
-    replacement: { label: "المقاولات والتنفيذ", href: "/services/contracting" },
+    replacement: { label: "العقود الهندسية", href: "/contracts" },
     tables: ["service_requests", "contracts"],
   },
   {
@@ -117,12 +116,8 @@ export const toolSections = () => legacySections.filter((s) => s.state === "tool
 
 /** طلب مكافئ في النموذج السابق (فريق المنصة) ما دام يقبل طلبات جديدة — مسار مؤقت حتى يُفعَّل الطلب عبر السوق */
 const LEGACY_REQUEST_BY_CATEGORY: Record<string, string> = {
-  "quantity-surveying": "quantities",
   "plan-review": "design-review",
-  "architectural-design": "design-request",
-  "structural-design": "design-request",
-  "interior-design": "design-request",
-  contracting: "tenders",
+  design: "design-request",
 };
 
 export function legacyRequestFor(categorySlug: string): { href: string; label: string } | null {

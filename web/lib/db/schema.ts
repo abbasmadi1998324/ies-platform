@@ -520,3 +520,4 @@ export * from "./workspace-schema";
 export * from "./finance-schema";
 export * from "./completion-schema";
 export * from "./tools-schema";
+export * from "./jobs-schema";

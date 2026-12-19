@@ -1,5 +1,5 @@
 import { frac } from "../core";
-import { dist, distToSegment } from "@/lib/plan/geom";
+import { angleDiff, dist, distToSegment } from "@/lib/plan/geom";
 import type { Pt } from "@/lib/plan/types";
 import { at, type Bucket, type Ctx, subtract } from "./lines";
 
@@ -257,3 +257,78 @@ export function joinWalls(walls: RawWall[], columns: { c: Pt; w: number; d: numb
   });
 }
 
+
+/**
+ * إغلاق فتحات المرور (ديسمبر 2026): كثير من المخططات ترسم الباب فجوةً بلا رمز بين طرف جدار حر وجدار آخر،
+ * فتندمج الغرف المتجاورة في فضاء واحد. لكل طرف غير متصل: يُمد محوره حتى أول جدار يقطعه ضمن passageMax،
+ * ويُضاف «شريط إغلاق» بالسماكة نفسها يُستخدم لفصل الغرف فقط — لا يدخل البناء ولا الطابوق،
+ * وطوله يُطرح من جدران الغرفة (بياض، صبغ، وزرة) لأنه فتحة لا جدار.
+ */
+export type Closure = { a: Pt; b: Pt; t: number; len: number };
+
+export function closePassages(walls: Joined[], x: Ctx): Closure[] {
+  const { X, u } = x;
+  const maxGap = u(X.passageMax.value);
+  const joinGap = u(X.joinGap.value);
+  const out: Closure[] = [];
+  for (const w of walls) {
+    ([0, 1] as const).forEach((k) => {
+      if (w.joined[k]) return;
+      const sign = k === 0 ? -1 : 1;
+      const E = k === 0 ? w.a : w.bEnd;
+      const ux = Math.cos(w.th) * sign;
+      const uy = Math.sin(w.th) * sign;
+      let best: { ext: number; face: number; near: number } | null = null;
+      for (const q of walls) {
+        if (q === w) continue;
+        const sin = Math.abs(Math.sin(q.th - w.th));
+        if (sin < X.crossSin.value) continue;
+        const nx = -Math.sin(q.th);
+        const ny = Math.cos(q.th);
+        const sd = nx * E.x + ny * E.y - q.c;
+        const rate = nx * ux + ny * uy;
+        if (Math.abs(rate) < X.crossSin.value) continue;
+        const ext = -sd / rate;
+        const near = ext - q.t / 2 / Math.abs(rate);
+        if (near <= joinGap || near > maxGap) continue;
+        const P = { x: E.x + ux * ext, y: E.y + uy * ext };
+        const sq = Math.cos(q.th) * P.x + Math.sin(q.th) * P.y;
+        const qa = Math.min(dot(q.a, q.th), dot(q.bEnd, q.th));
+        const qb = Math.max(dot(q.a, q.th), dot(q.bEnd, q.th));
+        if (sq < qa - q.t / 2 || sq > qb + q.t / 2) continue;
+        if (!best || ext < best.ext) best = { ext, face: ext + q.t / 2 / Math.abs(rate), near };
+      }
+      if (!best) {
+        // طرفان حرّان لجدارين متوازيين متقابلين تقريباً على امتداد واحد (فتحة كراج أو مدخل بين جدارين مختلفي السماكة)
+        let par: { q: Joined; F: Pt; along: number } | null = null;
+        for (const q of walls) {
+          if (q === w || angleDiff(q.th, w.th) > 0.05) continue;
+          ([0, 1] as const).forEach((kq) => {
+            if (q.joined[kq]) return;
+            const F = kq === 0 ? q.a : q.bEnd;
+            const along = (F.x - E.x) * ux + (F.y - E.y) * uy;
+            const lateral = Math.abs(-(F.x - E.x) * uy + (F.y - E.y) * ux);
+            if (along <= joinGap || along > u(X.maxOpening.value) || lateral > (w.t + q.t) / 2) return;
+            if (!par || along < par.along) par = { q, F, along };
+          });
+        }
+        const P = par as { q: Joined; F: Pt; along: number } | null;
+        if (!P) return;
+        const t = Math.max(w.t, P.q.t);
+        const a = { x: E.x, y: E.y };
+        const b = { x: E.x + ux * P.along, y: E.y + uy * P.along };
+        if (out.some((c) => Math.min(dist(c.a, a) + dist(c.b, b), dist(c.a, b) + dist(c.b, a)) < t * 2)) return;
+        out.push({ a, b, t, len: P.along });
+        return;
+      }
+      const a = { x: E.x, y: E.y };
+      const b = { x: E.x + ux * best.face, y: E.y + uy * best.face };
+      // لا تكرار: إغلاق مطابق تقريباً لإغلاق موجود (طرفان متقابلان يغلقان الفجوة نفسها)
+      if (out.some((c) => Math.min(dist(c.a, a) + dist(c.b, b), dist(c.a, b) + dist(c.b, a)) < w.t * 2)) return;
+      out.push({ a, b, t: w.t, len: best.near });
+    });
+  }
+  return out;
+}
+
+const dot = (p: Pt, th: number) => Math.cos(th) * p.x + Math.sin(th) * p.y;

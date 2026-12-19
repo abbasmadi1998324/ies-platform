@@ -11,7 +11,8 @@ import ReopenButton from "@/components/contracts/ReopenButton";
 import { getCurrentUser, requireUser } from "@/lib/auth/session";
 import { contractVersions, getOwnedContract } from "@/lib/contracts/queries";
 import { specTypeInfo } from "@/lib/contracts/library";
-import { activeGroups, isSpec, normalizeSpec, statusCounts } from "@/lib/contracts/spec";
+import { activeGroups, isHouse, isSpec, normalizeSpec, statusCounts } from "@/lib/contracts/spec";
+import { houseActive, houseTypeInfo, isHouseType } from "@/lib/contracts/house";
 import { includedWorks } from "@/lib/contracts/v1/validate";
 import { normalizeContract, typeInfo } from "@/lib/contracts/v1/types";
 import { fmtDateTime } from "@/lib/format";
@@ -41,7 +42,7 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
   const spec = isSpec(row.data);
   const data = spec ? normalizeSpec(row.data) : null;
   const legacy = spec ? null : normalizeContract(row.data);
-  const info = data ? specTypeInfo(data.type) : typeInfo(legacy?.type);
+  const info = data ? (isHouse(data) ? { ...specTypeInfo(data.type)!, title: houseTypeInfo(data.type)?.title ?? "" } : specTypeInfo(data.type)) : typeInfo(legacy?.type);
   const parties = (data ?? legacy)!.parties;
   const crumbs = [{ label: "الرئيسية", href: "/" }, { label: "العقود", href: "/contracts" }, { label: row.number ?? "مسودة" }];
 
@@ -84,7 +85,9 @@ async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) 
   const versions = await contractVersions(row.id);
   const latest = versions[0];
   const summary = data
-    ? `${activeGroups(data).length} مجموعة · ${statusCounts(data).agreed} فقرة متفق عليها`
+    ? isHouse(data)
+      ? `${houseActive(isHouseType(data.type) ? data.type : undefined, data.house!).reduce((n, s) => n + s.active.length, 0) + (data.house?.extras.length ?? 0)} فقرة مواصفات`
+      : `${activeGroups(data).length} مجموعة · ${statusCounts(data).agreed} فقرة متفق عليها`
     : `${includedWorks(legacy!).length} عمل`;
   return (
     <>

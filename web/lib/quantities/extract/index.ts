@@ -1,5 +1,5 @@
 import type { QConfig } from "@/config/quantities";
-import { dist, distToSegment, pointInPolygon, area as polyArea, perimeter } from "@/lib/plan/geom";
+import { angleDiff, dist, distToSegment, pointInPolygon, area as polyArea, perimeter } from "@/lib/plan/geom";
 import { classifySpace, cleanText, isOpenToSky } from "@/lib/plan/text";
 import type { Drawing, Pt, Seg } from "@/lib/plan/types";
 import { frac, roundTo } from "../core";
@@ -13,8 +13,9 @@ import { findColumns } from "./columns";
 import { bucketLines, makeCtx, NON_WALL_LAYER, sOf } from "./lines";
 import { findOpenings, type RawOpening } from "./openings";
 import { bandRect, labelPoint, unionShells } from "./rooms";
+import { refineModel } from "./refine";
 import { findStairs } from "./stairs";
-import { assembleWalls, dropContained, joinWalls, wallPieces, type Joined } from "./walls";
+import { assembleWalls, closePassages, dropContained, joinWalls, wallPieces, type Joined } from "./walls";
 
 /**
  * الاستخراج التلقائي: رسم + مقياس ⇐ نموذج كميات QModel بالمتر، كل عنصر بمصدر «مستخرجة من المخطط» ودرجة ثقة.
@@ -55,6 +56,23 @@ export type ExtractResult = {
 };
 
 const plan = <T>(v: T, conf: number): V<T> => ({ v, src: "plan", conf: roundTo(conf, 2) });
+
+/** المضلعات المملوءة التي تصلح جزءاً من جدار: عرضها (ضعف المساحة ÷ أطول ضلع) بين أدنى حد وأقصى سماكة جدار */
+function wallFills(polys: Pt[][], tMin: number, tMax: number): Pt[][] {
+  return polys.filter((p) => {
+    const A = polyArea(p);
+    if (!(A > 0)) return false;
+    let L = 0;
+    for (let i = 0; i < p.length; i++) L = Math.max(L, dist(p[i], p[(i + 1) % p.length]));
+    if (p.length > 3) {
+      // مستطيل أو مضلع: العرض = المساحة ÷ الطول
+      const w = A / L;
+      return w >= tMin && w <= tMax * 1.2;
+    }
+    const h = (2 * A) / L;
+    return h >= tMin / 2 && h <= tMax * 1.2;
+  });
+}
 const table = <T>(v: T): V<T> => ({ v, src: "plan-table", conf: null });
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -95,6 +113,8 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
   if (dims.length) {
     const ends = new Set(dims.flatMap((p) => [p.a, p.b]));
     for (const s of d.segs) if (ends.has(s.a) && ends.has(s.b)) dimSeg.add(s);
+    // خطوط البُعد المقطوعة حول الرقم: أجزاؤها مسجلة في البُعد نفسه، وقد تُقرأ مع وجه جدار قريب كجدار وهمي
+    for (const p of dims) for (const s of p.segs ?? []) dimSeg.add(s);
   }
   const base = d.segs.filter((s) => !dimSeg.has(s));
   const wallSegs0 = base.filter((s) => !(s.layer && NON_WALL_LAYER.test(s.layer)));
@@ -116,13 +136,31 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
   const stairSegs = new Set(stairs.flatMap((s) => s.segs));
 
   // 4. الجدران
-  const wb = bucketLines(
-    wallSegs0.filter((s) => !colSegs.has(s) && !stairSegs.has(s)),
-    x,
-  );
-  const { pieces, peaks } = wallPieces(wb, x);
-  const assembled = assembleWalls(pieces, x);
-  const contained = dropContained(assembled, x);
+  const wallInput = wallSegs0.filter((s) => !colSegs.has(s) && !stairSegs.has(s));
+  const wb = bucketLines(wallInput, x);
+  const allPieces = wallPieces(wb, x);
+  let peaks = allPieces.peaks;
+  let contained = dropContained(assembleWalls(allPieces.pieces, x), x);
+  /** جدران من خطوط مزدوجة غير مملوءة في مخطط مهشّر: تُقبل فقط إذا اتصلت بجدار من طرفيها */
+  const secondary = new Set<(typeof contained.walls)[number]>();
+  // الجدران المهشّرة: الأثاث والأدوات الصحية تُرسم بخطوط غير مملوءة فتظهر كجدران رقيقة.
+  // الجدران الأساسية تُقرأ من الخطوط المملوءة، ويُضاف إليها كل جدار بخطين غير مملوءين لا يطابق جداراً مهشّراً
+  // (بعض المخططات تهشّر الجدران الخارجية وترسم القواطع بخطين فقط)، بشرط أن يتصل طرفاه بجدارين.
+  if (filled) {
+    const real = wallPieces(bucketLines(wallInput.filter((s) => s.fill), x), x);
+    if (real.pieces.length) {
+      const B = dropContained(assembleWalls(real.pieces, x), x);
+      const overlap = (h: { s0: number; s1: number }, w: { s0: number; s1: number }) => Math.max(0, Math.min(h.s1, w.s1) - Math.max(h.s0, w.s0));
+      const covered = (w: (typeof contained.walls)[number]) =>
+        B.walls.some((h) => angleDiff(h.th, w.th) < 0.05 && Math.abs(h.c - w.c) <= (h.t + w.t) / 2 && overlap(h, w) >= 0.5 * (w.s1 - w.s0));
+      const extra = contained.walls.filter((w) => !covered(w));
+      extra.forEach((w) => secondary.add(w));
+      const evidence = new Map(B.evidence);
+      for (const w of extra) evidence.set(w, contained.evidence.get(w) ?? []);
+      contained = { ...contained, walls: [...B.walls, ...extra], evidence };
+      peaks = real.peaks;
+    }
+  }
   const joined = joinWalls(
     contained.walls,
     cols.columns.map((c) => ({ c: c.c, w: c.w, d: c.d })),
@@ -135,20 +173,40 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
   // 5. الفتحات
   const rawOps = findOpenings(joined, ab, evIdx, x);
 
+  // خطوط مزدوجة قصيرة غير متصلة بأي جدار من الطرفين = أثاث أو أدوات صحية أو رموز، لا جدران
+  const isolated = new Set(
+    joined.filter((w, i) => (!w.joined[0] && !w.joined[1] && dist(w.a, w.bEnd) * mpu < X.isolatedMax.value) || (secondary.has(contained.walls[i]) && !(w.joined[0] && w.joined[1]))),
+  );
+  if (isolated.size) warnings.push(`استُبعدت ${isolated.size} خطوط مزدوجة قصيرة غير متصلة بأي جدار (أثاث أو أدوات صحية أو رموز). إذا كان أحدها جداراً فعلاً أضفه يدوياً.`);
+  const kept = joined.filter((w) => !isolated.has(w));
+
   // 6. الغرف والبصمة
-  const bands = joined.map((w) => bandRect(w.band[0], w.band[1], w.t));
+  const bands = kept.map((w) => bandRect(w.band[0], w.band[1], w.t));
   const colRects = cols.columns.map((c) => c.corners);
+  // فتحات المرور بلا رمز باب تُغلق بأشرطة وهمية حتى لا تندمج الغرف (لا تدخل البناء)
+  const closures = closePassages(kept, x);
+  const closureRects = closures.map((c) => bandRect(c.a, c.b, c.t));
+  // الجدران المهشّرة كما رُسمت (PDF): المثلثات المملوءة الرقيقة جزء من الجدران فتُضاف للاتحاد كما هي،
+  // فتنغلق الغرف بحدود الجدران الفعلية حتى حيث لم يُكتشف الجدار بخطين متوازيين. المساحات المملوءة العريضة
+  // (حدائق، تهشير أرضيات) أعرض من أي جدار فتُستبعد.
+  const fillParts = filled ? wallFills(d.fills ?? [], u(X.fillWallMin.value), u(cfg.walls.tMax.value)) : [];
   let shells: ReturnType<typeof unionShells> = [];
   try {
-    shells = unionShells([...bands, ...colRects], x);
+    shells = unionShells([...bands, ...colRects, ...closureRects, ...fillParts], x);
   } catch {
     warnings.push("تعذّر حساب اتحاد الجدران (هندسة متداخلة غير منتظمة): لم تُستخرج الغرف والبصمة تلقائياً.");
   }
   const m2 = mpu * mpu;
-  const footprint = shells[0]?.outer ?? null;
+  // البصمة: الشكل الذي تقع أسماء الغرف داخل فراغاته — لا إطار اللوحة ولا جدول البيانات المرسومان حوله
+  const nameTexts = d.texts.filter((t) => isNameText(t.s) && classifySpace(t.s));
+  const ownTexts = (sh: (typeof shells)[number]) =>
+    nameTexts.filter((t) => sh.holes.some((h) => pointInPolygon(t.p, h)) && !shells.some((o) => o !== sh && o.area < sh.area && pointInPolygon(t.p, o.outer))).length;
+  const building = shells.length ? [...shells].sort((a, b) => ownTexts(b) - ownTexts(a) || b.area - a.area)[0] : null;
+  const footprint = building?.outer ?? null;
+  const inBuilding = (p: Pt, reach: number) => !footprint || pointInPolygon(p, footprint) || footprint.some((q, i) => distToSegment(p, q, footprint[(i + 1) % footprint.length]) <= reach);
   type Space = { poly: Pt[]; name: string; named: boolean; multi: boolean; open: boolean };
   const spaces: Space[] = [];
-  for (const sh of shells)
+  for (const sh of shells.filter((sh) => sh === building || (footprint && pointInPolygon(sh.outer[0], footprint))))
     for (const h of sh.holes) {
       const A = polyArea(h) * m2;
       if (A < X.minRoomArea.value || A > X.maxRoomArea.value) continue;
@@ -204,7 +262,8 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
       geo: plan(true as const, conf),
     };
     return { j: w, idx, q, mid, len };
-  });
+  }).filter((w) => !isolated.has(w.j) && inBuilding(w.mid, w.j.t));
+  if (footprint && wallsOut.length < kept.length) warnings.push(`استُبعدت ${kept.length - wallsOut.length} خطوط خارج حدود المبنى (إطار اللوحة أو جدول البيانات).`);
   // ترقيم ثابت: الخارجية أولاً ثم من الأعلى إلى الأسفل ومن اليسار إلى اليمين
   const rowTol = u(cfg.walls.external.value);
   wallsOut.sort((a, b) => (a.q.kind.v === b.q.kind.v ? 0 : a.q.kind.v === "external" ? -1 : 1) || (Math.abs(a.mid.y - b.mid.y) > rowTol ? a.mid.y - b.mid.y : a.mid.x - b.mid.x));
@@ -222,6 +281,18 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
     evidence[id] = `${columnNo(i)}: ${c.evidence}`;
     return { id, c: M(c.c), w: plan(rm(c.w * mpu), X.confColumnHatch.value), d: plan(rm(c.d * mpu), X.confColumnHatch.value), geo: plan(true as const, X.confColumnHatch.value) };
   });
+
+  // أطوال حدود الغرفة الواقعة على أشرطة الإغلاق الوهمية (فتحات مرور بلا جدار) بالمتر
+  const openLenOf = (poly: Pt[]) => {
+    let L = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (closures.some((c) => distToSegment(mid, c.a, c.b) <= c.t / 2 + u(X.joinGap.value))) L += dist(a, b) * mpu;
+    }
+    return L;
+  };
 
   // 9. الغرف
   const named = spaces.filter((s) => !s.open);
@@ -241,7 +312,7 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
     evidence[id] = `${roomNo(i)}: فضاء مغلق بالجدران` + (s.named ? ` يحوي النص «${s.name}»` : " بلا اسم مكتوب") + (s.multi ? " — يحوي أكثر من اسم: قد يكون فضاءين بينهما فتحة عريضة" : "");
     return {
       poly: s.poly,
-      q: { id, name: s.name || `فضاء ${i + 1}`, polygon: s.poly.map(M), wet: wetOf(s), floor: dflt("ceramic"), openingIds: [], counterLength: null, geo: plan(true as const, conf) },
+      q: { id, name: s.name || `فضاء ${i + 1}`, polygon: s.poly.map(M), ...(openLenOf(s.poly) > 0 ? { openLen: rm(openLenOf(s.poly)) } : {}), wet: wetOf(s), floor: dflt("ceramic"), openingIds: [], counterLength: null, geo: plan(true as const, conf) },
     };
   });
   model.rooms = roomsOut.map((r) => r.q);
@@ -332,12 +403,28 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
   const levels = [...new Set(readLevels(d.texts, x).map((l) => l.value))].sort((a, b) => a - b);
   if (footprint) model.footprint = { polygon: footprint.map(M), geo: plan(true as const, spaces.length ? X.confExternal.value : X.confGap.value) };
 
+  // 13. التنقيح: أثاث بخطين، جدران مكررة، أبواب من أقواس الدوران
+  refineModel(
+    { model, evidence, warnings },
+    {
+      cfg,
+      rm,
+      fills: filled ? (d.fills ?? []).map((f) => f.map(M)) : null,
+      arcs: d.arcs.map((a) => ({ ...a, c: M(a.c), r: a.r * mpu })),
+      segs: d.segs.filter((s) => !s.fill).map((s) => ({ a: M(s.a), b: M(s.b) })),
+      names: d.texts.filter((t) => isNameText(t.s)).map((t) => ({ s: t.s, p: M(t.p), h: t.h })),
+      minRoomArea: X.minRoomArea.value,
+      conf: X.confDoorArc.value,
+      glassConf: X.confGlass.value,
+    },
+  );
+
   const n = (t: string) => model.openings.filter((o) => o.type === t).length;
   const stats: ExtractStats = {
     walls: model.walls.length,
     external: model.walls.filter((w) => w.kind.v === "external").length,
     internal: model.walls.filter((w) => w.kind.v === "internal").length,
-    wallLength: rm(wallsOut.reduce((s, w) => s + w.len, 0)),
+    wallLength: rm(model.walls.reduce((s, w) => s + Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), 0)),
     doors: n("door"),
     windows: n("window"),
     openings: n("opening"),

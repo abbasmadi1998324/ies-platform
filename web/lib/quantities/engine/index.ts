@@ -26,7 +26,7 @@ export function computeQuantities(m: QModel, cfg: QConfig, configVersion: string
   const ins = insulationSection(m, cfg, a.walls, rooms);
   const els = concreteElements(m, cfg, a.openings);
   const conc = concreteSection(m, cfg, els);
-  const rebar = rebarSection(m, cfg, els);
+  const rebar = rebarSection(m, cfg, els, a.openings);
   const earth = earthSection(m, cfg, els, rooms);
 
   const sections: Section[] = [
@@ -45,13 +45,15 @@ export function computeQuantities(m: QModel, cfg: QConfig, configVersion: string
   const bFrom = m.footprint ? weakest(m.footprint.geo, m.floor.count) : weakest(...rooms.map((r) => r.from), m.floor.count);
   const total = perFloor * floors;
   const structural = sum(els.filter((e) => e.key !== "blinding").map((e) => e.volume));
-  const ind = indicators(cfg, total, walls.brickCount, structural, rebar.totalKg);
+  // مؤشر الحديد لكل م³ لا يُحسب إلا إذا حُسب حديد كل العناصر فعلياً
+  const ind = indicators(cfg, total, walls.brickCount, structural, rebar.estimated ? 0 : rebar.totalKg);
 
   const warnings: string[] = [];
   if (!m.footprint) warnings.push("لم تُحدَّد البصمة الخارجية: المساحة المبنية محسوبة من مجموع الغرف، ولا يُحسب السقف ولا اللبخ الخارجي ولا عزل السطح.");
   const orphan = a.openings.filter((o) => o.wallNo === "—");
   if (orphan.length) warnings.push(`فتحات غير مرتبطة بجدار: ${orphan.map((o) => o.no).join("، ")}`);
-  if (rebar.estimated) warnings.push("كمية الحديد تقدير أولي من نسب الإعدادات، تُستبدل بجدول التسليح عند توفره.");
+  if (rebar.estimated) warnings.push("حديد بعض العناصر غير محسوب لنقص تفاصيل التسليح: تقديره الأولي بالنسب معروض للاسترشاد فقط ولا يدخل المجموع ولا جدول الكميات.");
+  warnings.push(...rebar.missing);
   const low = cfg.general.lowConfidence.value;
   const allLines = sections.flatMap((s) => s.lines);
   const lowLines = allLines.filter((l) => l.conf !== null && l.conf < low);

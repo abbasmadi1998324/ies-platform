@@ -18,6 +18,8 @@ export type RoomCalc = {
   floor: QRoom["floor"]["v"];
   area: number;
   perimeter: number;
+  /** المحيط المبني فعلاً (المحيط − فتحات المرور بلا جدار) — للبياض والكاشي والوزرة */
+  wallPerimeter: number;
   height: number;
   openings: OpeningCalc[];
   openingsArea: number;
@@ -32,6 +34,7 @@ export function analyzeRooms(m: QModel, openings: OpeningCalc[]): RoomCalc[] {
   return m.rooms.map((r, i) => {
     const own = openings.filter((o) => r.openingIds.includes(o.id));
     const P = perimeter(r.polygon);
+    const PW = Math.max(0, P - (r.openLen ?? 0));
     const openingsArea = sum(own.map((o) => o.area));
     return {
       id: r.id,
@@ -41,10 +44,11 @@ export function analyzeRooms(m: QModel, openings: OpeningCalc[]): RoomCalc[] {
       floor: r.floor.v,
       area: area(r.polygon),
       perimeter: P,
+      wallPerimeter: PW,
       height,
       openings: own,
       openingsArea,
-      wallsNet: Math.max(0, P * height - openingsArea),
+      wallsNet: Math.max(0, PW * height - openingsArea),
       from: weakest(r.geo, r.wet, r.floor, m.floor.height, m.floor.slab, ...own.map((o) => o.from)),
     };
   });

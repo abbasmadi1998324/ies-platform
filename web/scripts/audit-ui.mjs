@@ -62,7 +62,7 @@ try {
   const contract = await first("ADMIN", "/contracts", /href="\/contracts\/([0-9a-f-]{36})"/);
   const plan = await first("CUST", "/quantities/plan", /\/quantities\/plan\/([0-9a-f-]{36})/);
   const estimate = await first("CUST", "/quantities", /\/quantities\/estimates\/([0-9a-f-]{36})/);
-  const SVC = "/services/quantity-surveying/qs-full-project";
+  const SVC = "/services/design/arch-2d-plans";
 
   /** [المسار، الدور، المسار الفعلي أو null إذا لا توجد بيانات] */
   const R = (route, who, path = route) => ({ route, who, path });
@@ -71,7 +71,7 @@ try {
     R("/discover", null), R("/engineers", null), R("/engineers/[slug]", null, engineer && `/engineers/${engineer}`), R("/forgot-password", null), R("/join", null),
     R("/legacy", null), R("/legacy/home", null), R("/legacy/services", null), R("/legacy/services/[slug]", null, legacySvc && `/legacy/services/${legacySvc}`),
     R("/login", null), R("/privacy", null), R("/register", null), R("/resources", null), R("/search", null), R("/services", null),
-    R("/services/[slug]", null, "/services/quantity-surveying"), R("/services/[slug]/[service]", null, SVC), R("/services/[slug]/[service]/request", "CUST", `${SVC}/request`),
+    R("/services/[slug]", null, "/services/design"), R("/services/[slug]/[service]", null, SVC), R("/services/[slug]/[service]/request", "CUST", `${SVC}/request`),
     R("/specialties", null), R("/terms", null), R("/tools", null),
     R("/quantities", null), R("/quantities/estimate", "CUST"), R("/quantities/estimates/[id]", "CUST", estimate && `/quantities/estimates/${estimate}`),
     R("/quantities/plan", "CUST"), R("/quantities/plan/demo", null), R("/quantities/plan/[planId]", "CUST", plan && `/quantities/plan/${plan}`),

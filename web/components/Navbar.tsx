@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { BadgeCheck, Calculator, ChevronDown, Compass, FileSignature, LayoutGrid, ListChecks, Menu, Phone, Ruler, Search, X, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Box, Briefcase, Building2, Calculator, ChevronDown, ChevronLeft, Compass, FileSearch, FileSignature, House, Info, LayoutGrid, ListChecks, Menu, MessageCircle, MessagesSquare, PencilRuler, Phone, Plus, Ruler, Search, Users, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
 import { navBar, supportPhone, type BarItem, type NavItem } from "@/lib/market/nav";
 import Logo from "@/components/ui/Logo";
 import { brand } from "@/lib/brand";
 
-const ICONS: Record<string, LucideIcon> = { BadgeCheck, Calculator, Compass, FileSignature, LayoutGrid, ListChecks, Ruler };
+const ICONS: Record<string, LucideIcon> = { BadgeCheck, Box, Briefcase, Calculator, Compass, FileSearch, FileSignature, LayoutGrid, ListChecks, MessagesSquare, PencilRuler, Ruler, Wallet };
+/** أيقونات عناصر القائمة الرئيسية في لوحة الجوال */
+const GROUP_ICONS: Record<string, LucideIcon> = { home: House, services: LayoutGrid, tools: Wrench, network: Users, careers: Briefcase, about: Info, prices: Building2 };
+const waLink = (tel: string) => `https://wa.me/${tel.replace(/\D/g, "")}`;
 
 const isActive = (path: string | null, href: string) =>
   !!path && !href.includes("#") && (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
@@ -44,8 +47,8 @@ export default function Navbar({ account, prices }: { account: ReactNode; prices
         </div>
       </div>
 
-      <div className="z-50 border-b border-line bg-page print:hidden max-lg:sticky max-lg:top-0">
-        <div className="mx-auto flex min-h-[76px] max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-6">
+      <div className="z-50 border-b border-line bg-page/95 print:hidden max-lg:sticky max-lg:top-0 max-lg:shadow-[0_6px_20px_-14px_rgb(11_37_69/0.35)] max-lg:backdrop-blur-md">
+        <div className="mx-auto flex min-h-[64px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:min-h-[76px]">
           <Logo />
           <form action="/search" method="get" role="search" className="relative hidden w-full max-w-sm lg:block">
             <label htmlFor="header-q" className="sr-only">
@@ -68,12 +71,12 @@ export default function Navbar({ account, prices }: { account: ReactNode; prices
               ref={toggleRef}
               type="button"
               onClick={() => setDrawer(true)}
-              className="flex size-11 items-center justify-center rounded-btn border border-heading text-heading transition-colors hover:bg-heading hover:text-white lg:hidden"
+              className="flex size-11 items-center justify-center rounded-xl bg-heading text-white shadow-[0_6px_16px_-8px_rgb(11_37_69/0.7)] transition active:scale-95 hover:bg-blue-deep lg:hidden"
               aria-label="فتح القائمة"
               aria-expanded={drawer}
               aria-haspopup="dialog"
             >
-              <Menu aria-hidden className="size-5" />
+              <Menu aria-hidden className="size-[22px]" strokeWidth={2.2} />
             </button>
           </div>
         </div>
@@ -91,6 +94,10 @@ export default function Navbar({ account, prices }: { account: ReactNode; prices
           </div>
         </div>
       </div>
+
+      <Suspense fallback={<MobileTabBar path={null} onMore={() => setDrawer(true)} />}>
+        <ActiveTabBar onMore={() => setDrawer(true)} />
+      </Suspense>
 
       {drawer && (
         <Suspense fallback={null}>
@@ -213,7 +220,65 @@ function MenuLink({ item, active, onPick }: { item: NavItem; active: boolean; on
   );
 }
 
-/** لوحة الجوال: كحلية بكامل الشاشة، تحبس التركيز، تقفل التمرير، وتُغلق بـ Escape أو عند اختيار رابط */
+function ActiveTabBar({ onMore }: { onMore: () => void }) {
+  return <MobileTabBar path={usePathname()} onMore={onMore} />;
+}
+
+/**
+ * شريط التبويب السفلي للجوال (بأسلوب التطبيقات): الرئيسية · الأدوات · [اطلب خدمة] · الوظائف · المزيد.
+ * ثابت أسفل الشاشة مع مراعاة حافة الأجهزة (safe-area)، ويُخفى على الشاشات الكبيرة وعند الطباعة.
+ */
+function MobileTabBar({ path, onMore }: { path: string | null; onMore: () => void }) {
+  const tab = (active: boolean) =>
+    `relative flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[11px] font-semibold leading-none transition-colors ${active ? "text-heading" : "text-[#5A6473] hover:text-heading"}`;
+  const dot = (active: boolean) => (active ? <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b-full bg-accent-text" /> : null);
+  const homeA = isActive(path, "/");
+  const toolsA = ["/tools", "/quantities", "/contracts", "/plan-3d"].some((h) => isActive(path, h)) && !path?.startsWith("/tools/prices");
+  const jobsA = isActive(path, "/careers");
+  return (
+    <nav
+      aria-label="التنقل السريع"
+      data-tabbar
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(11_37_69/0.35)] backdrop-blur-md lg:hidden print:hidden"
+    >
+      <div className="mx-auto flex h-16 max-w-md items-stretch px-2">
+        <Link href="/" aria-current={homeA ? "page" : undefined} className={tab(homeA)}>
+          {dot(homeA)}
+          <House aria-hidden className="size-[22px]" strokeWidth={homeA ? 2.3 : 1.8} />
+          الرئيسية
+        </Link>
+        <Link href="/tools" aria-current={toolsA ? "page" : undefined} className={tab(toolsA)}>
+          {dot(toolsA)}
+          <Wrench aria-hidden className="size-[22px]" strokeWidth={toolsA ? 2.3 : 1.8} />
+          الأدوات
+        </Link>
+        <div className="flex flex-1 items-start justify-center">
+          <Link
+            href="/services"
+            aria-label="اطلب خدمة"
+            className="-mt-5 flex flex-col items-center gap-1 text-[11px] font-bold leading-none text-heading"
+          >
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#13315C] to-[#0B2545] text-beige-light shadow-[0_10px_22px_-8px_rgb(11_37_69/0.75)] ring-4 ring-page transition active:scale-95">
+              <Plus aria-hidden className="size-7" strokeWidth={2.4} />
+            </span>
+            اطلب خدمة
+          </Link>
+        </div>
+        <Link href="/careers" aria-current={jobsA ? "page" : undefined} className={tab(jobsA)}>
+          {dot(jobsA)}
+          <Briefcase aria-hidden className="size-[22px]" strokeWidth={jobsA ? 2.3 : 1.8} />
+          الوظائف
+        </Link>
+        <button type="button" onClick={onMore} className={tab(false)} aria-haspopup="dialog">
+          <Menu aria-hidden className="size-[22px]" strokeWidth={1.8} />
+          المزيد
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/** لوحة الجوال: لوحة جانبية كحلية تنزلق من اليمين فوق خلفية معتمة، تحبس التركيز، تقفل التمرير، وتُغلق بـ Escape أو عند اختيار رابط أو بالنقر خارجها */
 function MobileDrawer({ account, prices, onClose }: { account: ReactNode; prices?: ReactNode; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -251,33 +316,63 @@ function MobileDrawer({ account, prices, onClose }: { account: ReactNode; prices
   }, [onClose]);
 
   const row = (active: boolean) =>
-    `flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-start font-head text-[15px] font-semibold transition-colors ${active ? "bg-blue-deep text-white shadow-[inset_-3px_0_0_var(--c-beige-light)]" : "text-on-deep hover:bg-blue-deep/70"}`;
+    `group flex min-h-[56px] w-full items-center gap-3.5 rounded-xl px-3 text-start font-head text-[16px] font-bold transition-colors ${
+      active ? "bg-white/[0.09] text-white ring-1 ring-beige-light/40" : "text-white hover:bg-white/[0.06]"
+    }`;
+  const tile = (active: boolean) =>
+    `flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors ${active ? "bg-beige-light text-heading" : "bg-white/[0.08] text-beige-light group-hover:bg-white/[0.12]"}`;
 
   const render = (g: BarItem) => {
     const act = itemActive(path, g);
+    const Icon = GROUP_ICONS[g.key] ?? LayoutGrid;
     if (!g.menu) {
       return (
         <Link key={g.key} href={g.href} aria-current={act ? "page" : undefined} className={row(act)}>
+          <span aria-hidden className={tile(act)}>
+            <Icon className="size-5" strokeWidth={1.9} />
+          </span>
           {g.label}
+          <ChevronLeft aria-hidden className="ms-auto size-5 text-white/40 rtl:rotate-0 ltr:rotate-180" />
         </Link>
       );
     }
     const expanded = openGroup === g.key;
     return (
-      <div key={g.key}>
+      <div key={g.key} className={expanded ? "rounded-2xl bg-white/[0.04] pb-2" : ""}>
         <button type="button" aria-expanded={expanded} onClick={() => setOpenGroup(expanded ? null : g.key)} className={row(act)}>
+          <span aria-hidden className={tile(act)}>
+            <Icon className="size-5" strokeWidth={1.9} />
+          </span>
           {g.label}
-          <ChevronDown aria-hidden className={`ms-auto size-5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
+          <span aria-hidden className={`ms-auto flex size-8 items-center justify-center rounded-full bg-white/[0.08] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}>
+            <ChevronDown className="size-4" />
+          </span>
         </button>
         {expanded && (
-          <ul className="mt-1 space-y-0.5 border-s border-on-deep/20 ps-3 ms-3">
-            {g.menu.map((m) => (
-              <li key={m.href + m.label}>
-                <Link href={m.href} aria-current={isActive(path, m.href) ? "page" : undefined} className="flex min-h-11 items-center rounded-md px-3 text-sm text-on-deep hover:bg-blue-deep/70 aria-[current=page]:font-semibold">
-                  {m.label}
-                </Link>
-              </li>
-            ))}
+          <ul className="mt-1 space-y-1 px-2">
+            {g.menu.map((m) => {
+              const MI = m.icon ? ICONS[m.icon] : undefined;
+              const on = isActive(path, m.href);
+              return (
+                <li key={m.href + m.label}>
+                  <Link
+                    href={m.href}
+                    aria-current={on ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors ${on ? "bg-white text-heading" : "text-white hover:bg-white/[0.07]"}`}
+                  >
+                    {MI && (
+                      <span aria-hidden className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${on ? "bg-sky text-royal" : "bg-[#0B2545] text-beige-light ring-1 ring-white/10"}`}>
+                        <MI className="size-[18px]" strokeWidth={1.8} />
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block text-[14.5px] font-semibold leading-6">{m.label}</span>
+                      {m.description && <span className={`block truncate text-xs leading-5 ${on ? "text-[#4A5465]" : "text-[#C9D2DE]"}`}>{m.description}</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -286,60 +381,82 @@ function MobileDrawer({ account, prices, onClose }: { account: ReactNode; prices
 
   // يُرسم في body حتى يغطي الشاشة كاملة فوق الأشرطة الثابتة
   return createPortal(
-    <div
-      ref={panelRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      className="on-deep fixed inset-0 z-[60] flex animate-fade-in flex-col lg:hidden"
-      // إغلاق اللوحة عند اختيار أي رابط بداخلها
-      onClick={(e) => (e.target as HTMLElement).closest("a") && onClose()}
-    >
-      <div className="flex min-h-[68px] shrink-0 items-center justify-between border-b border-on-deep/15 px-5">
-        <h2 id={titleId} className="text-base font-semibold text-on-deep">
-          القائمة
-        </h2>
-        <button
-          type="button"
-          data-autofocus
-          onClick={onClose}
-          className="flex size-11 items-center justify-center rounded-btn border border-on-deep/40 text-on-deep hover:bg-blue-deep"
-          aria-label="إغلاق القائمة"
-        >
-          <X aria-hidden className="size-5" />
-        </button>
-      </div>
-
-      <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">
-        <form action="/search" method="get" role="search" className="relative">
-          <label htmlFor="drawer-q" className="sr-only">
-            البحث في المنصة
-          </label>
-          <input
-            id="drawer-q"
-            name="q"
-            type="search"
-            placeholder="ابحث عن خدمة أو مهندس أو شركة"
-            className="w-full rounded-field border border-on-deep/40 bg-page py-3 ps-4 pe-12 text-base text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-beige-light"
-          />
-          <button type="submit" className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-field text-primary" aria-label="بحث">
-            <Search aria-hidden className="size-[18px]" />
+    <div className="fixed inset-0 z-[60] lg:hidden" onClick={(e) => (e.target as HTMLElement).closest("a") && onClose()}>
+      <button type="button" tabIndex={-1} aria-label="إغلاق القائمة" onClick={onClose} className="absolute inset-0 animate-fade-in bg-[#06142A]/60 backdrop-blur-[2px]" />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="on-deep absolute inset-y-0 start-0 flex w-[min(90vw,400px)] animate-slide-in flex-col bg-gradient-to-b from-[#0B2545] via-[#0B2545] to-[#081C36] shadow-2xl"
+      >
+        <div className="flex min-h-[68px] shrink-0 items-center justify-between gap-3 px-5">
+          <div className="min-w-0">
+            <h2 id={titleId} className="truncate font-head text-[17px] font-bold leading-7 text-white">
+              {brand.name}
+            </h2>
+            <p dir="ltr" className="truncate text-end font-label text-[11px] font-medium tracking-[0.02em] text-beige-light/90">
+              {brand.latinName}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-autofocus
+            onClick={onClose}
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-white transition hover:bg-white/[0.14] active:scale-95"
+            aria-label="إغلاق القائمة"
+          >
+            <X aria-hidden className="size-5" strokeWidth={2.2} />
           </button>
-        </form>
+        </div>
+        <div aria-hidden className="mx-5 h-px bg-gradient-to-l from-beige-light/70 via-white/15 to-transparent" />
 
-        <nav aria-label="قائمة الجوال" className="mt-5 space-y-1">
-          {navBar.before.map(render)}
-          <div className="[&>a]:min-h-12 [&>a]:rounded-md [&>a]:after:hidden">{prices}</div>
-          {navBar.after.map(render)}
-        </nav>
-      </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-4 [scrollbar-width:thin] [scrollbar-color:rgb(255_255_255/0.2)_transparent]">
+          <form action="/search" method="get" role="search" className="relative">
+            <label htmlFor="drawer-q" className="sr-only">
+              البحث في المنصة
+            </label>
+            <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-4 my-auto size-[18px] text-[#5A6473]" />
+            <input
+              id="drawer-q"
+              name="q"
+              type="search"
+              placeholder="ابحث عن خدمة أو مهندس أو شركة"
+              className="w-full rounded-xl border-0 bg-white py-3.5 pe-4 ps-11 text-[15px] text-ink shadow-inner placeholder:text-[#6B7482] focus:outline-none focus:ring-2 focus:ring-beige-light"
+            />
+          </form>
 
-      <div className="shrink-0 space-y-3 border-t border-on-deep/15 p-5">
-        <Link href="/services" className="flex min-h-12 items-center justify-center rounded-btn bg-beige-light px-4 font-head text-sm font-semibold text-heading hover:bg-accent-hover">
-          اطلب خدمة
-        </Link>
-        <div className="rounded-lg bg-page p-3 sm:hidden" style={{ ["--c-focus" as string]: "var(--c-royal)", ["--c-accent" as string]: "var(--c-beige)" }}>
-          {account}
+          <p className="mb-2 mt-6 px-3 text-[11px] font-bold tracking-wide text-beige-light">القائمة الرئيسية</p>
+          <nav aria-label="قائمة الجوال" className="space-y-1.5">
+            {navBar.before.map(render)}
+            <div className="[&>a]:min-h-[56px] [&>a]:rounded-xl [&>a]:px-4 [&>a]:text-[16px] [&>a]:font-bold [&>a]:after:hidden">{prices}</div>
+            {navBar.after.map(render)}
+          </nav>
+
+          <p className="mb-2 mt-6 px-3 text-[11px] font-bold tracking-wide text-beige-light">تواصل معنا</p>
+          <div className="grid grid-cols-2 gap-2">
+            <a href={`tel:${supportPhone.tel}`} className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-white/[0.08] px-3 text-sm font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/[0.13]">
+              <Phone aria-hidden className="size-4 text-beige-light" />
+              اتصال
+            </a>
+            <a href={waLink(supportPhone.tel)} target="_blank" rel="noopener noreferrer" className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-white/[0.08] px-3 text-sm font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/[0.13]">
+              <MessageCircle aria-hidden className="size-4 text-beige-light" />
+              واتساب
+            </a>
+          </div>
+          <p dir="ltr" className="mt-2 text-center font-label text-sm font-semibold tracking-wider text-[#C9D2DE]">
+            {supportPhone.display}
+          </p>
+        </div>
+
+        <div className="shrink-0 space-y-3 border-t border-white/10 bg-[#081C36] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <Link href="/services" className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-beige-light px-4 font-head text-[15px] font-bold text-heading shadow-[0_10px_24px_-12px_rgb(217_195_160/0.8)] transition hover:bg-accent-hover active:scale-[0.99]">
+            <Plus aria-hidden className="size-5" strokeWidth={2.4} />
+            اطلب خدمة الآن
+          </Link>
+          <div className="rounded-xl bg-white p-3 sm:hidden" style={{ ["--c-focus" as string]: "var(--c-royal)", ["--c-accent" as string]: "var(--c-beige)" }}>
+            {account}
+          </div>
         </div>
       </div>
     </div>,

@@ -54,10 +54,11 @@ test("جدار بلا فتحات: 5 م × 0.24 م، ارتفاع صافٍ 3.05",
   const bricks = findLine(r, "walls.brick.count");
   assert.equal(bricks.net, 1377.88);
   assert.equal(bricks.qty, 1447);
-  // المونة 3.66 × 0.25 = 0.915؛ الجاف 1.21695؛ السمنت 1.21695 ÷ 4 = 0.3042 م³ × 1440 = 438.1 كغم ÷ 50 = 8.76 ⇐ 9 أكياس؛ الرمل 0.9127
-  assert.equal(findLine(r, "walls.brick.mortar").qty, 0.92);
-  assert.equal(findLine(r, "walls.brick.mortar.cement").qty, 9);
-  assert.equal(findLine(r, "walls.brick.mortar.sand").qty, 0.91);
+  // المونة من الأبعاد (ديسمبر 2026): حصة المفاصل = 1 − (0.24×0.115×0.075) ÷ (0.25×0.125×0.085) = 1 − 0.00207 ÷ 0.00265625 = 0.220706
+  // 3.66 × 0.220706 = 0.8078 ⇐ 0.81؛ الجاف 0.8078 × 1.33 = 1.07437؛ السمنت 1.07437 ÷ 4 = 0.26859 م³ × 1440 = 386.8 كغم ÷ 50 = 7.74 ⇐ 8 أكياس؛ الرمل 1.07437 × 3 ÷ 4 = 0.8058
+  assert.equal(findLine(r, "walls.brick.mortar").qty, 0.81);
+  assert.equal(findLine(r, "walls.brick.mortar.cement").qty, 8);
+  assert.equal(findLine(r, "walls.brick.mortar.sand").qty, 0.81);
 });
 
 test("جدار تحت جسر: الارتفاع الصافي = 3.2 − 0.5", () => {
@@ -167,9 +168,12 @@ test("قاعدة منفصلة: الخرسانة والنظافة والحفر و
   assert.equal(findLine(r, "earth.excavation").qty, 26.46); // 2.1 × 2.1 × 1.5 × 4
   assert.equal(findLine(r, "earth.backfill").qty, 19.9); // 26.46 − 5.4 − 1.156 = 19.904
   assert.equal(findLine(r, "earth.haul").qty, 8.2); // 6.556 × 1.25 = 8.195
-  const rebar = findLine(r, "rebar.footings");
+  // بلا تفاصيل تسليح: تقدير أولي بالنسبة للاسترشاد فقط، لا يدخل المجموع ولا جدول الكميات
+  const rebar = findLine(r, "rebar.estimate.footings");
   assert.equal(rebar.qty, 432); // 5.4 × 80
   assert.equal(rebar.estimate, true);
+  assert.ok(!r.sections.flatMap((s) => s.lines).some((l) => l.key === "rebar.total"));
+  assert.ok(!r.boq.some((b) => b.description.includes("حديد")));
   // الخلطة 1:2:4: الجاف 5.4 × 1.54 = 8.316؛ السمنت 8.316 ÷ 7 = 1.188 م³ × 1440 ÷ 50 = 34.21 ⇐ 35 كيس
   assert.equal(findLine(r, "concrete.structural.cement").qty, 35);
   assert.equal(findLine(r, "concrete.structural.sand").qty, 2.38); // 8.316 × 2 ÷ 7 = 2.376
@@ -191,7 +195,7 @@ test("عمود 0.3 × 0.4", () => {
   m.columns = [{ id: "C", c: P(0, 0), w: u(0.3), d: u(0.4), geo: u(true) }];
   const r = computeQuantities(m, cfg);
   assert.equal(findLine(r, "concrete.columns").qty, 0.37); // 0.12 × 3.05 = 0.366
-  assert.equal(findLine(r, "rebar.columns").qty, 58.56); // 0.366 × 160
+  assert.equal(findLine(r, "rebar.estimate.columns").qty, 58.56); // 0.366 × 160 (تقدير أولي فقط)
   m.floor.count = u(2);
   assert.equal(findLine(computeQuantities(m, cfg), "concrete.columns").qty, 0.73); // × 2
 });

@@ -74,6 +74,8 @@ export type QRoom = {
   floor: V<FloorFinish>;
   /** الفتحات الواقعة على حدود الغرفة */
   openingIds: string[];
+  /** أطوال حدود الغرفة المفتوحة على غرفة أخرى بلا جدار (فتحات مرور بلا باب) بالمتر — لا بياض عليها ولا وزرة */
+  openLen?: number;
   /** طول مكتب المطبخ (للمطابخ فقط)؛ null ⇐ نسبة من المحيط */
   counterLength?: V | null;
   geo: V<true>;
@@ -101,6 +103,23 @@ export const elementLabels: Record<ElementKey | "blinding", string> = {
 };
 export type RebarRow = { dia: number; count: number; length: number };
 
+/* ───────────── تفاصيل التسليح التي يدخلها المستخدم (ديسمبر 2026) ─────────────
+ * كل القيم من المستخدم أو المخطط الإنشائي؛ null أو غياب الحقل = غير معروف ⇐ لا يُحسب العنصر ويُذكر ما ينقص.
+ * الوحدات: القطر بالملم، التباعد بالمتر، أبعاد مقاطع الأعمدة والجسور بالسم، الأطوال بالمتر، الغطاء بالسم. */
+export type BarN = { n?: number | null; d?: number | null };
+export type BarS = { d?: number | null; s?: number | null };
+export type RebarInput = {
+  general?: { cover?: number | null; lap?: number | null; anchor?: number | null; hook?: number | null; stock?: number | null };
+  strips?: { length?: number | null; width?: number | null; long?: BarN; trans?: BarS };
+  footings?: { name?: string; count?: number | null; l?: number | null; w?: number | null; x?: BarS; y?: BarS }[];
+  raft?: { l?: number | null; w?: number | null; bottomX?: BarS; bottomY?: BarS; topX?: BarS; topY?: BarS };
+  slab?: { bottomX?: BarS; bottomY?: BarS; topX?: BarS; topY?: BarS };
+  columns?: { name?: string; count?: number | null; b?: number | null; h?: number | null; height?: number | null; long?: BarN; tie?: BarS }[];
+  beams?: { name?: string; kind?: "beams" | "groundBeams"; length?: number | null; b?: number | null; h?: number | null; top?: BarN; bottom?: BarN; tie?: BarS }[];
+  lintels?: { long?: BarN };
+  stairs?: { name?: string; count?: number | null; width?: number | null; length?: number | null; main?: BarS; dist?: BarS }[];
+};
+
 export type QModel = {
   v: 1;
   name: string;
@@ -126,6 +145,8 @@ export type QModel = {
   stairs: QStair[];
   /** جداول التسليح المقروءة من المخطط (تتقدم على النسب التقديرية) */
   rebarSchedules: Partial<Record<ElementKey, RebarRow[]>>;
+  /** تفاصيل التسليح المُدخلة (تتقدم على النسب التقديرية؛ جدول التسليح المقروء يتقدم عليها) */
+  rebar?: RebarInput;
   fence: { length: V; height: V; t: V; material: V<Masonry> } | null;
   readyMix: V<boolean>;
   claddingArea: V;

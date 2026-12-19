@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // وقت التطوير فقط: السماح بفتح المنصة من الموبايل على نفس شبكة الواي فاي (http://IP-الحاسبة:3000)
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
+  // وقت التطوير فقط: إخفاء أيقونة Next.js العائمة حتى لا تغطي شريط التبويب السفلي على الجوال
+  devIndicators: false,
   // لا نكشف تقنية الخادم
   poweredByHeader: false,
   async headers() {

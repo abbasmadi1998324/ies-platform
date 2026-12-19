@@ -12,7 +12,10 @@ import { mortarLines } from "./mix";
  *  الصافية = الإجمالية − الفتحات (حسب قاعدة الخصم)
  *  الحجم الصافي = الصافية × t − الأعمدة داخل الجدار − الأعتاب
  *  الطابوق/م³ = 1 ÷ [(l+j)(w+j)(h+j)]،  البلوك/م² = 1 ÷ [(l+j)(h+j)]
- *  المونة = الحجم الصافي × معامل المونة ثم تحليل الخلطة 1:n
+ *  المونة (من الأبعاد، بلا معامل تقديري — ديسمبر 2026):
+ *    طابوق: الحجم الصافي × [1 − (l×w×h) ÷ ((l+j)(w+j)(h+j))]   = حجم المفاصل حول كل طابوقة
+ *    بلوك:  الحجم الصافي × [1 − (l×h) ÷ ((l+j)(h+j))]          = حجم المفاصل في وجه الجدار × السماكة
+ *  ثم تحليل الخلطة 1:n
  */
 
 export type OpeningCalc = {
@@ -150,6 +153,15 @@ export const bricksPerM3 = (cfg: QConfig) => {
   const { l, w, h, joint } = cfg.brick;
   return 1 / ((l.value + joint.value) * (w.value + joint.value) * (h.value + joint.value));
 };
+/** نسبة المفاصل (المونة) من حجم البناء — من أبعاد الوحدة وسمك المفصل فقط */
+export const brickMortarShare = (cfg: QConfig) => {
+  const { l, w, h, joint: j } = cfg.brick;
+  return 1 - (l.value * w.value * h.value) / ((l.value + j.value) * (w.value + j.value) * (h.value + j.value));
+};
+export const blockMortarShare = (cfg: QConfig) => {
+  const { l, h, joint: j } = cfg.block;
+  return 1 - (l.value * h.value) / ((l.value + j.value) * (h.value + j.value));
+};
 export const blocksPerM2 = (cfg: QConfig) => {
   const { l, h, joint } = cfg.block;
   return 1 / ((l.value + joint.value) * (h.value + joint.value));
@@ -232,7 +244,18 @@ export function wallsSection(m: QModel, cfg: QConfig, a: { walls: WallCalc[] }):
     const refs = brick.map((w) => w.no);
     const per = bricksPerM3(cfg);
     const { l, w, h, joint } = cfg.brick;
-    lines.push(line(cfg, { key: "walls.brick.volume", title: "بناء بالطابوق (الحجم الصافي)", unit: "م³", net: V, from, refs, formula: brick.map((x) => f(x.volume)).join(" + ") + ` = ${f(V)} م³` }));
+    lines.push(
+      line(cfg, {
+        key: "walls.brick.volume",
+        title: "بناء بالطابوق (الحجم الصافي)",
+        unit: "م³",
+        net: V,
+        from,
+        refs,
+        formula:
+          brick.map((x) => `${x.no}: (${f(x.length)}×${f(x.hw)} − ${f(x.openings)})×${f(x.t)}${x.columnsVolume + x.lintelsVolume > 0 ? ` − ${f(x.columnsVolume + x.lintelsVolume)}` : ""}`).join(" + ") + ` = ${f(V)} م³`,
+      }),
+    );
     const bricks = line(cfg, {
       key: "walls.brick.count",
       title: "عدد الطابوق",
@@ -245,8 +268,20 @@ export function wallsSection(m: QModel, cfg: QConfig, a: { walls: WallCalc[] }):
     });
     brickCount = bricks.qty;
     lines.push(bricks);
-    const mortar = V * cfg.mortar.perM3Brick.value;
-    lines.push(line(cfg, { key: "walls.brick.mortar", title: "مونة بناء الطابوق", unit: "م³", net: mortar, wastePct: cfg.mortar.waste.value, from, refs, formula: `${f(V)} × ${f(cfg.mortar.perM3Brick.value)} = ${f(mortar)} م³` }));
+    const share = brickMortarShare(cfg);
+    const mortar = V * share;
+    lines.push(
+      line(cfg, {
+        key: "walls.brick.mortar",
+        title: "مونة بناء الطابوق",
+        unit: "م³",
+        net: mortar,
+        wastePct: cfg.mortar.waste.value,
+        from,
+        refs,
+        formula: `حصة المفاصل = 1 − (${fp(l.value)}×${fp(w.value)}×${fp(h.value)}) ÷ (${fp(l.value + joint.value)}×${fp(w.value + joint.value)}×${fp(h.value + joint.value)}) = ${fp(share)}؛ ${f(V)} × ${fp(share)} = ${f(mortar)} م³`,
+      }),
+    );
     lines.push(...mortarLines(cfg, "walls.brick.mortar", "مونة الطابوق", mortar * withWaste(cfg.mortar.waste.value), cfg.mortar.sand.value, 0, from, refs));
   }
 
@@ -270,8 +305,20 @@ export function wallsSection(m: QModel, cfg: QConfig, a: { walls: WallCalc[] }):
         formula: `1 ÷ [(${fp(l.value)}+${fp(joint.value)}) × (${fp(h.value)}+${fp(joint.value)})] = ${f(per)} بلوكة/م²؛ ${f(A)} × ${f(per)} × ${f(withWaste(cfg.block.waste.value))}`,
       }),
     );
-    const mortar = V * cfg.mortar.perM3Block.value;
-    lines.push(line(cfg, { key: "walls.block.mortar", title: "مونة بناء البلوك", unit: "م³", net: mortar, wastePct: cfg.mortar.waste.value, from, refs, formula: `${f(V)} × ${f(cfg.mortar.perM3Block.value)} = ${f(mortar)} م³` }));
+    const share = blockMortarShare(cfg);
+    const mortar = V * share;
+    lines.push(
+      line(cfg, {
+        key: "walls.block.mortar",
+        title: "مونة بناء البلوك",
+        unit: "م³",
+        net: mortar,
+        wastePct: cfg.mortar.waste.value,
+        from,
+        refs,
+        formula: `حصة المفاصل = 1 − (${fp(l.value)}×${fp(h.value)}) ÷ (${fp(l.value + joint.value)}×${fp(h.value + joint.value)}) = ${fp(share)}؛ ${f(V)} × ${fp(share)} = ${f(mortar)} م³`,
+      }),
+    );
     lines.push(...mortarLines(cfg, "walls.block.mortar", "مونة البلوك", mortar * withWaste(cfg.mortar.waste.value), cfg.mortar.sand.value, 0, from, refs));
   }
 

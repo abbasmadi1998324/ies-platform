@@ -239,11 +239,11 @@ async function Report({ params }: { params: PageProps<"/quantities/estimates/[id
 
         <section className="flex flex-col items-start gap-4 border border-line bg-sand/50 p-6 md:flex-row md:items-center md:justify-between rounded-lg">
           <div>
-            <p className="font-bold text-charcoal">تحتاج كميات دقيقة للتعاقد أو الشراء؟</p>
-            <p className="mt-1 text-sm leading-7 text-muted">إن توفرت لديك المخططات كاملة (إنشائي، كهربائي، صحي)، اطلب الحصر من مهندس أو شركة في المنصة وفق الأبعاد والتفاصيل الفعلية، وقارن بين العروض.</p>
+            <p className="font-bold text-charcoal">تحتاج رأي مهندس في النتائج قبل التعاقد أو الشراء؟</p>
+            <p className="mt-1 text-sm leading-7 text-muted">اطلب استشارة تنفيذ من مهندس أو شركة في المنصة، وأرفق هذا التقرير ومخططاتك مع الطلب.</p>
           </div>
-          <Link href="/services/quantity-surveying/qs-full-project" className={btn.dark}>
-            <FileStack aria-hidden className="size-4" /> حصر كميات بمخططات كاملة
+          <Link href="/services/consulting/consult-execution-problems" className={btn.dark}>
+            <FileStack aria-hidden className="size-4" /> اطلب استشارة تنفيذ
           </Link>
         </section>
         <p className="text-xs leading-6 text-muted">

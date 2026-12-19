@@ -28,15 +28,17 @@ const INSUNITS_M: Record<number, { m: number; label: string }> = {
 export type DimUnit = keyof typeof UNIT_M;
 const unitLabels: Record<DimUnit, string> = { m: "بالمتر", cm: "بالسنتيمتر", mm: "بالمليمتر" };
 
-export type ScaleMethod = "dimensions" | "scale-text" | "cad-units" | "manual";
+export type ScaleMethod = "dimensions" | "scale-text" | "cad-units" | "wall-thickness" | "manual";
 export const scaleMethodLabels: Record<ScaleMethod, string> = {
   dimensions: "من الأبعاد المكتوبة",
   "scale-text": "من مقياس الرسم المكتوب",
   "cad-units": "من وحدات ملف CAD",
+  "wall-thickness": "تقدير من سماكة الجدران",
   manual: "معايرة يدوية بنقطتين",
 };
 
-export type DimPair = { a: Pt; b: Pt; value: number; len: number };
+/** segs: خطوط البُعد نفسها في الرسم (تُستبعد من اكتشاف الجدران) */
+export type DimPair = { a: Pt; b: Pt; value: number; len: number; segs?: Seg[] };
 
 export type ScaleCandidate = {
   method: ScaleMethod;
@@ -64,29 +66,132 @@ export type ScaleDetection = {
 
 const pct = (x: number) => Math.round(x * 1000) / 10;
 
-/** مطابقة نصوص الأرقام بخطوط الأبعاد: خط موازٍ لاتجاه النص، قريب منه عمودياً، ومركز النص ضمن امتداده */
+/**
+ * مطابقة نصوص الأرقام بخطوط الأبعاد. طريقتان للرسم شائعتان في المخططات العراقية:
+ *  أ) النص فوق خط بُعد متصل ⇐ الخط الموازي القريب الذي يقع مركز النص ضمن امتداده.
+ *  ب) النص داخل فجوة في منتصف خط البُعد (الخط مقطوع حول الرقم) ⇐ يُجمع الجزآن على جانبي النص
+ *     مع ما يتصل بهما على الخط نفسه، فيكون البُعد من طرف الجزء الأول إلى طرف الجزء الثاني.
+ *  الطريقة (ب) تُفضَّل إذا وُجد جزآن متقابلان، لأن الطريقة (أ) قد تلتقط نصف الخط فقط.
+ */
 export function matchDimensionTexts(d: Drawing, cfg: QConfig): DimPair[] {
+  // نمطا نهايات خطوط الأبعاد: أسهم مملوءة (يمتد البُعد إلى رأس السهم) أو شرطات مائلة (البُعد ينتهي عند طرف الخط).
+  // يُحسب الاحتمالان ويُعتمد الذي تتوافق فيه الأبعاد على مقياس واحد أكثر.
+  const withTips = matchDimensionTextsWith(d, cfg, true);
+  const plain = matchDimensionTextsWith(d, cfg, false);
+  const fit = (ps: DimPair[]) => cluster(ps.filter((p) => p.len > 0).map((p) => p.value / p.len), cfg.plan.dimClusterTol.value)?.count ?? 0;
+  return fit(withTips) > fit(plain) ? withTips : plain;
+}
+
+function matchDimensionTextsWith(d: Drawing, cfg: QConfig, useTips: boolean): DimPair[] {
   const P = cfg.plan;
   const nums = d.texts.map((t) => ({ t, v: parseDimNumber(t.s) })).filter((x): x is { t: Drawing["texts"][number]; v: number } => x.v !== null);
   if (!nums.length) return [];
-  const minLen = Math.max(...nums.map((n) => n.t.h)) * P.dimMinLength.value;
-  const cands = d.segs.filter((s) => !s.fill && dist(s.a, s.b) >= minLen);
+  const hMax = Math.max(...nums.map((n) => n.t.h));
+  const minPiece = hMax * 0.5;
+  const minLen = hMax * P.dimMinLength.value;
+  const cands = d.segs.filter((s) => !s.fill && dist(s.a, s.b) >= minPiece);
   const out: DimPair[] = [];
   for (const { t, v } of nums) {
-    const dirAng = ((t.rot % Math.PI) + Math.PI) % Math.PI;
-    let best: { s: Seg; score: number } | null = null;
-    for (const s of cands) {
-      if (angleDiff(lineAngle(s.a, s.b), dirAng) > P.dimAngleTol.value) continue;
-      const { t: k, off } = project(t.p, s.a, s.b);
-      if (k < P.dimEdgeMargin.value || k > 1 - P.dimEdgeMargin.value) continue;
-      const o = Math.abs(off);
-      if (o > t.h * P.dimTextOffset.value) continue;
-      const score = o / t.h + Math.abs(k - 1 / 2);
-      if (!best || score < best.score) best = { s, score };
-    }
-    if (best) out.push({ a: best.s.a, b: best.s.b, value: v, len: dist(best.s.a, best.s.b) });
+    const rot = ((t.rot % Math.PI) + Math.PI) % Math.PI;
+    // النص عادةً موازٍ لخطه، وأحياناً أفقي على خط بُعد عمودي: تُجرَّب الحالتان وتُفضَّل الموازية
+    const hit = matchOne(t, v, rot, false) ?? matchOne(t, v, (rot + Math.PI / 2) % Math.PI, true);
+    if (hit) out.push(hit);
   }
   return out;
+
+  function matchOne(t: Drawing["texts"][number], v: number, dirAng: number, crossText: boolean): DimPair | null {
+    const ux = Math.cos(dirAng);
+    const uy = Math.sin(dirAng);
+    const along = (p: Pt) => p.x * ux + p.y * uy;
+    const across = (p: Pt) => -p.x * uy + p.y * ux;
+    const t0 = along(t.p);
+    const c0 = across(t.p);
+    const maxOff = t.h * P.dimTextOffset.value;
+    /* أجزاء موازية قريبة من النص عمودياً، بفترتها على اتجاه النص */
+    const parts = cands
+      .filter((s) => angleDiff(lineAngle(s.a, s.b), dirAng) <= P.dimAngleTol.value)
+      .map((s) => {
+        const p0 = along(s.a);
+        const p1 = along(s.b);
+        return { s, lo: Math.min(p0, p1), hi: Math.max(p0, p1), off: (across(s.a) + across(s.b)) / 2 - c0 };
+      })
+      .filter((q) => Math.abs(q.off) <= maxOff);
+
+    /* (ب) فجوة حول النص: جزء ينتهي قبل النص وجزء يبدأ بعده على الخط نفسه */
+    const textHalf = crossText ? t.h / 2 : (t.s.length * t.h * 0.6) / 2;
+    const gapMax = textHalf + t.h * 3;
+    let split: { lo: number; hi: number; off: number; a: Pt; b: Pt; score: number; used: Seg[] } | null = null;
+    for (const L of parts) {
+      if (L.hi > t0 || t0 - L.hi > gapMax) continue;
+      for (const R of parts) {
+        if (R === L || R.lo < t0 || R.lo - t0 > gapMax) continue;
+        if (Math.abs(R.off - L.off) > t.h * 0.25) continue;
+        // متابعة الأجزاء المتصلة على الخط نفسه (خطوط أبعاد مرسومة بعدة قطع)
+        const line = parts.filter((q) => Math.abs(q.off - L.off) <= t.h * 0.25);
+        let lo = L.lo;
+        let hi = R.hi;
+        const used = [L.s, R.s];
+        for (let grow = true; grow; ) {
+          grow = false;
+          for (const q of line) {
+            if (q.hi < lo && lo - q.hi <= t.h * 0.2 && q.lo < lo) (lo = q.lo), (grow = true), used.push(q.s);
+            if (q.lo > hi && q.lo - hi <= t.h * 0.2 && q.hi > hi) (hi = q.hi), (grow = true), used.push(q.s);
+          }
+        }
+        const balance = Math.abs(t0 - L.hi - (R.lo - t0)) / t.h;
+        const score = Math.abs(L.off) / t.h + balance * 0.2;
+        if (!split || score < split.score) {
+          const cA = L.off + c0;
+          const a = { x: lo * ux - cA * uy, y: lo * uy + cA * ux };
+          const b = { x: hi * ux - cA * uy, y: hi * uy + cA * ux };
+          split = { lo, hi, off: L.off, a, b, score, used };
+        }
+      }
+    }
+    if (split && split.hi - split.lo >= minLen) {
+      const [lo, hi] = toTips(split.lo, split.hi, split.off);
+      return pair(lo, hi, split.off, split.used);
+    }
+    if (crossText) return null;
+
+    /* (أ) خط متصل يقع مركز النص ضمن امتداده */
+    let best: { s: Seg; score: number } | null = null;
+    for (const q of parts) {
+      const L = q.hi - q.lo;
+      if (L < minLen) continue;
+      const k = (t0 - q.lo) / L;
+      if (k < P.dimEdgeMargin.value || k > 1 - P.dimEdgeMargin.value) continue;
+      const score = Math.abs(q.off) / t.h + Math.abs(k - 1 / 2);
+      if (!best || score < best.score) best = { s: q.s, score };
+    }
+    if (!best) return null;
+    const q = parts.find((x) => x.s === best!.s)!;
+    const [lo, hi] = toTips(q.lo, q.hi, q.off);
+    return pair(lo, hi, q.off, [q.s]);
+
+    /** رؤوس الأسهم المملوءة تبدأ حيث ينتهي خط البُعد: يمتد البُعد إلى رأس السهم الواقع على امتداد الخط */
+    function toTips(lo: number, hi: number, off: number): [number, number] {
+      if (!useTips) return [lo, hi];
+      const reach = t.h * 2.5;
+      const tol = t.h * 0.15;
+      let L = lo;
+      let H = hi;
+      for (const s of d.segs) {
+        if (!s.fill) continue;
+        for (const p of [s.a, s.b]) {
+          if (Math.abs(across(p) - c0 - off) > tol) continue;
+          const k = along(p);
+          if (k < L && lo - k <= reach) L = k;
+          if (k > H && k - hi <= reach) H = k;
+        }
+      }
+      return [L, H];
+    }
+    function pair(lo: number, hi: number, off: number, segs: Seg[]): DimPair {
+      const cA = off + c0;
+      return { a: { x: lo * ux - cA * uy, y: lo * uy + cA * ux }, b: { x: hi * ux - cA * uy, y: hi * uy + cA * ux }, value: v, len: hi - lo, segs };
+    }
+  }
 }
 
 export function dimensionPairs(d: Drawing, cfg: QConfig): DimPair[] {

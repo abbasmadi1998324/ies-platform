@@ -14,6 +14,7 @@ const GROUPS = [
       { href: "/admin/providers", label: "مقدمو الخدمة", icon: "UsersRound" },
       { href: "/admin/users", label: "المستخدمون", icon: "Users" },
       { href: "/admin/disputes", label: "النزاعات والشكاوى", icon: "Scale" },
+      { href: "/admin/jobs", label: "إعلانات الوظائف", icon: "Inbox" },
     ],
   },
   {
@@ -24,6 +25,7 @@ const GROUPS = [
       { href: "/admin/takeoff-rates", label: "مكتبة حصر الكميات", icon: "Calculator" },
       { href: "/admin/tools-settings", label: "إعدادات الأدوات", icon: "Settings" },
       { href: "/admin/prices", label: "مؤشر الأسعار", icon: "ListChecks" },
+      { href: "/admin/cost-rates", label: "أسعار حاسبة الكلفة", icon: "Calculator" },
       { href: "/admin/tools-access", label: "صلاحيات الأدوات", icon: "BadgeCheck" },
     ],
   },

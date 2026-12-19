@@ -2,8 +2,8 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { btn, card, inputClass } from "@/components/ui/controls";
-import { clauseDefs, fmtMoney, type ClauseField } from "@/lib/contracts/clauses";
-import { newId, startLabels, toNumber, type SpecData } from "@/lib/contracts/spec";
+import { fmtMoney, type ClauseField } from "@/lib/contracts/clauses";
+import { clausesFor, newId, startLabels, toNumber, type SpecData } from "@/lib/contracts/spec";
 import { amountInWords } from "@/lib/contracts/words";
 import { Choice, Labeled, TextArea, TextInput, YesNo } from "./bits";
 
@@ -132,7 +132,7 @@ export function StepClauses({ data, update, show }: { data: SpecData; update: Up
   return (
     <section className="space-y-4">
       <StepIntro title="الشروط العامة" text="لكل شرط: هل تريدون تضمينه في العقد؟ إذا «نعم» املأوا ما اتفقتم عليه. لا توجد أرقام جاهزة — أنتم تحددونها." />
-      {clauseDefs.map((c) => {
+      {clausesFor(data).map((c) => {
         const entry = data.clauses[c.key];
         const on = c.always || entry?.has === true;
         return (

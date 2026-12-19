@@ -11,13 +11,13 @@ import { MAX_PLANS_PER_DAY, PLAN_MAX_MB } from "@/lib/takeoff/plans";
 
 export const metadata: Metadata = { title: "حساب الكميات من المخطط", robots: { index: false, follow: false } };
 
-/** المرحلة 1: رفع المخطط وقراءته ومعايرته. (الخدمة غير مربوطة بالقوائم حتى تكتمل مراحلها) */
+/** الخطوة 1 من حصر الكميات من المخطط: رفع المخطط. بعدها العارض والمقياس، ثم صفحة الحصر (takeoff). */
 export default function PlanTakeoffPage() {
   return (
     <>
       <PageHeader
         title="حساب الكميات من المخطط"
-        description="ارفع المخطط المعماري (PDF أو DWG أو DXF) لتعرضه وتتحقق من مقياسه. هذه المرحلة الأولى من الخدمة: القراءة والعرض والمعايرة."
+        description="ارفع المخطط المعماري (PDF مصدّر من أوتوكاد، أو DWG أو DXF). يقرأ النظام المقياس من الأبعاد المكتوبة، ويستخرج الجدران والغرف والفتحات، ثم تراجعها وتصححها وتدخل المعلومات الأساسية فتُحسب الكميات بمعادلاتها مع تقرير PDF."
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "حصر الكميات", href: "/quantities" }, { label: "حساب الكميات من المخطط" }]}
       />
       <div className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-6">

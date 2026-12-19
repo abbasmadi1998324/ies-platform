@@ -1,4 +1,4 @@
-import { Briefcase, Calculator, FileSignature, GraduationCap, Library, Store, Users, type LucideIcon } from "lucide-react";
+import { Box, Briefcase, Calculator, FileSignature, GraduationCap, Library, Store, Users, Wallet, type LucideIcon } from "lucide-react";
 
 /**
  * سجل عرض أقسام المنصة — مصدر واحد للقائمة العلوية والصفحة الرئيسية والتذييل.
@@ -30,18 +30,18 @@ export const SECTORS: Sector[] = [
     name: "الأدوات الهندسية",
     latin: "IES Tools",
     short: "أدوات هندسية رقمية تعمل مباشرة",
-    description: "أدوات تقدمها المنصة نفسها بإدخال البيانات والحساب الآلي: حصر كميات تقديري من المخطط، ومنشئ مواصفات عقود المقاولة.",
+    description: "أدوات تعملها المنصة تلقائياً بإدخال البيانات والحساب الآلي: حصر الكميات والعقود الهندسية.",
     href: "/tools",
     icon: Calculator,
     status: "available",
-    live: ["حصر الكميات", "منشئ العقود"],
+    live: ["حصر الكميات", "العقود الهندسية"],
   },
   {
     key: "marketplace",
     name: "السوق الهندسي",
     latin: "IES Marketplace",
     short: "خدمات يقدمها مهندسون وشركات مؤهلون",
-    description: "تقديم طلب خدمة هندسية، واستلام عروض من مهندسين وشركات مطابقين، ثم الاتفاق والتنفيذ والتسليم من مساحة عمل واحدة.",
+    description: "طلب تصميم أو مراجعة تصميم أو استشارة هندسية، واستلام عروض من مهندسين وشركات مطابقين، ثم الاتفاق والتسليم من مساحة عمل واحدة.",
     href: "/services",
     icon: Store,
     status: "available",
@@ -73,10 +73,10 @@ export const SECTORS: Sector[] = [
     name: "الوظائف والتدريب",
     latin: "IES Careers",
     short: "فرص عمل وتدريب هندسي",
-    description: "وظائف هندسية وفرص لحديثي التخرج وتدريب صيفي لطلاب الهندسة، مع ملفات CV وPortfolio.",
+    description: "وظائف هندسية من الشركات والمكاتب، وفرص لحديثي التخرج وتدريب — التقديم مباشرة على واتساب أو البريد.",
     href: "/careers",
     icon: Briefcase,
-    status: "soon",
+    status: "available",
   },
   {
     key: "resources",
@@ -95,6 +95,8 @@ export const sector = (key: Sector["key"]) => SECTORS.find((s) => s.key === key)
 
 /** الأدوات الهندسية المتاحة فعلاً (الروابط من lib/legacy/sections → toolSections) */
 export const TOOL_LINKS = [
-  { label: "حصر الكميات", href: "/quantities", icon: Calculator, description: "حصر تقديري من المخطط المعماري وفضاءاته" },
-  { label: "منشئ العقود", href: "/contracts", icon: FileSignature, description: "مواصفات عقد مقاولة بصيغة عراقية وملف PDF" },
+  { label: "حاسبة كلفة البناء", href: "/tools/cost", icon: Wallet, description: "كم يكلف بناء بيتك؟ هيكل أو تشطيب أو تسليم مفتاح، حسب محافظتك" },
+  { label: "حصر الكميات", href: "/quantities", icon: Calculator, description: "حصر الكميات والمواد من المخطط تلقائياً" },
+  { label: "العقود الهندسية", href: "/contracts", icon: FileSignature, description: "عقد بصيغة عراقية يصدر كملف PDF" },
+  { label: "حوّل مخططك إلى 3D", href: "/plan-3d", icon: Box, description: "ارفع المسقط الأفقي وشاهده مجسّماً بالأثاث" },
 ] as const;

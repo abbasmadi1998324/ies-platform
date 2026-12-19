@@ -5,8 +5,8 @@ import ServiceFinder, { type FinderCategory } from "@/components/services/Servic
 import { getCategory, listCategories } from "@/lib/market/catalog";
 
 export const metadata: Metadata = {
-  title: "جميع الخدمات الهندسية",
-  description: "التصميم المعماري والإنشائي والداخلي، الكهرباء والصحيات والتكييف، البنية التحتية، مراجعة المخططات، الاستشارات، حصر الكميات، الإشراف، والمقاولات في العراق.",
+  title: "الخدمات الهندسية",
+  description: "طلب تصميم (خارطة، واجهة، سيت كامل، داخلي، إنشائي، كهربائي، صحي)، مراجعة التصميم، والاستشارات الهندسية في العراق.",
   alternates: { canonical: "/services" },
 };
 
@@ -15,8 +15,8 @@ export default function ServicesPage() {
     <>
       <PageHeader
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الخدمات" }]}
-        title="جميع الخدمات الهندسية"
-        description="اختر القسم ثم الخدمة المطلوبة. مقدمو الخدمة مهندسون مستقلون ومكاتب وشركات هندسية، ولكل خدمة نطاق ومخرجات يحددها العرض والاتفاق."
+        title="الخدمات الهندسية"
+        description="ثلاثة أقسام: طلب تصميم، مراجعة التصميم، الاستشارات الهندسية. ينفذها مهندسون ومكاتب وشركات هندسية، ولكل خدمة نطاق ومخرجات يحددها العرض والاتفاق. حصر الكميات والعقود أدوات تعملها المنصة تلقائياً من قسم الأدوات الهندسية."
       />
       <div className="mx-auto max-w-7xl px-6 pb-16">
         <Suspense fallback={<div className="mt-8 h-96 animate-pulse bg-sand" />}>
