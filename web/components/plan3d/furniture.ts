@@ -9,19 +9,21 @@ import type { Pt } from "@/lib/quantities/model";
  */
 
 const M = {
-  wood: new THREE.MeshStandardMaterial({ color: "#9A7353", roughness: 0.55 }),
-  woodDark: new THREE.MeshStandardMaterial({ color: "#5E4535", roughness: 0.5 }),
-  oak: new THREE.MeshStandardMaterial({ color: "#C9A57D", roughness: 0.6 }),
-  white: new THREE.MeshStandardMaterial({ color: "#F4F2EE", roughness: 0.5 }),
+  // لوحة «صور العرض»: خشب جوزي دافئ، أقمشة رمادية فاتحة، مفارش بيضاء، حجر فاتح
+  wood: new THREE.MeshStandardMaterial({ color: "#8E5F3B", roughness: 0.5 }),
+  woodDark: new THREE.MeshStandardMaterial({ color: "#4E3626", roughness: 0.45 }),
+  oak: new THREE.MeshStandardMaterial({ color: "#A8764C", roughness: 0.5 }),
+  white: new THREE.MeshStandardMaterial({ color: "#F4F3F0", roughness: 0.5 }),
   porcelain: new THREE.MeshStandardMaterial({ color: "#FBFBFA", roughness: 0.15 }),
-  linen: new THREE.MeshStandardMaterial({ color: "#EDE6DA", roughness: 0.95 }),
-  throw: new THREE.MeshStandardMaterial({ color: "#7D8C9A", roughness: 0.95 }),
-  fabric: new THREE.MeshStandardMaterial({ color: "#8E918F", roughness: 0.95 }),
-  fabricLight: new THREE.MeshStandardMaterial({ color: "#B9B2A6", roughness: 0.95 }),
-  cushion: new THREE.MeshStandardMaterial({ color: "#C47F5A", roughness: 0.95 }),
-  rug: new THREE.MeshStandardMaterial({ color: "#8C5A50", roughness: 1 }),
-  rugBorder: new THREE.MeshStandardMaterial({ color: "#D8C7A8", roughness: 1 }),
-  stone: new THREE.MeshStandardMaterial({ color: "#3B3B3D", roughness: 0.35 }),
+  linen: new THREE.MeshStandardMaterial({ color: "#F3F2EF", roughness: 0.9 }),
+  throw: new THREE.MeshStandardMaterial({ color: "#6F767D", roughness: 0.95 }),
+  fabric: new THREE.MeshStandardMaterial({ color: "#9FA09D", roughness: 0.95 }),
+  fabricLight: new THREE.MeshStandardMaterial({ color: "#C2C1BC", roughness: 0.95 }),
+  cushion: new THREE.MeshStandardMaterial({ color: "#A9AEB3", roughness: 0.95 }),
+  rug: new THREE.MeshStandardMaterial({ color: "#C9C1B2", roughness: 1 }),
+  rugBorder: new THREE.MeshStandardMaterial({ color: "#B9B1A3", roughness: 1 }),
+  stone: new THREE.MeshStandardMaterial({ color: "#E7E5E0", roughness: 0.3 }),
+  hob: new THREE.MeshStandardMaterial({ color: "#1B1C1E", roughness: 0.15 }),
   steel: new THREE.MeshStandardMaterial({ color: "#C9CDD1", roughness: 0.3, metalness: 0.6 }),
   black: new THREE.MeshStandardMaterial({ color: "#1E2023", roughness: 0.3 }),
   glass: new THREE.MeshStandardMaterial({ color: "#B8D4E3", roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.3, depthWrite: false }),
@@ -57,12 +59,14 @@ function legs(g: THREE.Group, w: number, d: number, h: number, mat: THREE.Materi
 
 const BUILD: Record<FurnitureKind, (g: THREE.Group, w: number, d: number) => void> = {
   bed(g, w, d) {
-    rb(g, w, 0.28, d, 0, 0.04, 0, M.wood, 0.02);
-    rb(g, w - 0.06, 0.22, d - 0.08, 0, 0.3, 0.02, M.linen, 0.06);
-    rb(g, w + 0.06, 1.05, 0.08, 0, 0, -d / 2 + 0.04, M.fabricLight, 0.03);
+    rb(g, w + 0.04, 0.26, d, 0, 0.04, 0, M.woodDark, 0.02);
+    rb(g, w - 0.04, 0.22, d - 0.1, 0, 0.3, 0.03, M.linen, 0.07);
+    rb(g, w + 0.1, 1.0, 0.07, 0, 0, -d / 2 + 0.035, M.woodDark, 0.02);
     const pw = (w - 0.2) / 2;
-    for (const k of [-1, 1]) rb(g, pw, 0.12, 0.34, k * (pw / 2 + 0.03), 0.52, -d / 2 + 0.3, M.white, 0.05);
-    rb(g, w - 0.02, 0.05, d * 0.42, 0, 0.51, d / 2 - d * 0.21 - 0.02, M.throw, 0.02);
+    for (const k of [-1, 1]) rb(g, pw, 0.13, 0.36, k * (pw / 2 + 0.03), 0.52, -d / 2 + 0.3, M.white, 0.06);
+    for (const k of [-1, 1]) rb(g, pw * 0.75, 0.12, 0.12, k * (pw / 2 + 0.03), 0.58, -d / 2 + 0.52, M.cushion, 0.05);
+    // بطانية مطوية عند القدمين متدلية قليلاً على الجانبين
+    rb(g, w + 0.02, 0.06, d * 0.4, 0, 0.5, d / 2 - d * 0.2 - 0.03, M.throw, 0.025);
   },
   nightstand(g, w, d) {
     rb(g, w, 0.48, d, 0, 0, 0, M.oak, 0.02);
@@ -95,10 +99,14 @@ const BUILD: Record<FurnitureKind, (g: THREE.Group, w: number, d: number) => voi
     BUILD.sofa(g, w, d);
   },
   coffeeTable(g, w, d) {
-    rb(g, w, 0.05, d, 0, 0.36, 0, M.oak, 0.02);
+    rb(g, w, 0.05, d, 0, 0.36, 0, M.stone, 0.02);
     rb(g, w - 0.1, 0.03, d - 0.1, 0, 0.12, 0, M.oak, 0.01);
     legs(g, w, d, 0.36, M.woodDark);
-    cyl(g, 0.06, 0.05, 0.12, w * 0.2, 0.41, 0, M.white);
+    cyl(g, 0.06, 0.05, 0.1, w * 0.2, 0.41, 0, M.white);
+    const sprig = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 1), M.leaf);
+    sprig.position.set(w * 0.2, 0.56, 0);
+    sprig.castShadow = true;
+    g.add(sprig);
   },
   rug(g, w, d) {
     rb(g, w, 0.012, d, 0, 0.005, 0, M.rugBorder, 0.004);
@@ -110,17 +118,21 @@ const BUILD: Record<FurnitureKind, (g: THREE.Group, w: number, d: number) => voi
     rb(g, tw, tw * 0.58, 0.04, 0, 1.05, -d / 2 + 0.04, M.black, 0.01);
   },
   counter(g, w, d) {
-    rb(g, w, 0.84, d - 0.02, 0, 0.02, -0.01, M.white, 0.01);
+    rb(g, w, 0.84, d - 0.02, 0, 0.02, -0.01, M.wood, 0.01);
     rb(g, w + 0.02, 0.04, d + 0.02, 0, 0.86, 0, M.stone, 0.008);
     const n = Math.max(1, Math.round(w / 0.6));
     for (let k = 1; k < n; k++) rb(g, 0.006, 0.78, 0.01, -w / 2 + (w * k) / n, 0.05, d / 2 - 0.005, M.steel, 0.002);
     // مغسلة وطبّاخ
     if (w >= 1.6) {
-      rb(g, 0.55, 0.012, 0.4, -w / 4, 0.9, 0.02, M.steel, 0.01);
-      rb(g, 0.6, 0.012, 0.5, w / 4, 0.9, 0.02, M.black, 0.01);
+      // مغسلة ستيل بحوض غائر وحنفية
+      rb(g, 0.6, 0.012, 0.42, -w / 4, 0.9, 0.02, M.steel, 0.01);
+      rb(g, 0.5, 0.012, 0.34, -w / 4, 0.905, 0.02, M.black, 0.01);
+      cyl(g, 0.012, 0.012, 0.25, -w / 4, 0.9, -0.2, M.steel, 8);
+      // طبّاخ زجاجي أسود بأربع عيون
+      rb(g, 0.6, 0.012, 0.5, w / 4, 0.9, 0.02, M.hob, 0.01);
+      for (const dx of [-0.14, 0.14]) for (const dz of [-0.11, 0.13]) cyl(g, 0.07, 0.07, 0.004, w / 4 + dx, 0.912, 0.02 + dz, M.steel, 24);
     }
-    // دواليب علوية
-    rb(g, w, 0.7, 0.34, 0, 1.5, -d / 2 + 0.17, M.white, 0.01);
+    // لا دواليب علوية: العرض من الأعلى (بيت الدمية) يحتاج رؤية سطح الكاونتر
   },
   fridge(g, w, d) {
     rb(g, w, 1.85, d, 0, 0, 0, M.steel, 0.03);
@@ -157,6 +169,8 @@ const BUILD: Record<FurnitureKind, (g: THREE.Group, w: number, d: number) => voi
   shower(g, w, d) {
     rb(g, w, 0.06, d, 0, 0, 0, M.porcelain, 0.02);
     rb(g, w, 1.95, 0.01, 0, 0.06, d / 2 - 0.005, M.glass, 0.002);
+    rb(g, 0.01, 1.95, d, -w / 2 + 0.005, 0.06, 0, M.glass, 0.002);
+    rb(g, w, 0.02, 0.02, 0, 2.0, d / 2 - 0.005, M.steel, 0.005);
     cyl(g, 0.012, 0.012, 1.95, w / 2 - 0.1, 0.06, -d / 2 + 0.05, M.steel, 8);
     cyl(g, 0.1, 0.1, 0.02, w / 2 - 0.1, 2.0, -d / 2 + 0.16, M.steel, 20);
   },

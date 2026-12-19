@@ -185,6 +185,27 @@ class Room {
     this.items.push({ kind, c: this.f.toP((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2), ang: Math.atan2(t.y, t.x), w, d, room: this.id });
     if (solid) this.taken.push(b);
   }
+  /**
+   * قطعة حرّة في أي موضع فارغ من الغرفة (ميز الطعام مع كراسيه، نبتة): نمسح شبكة 10 سم ونختار الأبعد عن القطع الموضوعة.
+   * reserveD: العمق المحجوز (مثلاً الميز مع الكراسي) أكبر من عمق القطعة نفسها.
+   */
+  anywhere(kind: FurnitureKind, w: number, d: number, reserveW = w, reserveD = d, along: Side = 0): Box | null {
+    const r = this.f.r;
+    const [bw, bd] = along % 2 === 0 ? [reserveW, reserveD] : [reserveD, reserveW];
+    let best: { b: Box; score: number } | null = null;
+    for (let u = r.u0 + bw / 2 + 0.15; u <= r.u1 - bw / 2 - 0.15 + 1e-6; u += 0.1)
+      for (let v = r.v0 + bd / 2 + 0.15; v <= r.v1 - bd / 2 - 0.15 + 1e-6; v += 0.1) {
+        const b = { u0: u - bw / 2, u1: u + bw / 2, v0: v - bd / 2, v1: v + bd / 2 };
+        if (!this.free(b, kind)) continue;
+        // الأبعد عن القطع الأخرى (مسافة الحافة لأقرب قطعة)، مع تفضيل خفيف لوسط المساحة الفارغة
+        const gap = Math.min(9, ...this.taken.map((t) => Math.max(t.u0 - b.u1, b.u0 - t.u1, t.v0 - b.v1, b.v0 - t.v1)));
+        const score = Math.min(gap, 1.2);
+        if (!best || score > best.score + 1e-6) best = { b, score };
+      }
+    if (!best || best.score < 0.5) return null;
+    this.add(kind, along, best.b, w, d);
+    return best.b;
+  }
   /** قطعة في وسط الغرفة (طاولة، سجادة) */
   center(kind: FurnitureKind, w: number, d: number, solid: boolean, along: Side = 0) {
     const r = this.f.r;
@@ -240,13 +261,18 @@ function living(R: Room, majlis: boolean) {
   R.center("rug", Math.min(2.6, R.sideLen(s) - 1.4), Math.min(1.9, R.depth(s) - 2.2), false, s);
   if (R.depth(s) >= 2.8) R.center("coffeeTable", 1.1, 0.6, true, s);
   for (const s3 of [opp(s), ...adj(s)]) if (R.place("plant", s3, 0.45, 0.45, "start")) break;
+  // الصالة الواسعة: ميز طعام بأربعة كراسي في المساحة الفارغة (كما في صور العرض)
+  if (!majlis && R.W * R.D >= 16) R.anywhere("dining", 1.4, 0.85, 1.6, 0.85 + 0.95, s);
 }
 
 function kitchen(R: Room) {
-  const s = R.quietSides()[0];
-  const run = R.place("counter", s, Math.max(1.2, R.sideLen(s) - 0.15), 0.62);
-  if (!run) {
-    R.place("counter", s, Math.min(2.4, R.sideLen(s) - 0.9), 0.62);
+  // الكاونتر الرئيسي على أهدأ ضلع يتسع له؛ إن لم يتسع الضلع الأول نجرب البقية بالترتيب
+  let s = R.quietSides()[0];
+  for (const c of R.quietSides()) {
+    if (R.place("counter", c, Math.max(1.2, R.sideLen(c) - 0.15), 0.62) || R.place("counter", c, Math.min(2.4, R.sideLen(c) - 0.9), 0.62)) {
+      s = c;
+      break;
+    }
   }
   for (const s2 of adj(s)) if (R.place("fridge", s2, 0.75, 0.7, "start")) break;
   for (const s2 of adj(s)) {
@@ -346,7 +372,8 @@ export function furnishUse(name: string, wet: "bath" | "kitchen" | null): Furnis
   return u === "other" || u === "outdoor" ? null : u;
 }
 
-export function furnish(m: QModel): Item[] {
+/** avoid: مضلعات يُمنع وضع الأثاث فوقها (الدرج) */
+export function furnish(m: QModel, avoid: Pt[][] = []): Item[] {
   const out: Item[] = [];
   for (const room of m.rooms) {
     if (room.polygon.length < 3) continue;
@@ -363,6 +390,10 @@ export function furnish(m: QModel): Item[] {
       f = { ...f, r: sub };
     }
     const R = new Room(room.id, f, doorZones(m, f), room.polygon, doorZones(m, f, true));
+    for (const poly of avoid) {
+      const ls = poly.map(f.toL);
+      R.taken.push({ u0: Math.min(...ls.map((q) => q.u)) - 0.3, u1: Math.max(...ls.map((q) => q.u)) + 0.3, v0: Math.min(...ls.map((q) => q.v)) - 0.3, v1: Math.max(...ls.map((q) => q.v)) + 0.3 });
+    }
     if (use === "bedroom") bedroom(R);
     else if (use === "living") living(R, false);
     else if (use === "reception") living(R, true);

@@ -15,7 +15,8 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { btn } from "@/components/ui/controls";
 import { buildScene, type RoomUse, type Scene3D } from "@/lib/plan3d/build";
 import { furnish, type Item } from "@/lib/plan3d/furnish";
-import { buildFurniture, buildTrees } from "./furniture";
+import { buildFurniture } from "./furniture";
+import { buildSite } from "./site";
 import type { ExtractResult as BaseExtract } from "@/lib/quantities/extract";
 
 /** رد الاستخراج مع البحث التلقائي عن صفحة المسقط (?auto=1) */
@@ -43,12 +44,13 @@ import type { Pt } from "@/lib/quantities/model";
  * زجاج شفاف، ظلال ناعمة، وإضاءة سماوية. لا يُحفظ شيء على الخادم.
  */
 
-const WALL_EXT = "#ECE7DD";
-const WALL_INT = "#F5F2EC";
-/** سطح الجدار العلوي داكن كما في المجسمات المعمارية (مقطع الجدار) */
-const WALL_TOP = "#2E3238";
-const SKY_TOP = "#B9CCDD";
-const SKY_BOTTOM = "#EEF2F5";
+/** أسلوب «بيت الدمية» (Dollhouse): جدران بيضاء نقية مقصوصة من الأعلى، أرضيات سيراميك فاتحة، أسماء الغرف على الأرض */
+const WALL_EXT = "#FBFBFA";
+const WALL_INT = "#FFFFFF";
+/** قمة الجدار المقصوصة: بيضاء أيضاً مع ظل خفيف من الحواف (كما في صور العرض المعمارية) */
+const WALL_TOP = "#E3E3DF";
+const SKY_TOP = "#DCE3DA";
+const SKY_BOTTOM = "#EEF1EA";
 const CUT = 1.2;
 
 type View = "persp" | "top";
@@ -101,60 +103,14 @@ function canvasTex(size: number, span: number, aniso: number, draw: (g: CanvasRe
 
 const hsl = (h: number, s: number, l: number) => `hsl(${h} ${s}% ${l}%)`;
 
-/** باركيه: ألواح 15 سم × 1.2 م متناوبة */
-const parquet = (aniso: number, hue: number, light: number) =>
-  canvasTex(1024, 2.4, aniso, (g, n) => {
-    const r = rng(7 + hue);
-    const pw = n / 16;
-    const pl = n / 2;
-    for (let row = 0; row < 16; row++) {
-      const off = (row % 2 ? 0.5 : 0) * pl + r() * pl * 0.3;
-      for (let k = -1; k < 3; k++) {
-        const x = k * pl + off;
-        g.fillStyle = hsl(hue + (r() - 0.5) * 6, 38 + r() * 12, light + (r() - 0.5) * 9);
-        g.fillRect(x, row * pw, pl, pw);
-        g.strokeStyle = "rgba(70,45,25,0.10)";
-        g.lineWidth = 1;
-        for (let q = 0; q < 6; q++) {
-          const y = row * pw + 4 + r() * (pw - 8);
-          g.beginPath();
-          g.moveTo(x, y);
-          g.bezierCurveTo(x + pl * 0.3, y + (r() - 0.5) * 6, x + pl * 0.7, y + (r() - 0.5) * 6, x + pl, y);
-          g.stroke();
-        }
-        g.strokeStyle = "rgba(55,35,20,0.45)";
-        g.lineWidth = 2;
-        g.strokeRect(x, row * pw, pl, pw);
-      }
-    }
-  });
-
-/** بلاط 60×60 سم بفواصل */
-const tiles = (aniso: number, base: [number, number, number]) =>
-  canvasTex(512, 1.2, aniso, (g, n) => {
-    const r = rng(base[0]);
-    const t = n / 2;
-    g.fillStyle = "#8E9497";
-    g.fillRect(0, 0, n, n);
-    for (let i = 0; i < 2; i++)
-      for (let j = 0; j < 2; j++) {
-        g.fillStyle = hsl(base[0], base[1], base[2] + (r() - 0.5) * 4);
-        g.fillRect(i * t + 2, j * t + 2, t - 4, t - 4);
-        for (let k = 0; k < 160; k++) {
-          g.fillStyle = `rgba(255,255,255,${r() * 0.06})`;
-          g.fillRect(i * t + r() * t, j * t + r() * t, 2, 2);
-        }
-      }
-  });
-
 /** عشب */
 const grass = (aniso: number) =>
   canvasTex(512, 5, aniso, (g, n) => {
     const r = rng(3);
-    g.fillStyle = "#97AC7E";
+    g.fillStyle = "#8FA978";
     g.fillRect(0, 0, n, n);
     for (let k = 0; k < 9000; k++) {
-      g.fillStyle = hsl(85 + r() * 20, 22 + r() * 14, 40 + r() * 20);
+      g.fillStyle = hsl(88 + r() * 18, 26 + r() * 14, 42 + r() * 18);
       g.fillRect(r() * n, r() * n, 1 + r() * 2, 2 + r() * 3);
     }
   });
@@ -173,18 +129,42 @@ const paving = (aniso: number) =>
       }
   });
 
+/** سيراميك فاتح كبير 80×80 سم بفواصل رمادية رفيعة (الأسلوب الشائع في البيوت العراقية الحديثة) */
+const lightTiles = (aniso: number, span: number, l: number) =>
+  canvasTex(1024, span * 2, aniso, (g, n) => {
+    const r = rng(Math.round(l * 10));
+    const t = n / 2;
+    g.fillStyle = "#AEB3B6";
+    g.fillRect(0, 0, n, n);
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) {
+        const x = i * t + 2;
+        const y = j * t + 2;
+        const grd = g.createLinearGradient(x, y, x + t, y + t);
+        grd.addColorStop(0, hsl(210, 6, l + 1.5));
+        grd.addColorStop(1, hsl(210, 5, l - 1.5 + (r() - 0.5) * 2));
+        g.fillStyle = grd;
+        g.fillRect(x, y, t - 4, t - 4);
+        // عروق رخامية خفيفة جداً
+        g.strokeStyle = "rgba(150,155,160,0.07)";
+        g.lineWidth = 2;
+        for (let q = 0; q < 3; q++) {
+          g.beginPath();
+          g.moveTo(x + r() * t, y);
+          g.bezierCurveTo(x + r() * t, y + t * 0.3, x + r() * t, y + t * 0.7, x + r() * t, y + t - 4);
+          g.stroke();
+        }
+      }
+  });
+
 function floorMaterial(use: RoomUse, aniso: number) {
   switch (use) {
     case "bath":
-      return new THREE.MeshStandardMaterial({ map: tiles(aniso, [200, 14, 82]), roughness: 0.35 });
-    case "kitchen":
-      return new THREE.MeshStandardMaterial({ map: tiles(aniso, [40, 10, 80]), roughness: 0.4 });
+      return new THREE.MeshStandardMaterial({ map: lightTiles(aniso, 0.4, 84), roughness: 0.3 });
     case "outdoor":
       return new THREE.MeshStandardMaterial({ map: paving(aniso), roughness: 0.95 });
-    case "bedroom":
-      return new THREE.MeshStandardMaterial({ map: parquet(aniso, 28, 52), roughness: 0.55 });
     default:
-      return new THREE.MeshStandardMaterial({ map: parquet(aniso, 32, 62), roughness: 0.55 });
+      return new THREE.MeshStandardMaterial({ map: lightTiles(aniso, 0.8, 80), roughness: 0.32 });
   }
 }
 
@@ -222,7 +202,7 @@ function buildThree(sc: Scene3D, labels: boolean, aniso: number) {
     const side = w.kind === "external" ? extMat : intMat;
     const top = w.z1 >= sc.height - 0.01 ? topMat : side;
     const m = boxAlong(L, h, w.t, [side, side, top, side, side, side], V3({ x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 }, w.z0 + h / 2, c), Math.atan2(w.b.y - w.a.y, w.b.x - w.a.x));
-    edges(m, 0.35, clip);
+    edges(m, 0.22, clip);
     root.add(m);
   }
 
@@ -237,10 +217,10 @@ function buildThree(sc: Scene3D, labels: boolean, aniso: number) {
   }
 
   // ——— إطارات الشبابيك وعتباتها، وإطارات الأبواب وضلفها ———
-  const alu = new THREE.MeshStandardMaterial({ color: "#3C4148", roughness: 0.45, metalness: 0.4, clippingPlanes: clip });
+  const alu = new THREE.MeshStandardMaterial({ color: "#CDD2D6", roughness: 0.4, metalness: 0.35, clippingPlanes: clip });
   const stone = new THREE.MeshStandardMaterial({ color: "#D9D3C7", roughness: 0.7, clippingPlanes: clip });
   const woodFrame = new THREE.MeshStandardMaterial({ color: "#5A4434", roughness: 0.6, clippingPlanes: clip });
-  const woodLeaf = new THREE.MeshStandardMaterial({ color: "#8C6A4C", roughness: 0.5, clippingPlanes: clip });
+  const woodLeaf = new THREE.MeshStandardMaterial({ color: "#8E5F3B", roughness: 0.45, clippingPlanes: clip });
   const brass = new THREE.MeshStandardMaterial({ color: "#C8A96A", roughness: 0.3, metalness: 0.9, clippingPlanes: clip });
   for (const f of sc.frames) {
     const L = Math.hypot(f.b.x - f.a.x, f.b.y - f.a.y);
@@ -285,11 +265,44 @@ function buildThree(sc: Scene3D, labels: boolean, aniso: number) {
     }
   }
 
+  // ——— الدرج: درجات خشب فوق قاعدة بيضاء، ومحجّر زجاجي على الضلع المفتوح ———
+  const tread = new THREE.MeshStandardMaterial({ color: "#7A5233", roughness: 0.45, clippingPlanes: clip });
+  const riserMat = new THREE.MeshStandardMaterial({ color: "#F6F5F2", roughness: 0.8, clippingPlanes: clip });
+  const railGlass = new THREE.MeshStandardMaterial({ color: "#BFD9E6", roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false, clippingPlanes: clip });
+  const railTop = new THREE.MeshStandardMaterial({ color: "#C8CDD2", roughness: 0.3, metalness: 0.7, clippingPlanes: clip });
+  for (const st of sc.stairs) {
+    const [p0, p1, , p3] = st.polygon;
+    const e1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    const e3 = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+    // المحور الطويل اتجاه الصعود، والقصير عرض الدرج
+    const [along, acrossV, Lr, Wd] = e1 >= e3 ? [p1, p3, e1, e3] : [p3, p1, e3, e1];
+    const u = { x: (along.x - p0.x) / Lr, y: (along.y - p0.y) / Lr };
+    const v = { x: (acrossV.x - p0.x) / Wd, y: (acrossV.y - p0.y) / Wd };
+    const ang = Math.atan2(u.y, u.x);
+    const n = st.steps;
+    const run = Lr / n;
+    for (let i = 0; i < n; i++) {
+      const k = st.reverse ? n - 1 - i : i;
+      const h = Math.min(sc.height - 0.05, st.riser * (k + 1));
+      const s0 = (i + 0.5) * run;
+      const m = { x: p0.x + u.x * s0 + v.x * (Wd / 2), y: p0.y + u.y * s0 + v.y * (Wd / 2) };
+      const body = boxAlong(run, h - 0.04, Wd, riserMat, V3(m, (h - 0.04) / 2, c), ang);
+      root.add(body);
+      root.add(boxAlong(run + 0.02, 0.04, Wd + 0.02, tread, V3(m, h - 0.02, c), ang));
+      // لوح زجاج المحجّر على الضلع الثاني (v = Wd)
+      const rm = { x: p0.x + u.x * s0 + v.x * (Wd - 0.03), y: p0.y + u.y * s0 + v.y * (Wd - 0.03) };
+      const g = boxAlong(run, 0.9, 0.015, railGlass, V3(rm, h + 0.45, c), ang);
+      g.castShadow = false;
+      root.add(g);
+      root.add(boxAlong(run, 0.04, 0.05, railTop, V3(rm, h + 0.92, c), ang));
+    }
+  }
+
   // ——— الأرضيات ———
   if (sc.footprint) {
     const base = new THREE.Mesh(
       new THREE.ExtrudeGeometry(shapeOf(sc.footprint, c), { depth: 0.15, bevelEnabled: false }),
-      new THREE.MeshStandardMaterial({ color: "#BDB6A8", roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: "#E4E4E1", roughness: 1 }),
     );
     base.rotation.x = -Math.PI / 2;
     base.position.y = -0.15;
@@ -308,15 +321,16 @@ function buildThree(sc: Scene3D, labels: boolean, aniso: number) {
     m.receiveShadow = true;
     root.add(m);
     // الفضاء غير المسمّى في المخطط يأخذ اسماً آلياً «فضاء n» من القارئ: نعرض مساحته فقط، ونخفي الصغيرة جداً لتجنّب الازدحام
+    // بطاقة بيج على أرضية الغرفة (أسلوب صور العرض): الاسم فقط؛ الفضاءات غير المسمّاة بلا بطاقة لتجنّب الازدحام
     const named = !!f.name && !/^فضاء\s*\d+$/.test(f.name.trim());
-    if (f.area >= (named ? 2 : 6)) {
+    if (named && f.area >= 2) {
       const el = document.createElement("div");
-      el.className = "rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-charcoal shadow ring-1 ring-black/5 backdrop-blur";
+      el.className = "rounded-[4px] bg-[#EFE6D6]/95 px-2.5 py-1 text-[12px] font-bold leading-none tracking-wide text-[#2A2622] shadow-[0_2px_6px_rgb(0_0_0/0.18)] ring-1 ring-black/10";
       el.dir = "rtl";
-      el.textContent = named ? `${f.name} · ${f.area.toFixed(1)} م²` : `${f.area.toFixed(1)} م²`;
-      if (!named) el.style.opacity = "0.8";
+      el.textContent = f.name;
+      el.title = `${f.name} · ${f.area.toFixed(1)} م²`;
       const o = new CSS2DObject(el);
-      o.position.copy(V3(f.label, 0.3, c));
+      o.position.copy(V3(f.label, 0.05, c));
       labelGroup.add(o);
     }
   }
@@ -406,7 +420,7 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
   const [view, setView] = useState<View>("persp");
   const [roofOn, setRoofOn] = useState(false);
   const [cutOn, setCutOn] = useState(false);
-  const [labels, setLabels] = useState(false);
+  const [labels, setLabels] = useState(true);
   const [furnOn, setFurnOn] = useState(true);
   const [more, setMore] = useState(false);
   const api = useRef<{
@@ -442,8 +456,9 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
     };
   }, [planId, page]);
 
-  const scene3d = useMemo(() => (ex && ex.model.walls.length ? buildScene(ex.model, { height, slab: 0.2 }) : null), [ex, height]);
-  const items = useMemo<Item[]>(() => (ex ? furnish(ex.model) : []), [ex]);
+  const scene3d = useMemo(() => (ex && ex.model.walls.length ? buildScene(ex.model, { height, slab: 0.2, stairsGeo: ex.stairsGeo }) : null), [ex, height]);
+  // الأثاث يتجنب الدرج المرسوم
+  const items = useMemo<Item[]>(() => (ex ? furnish(ex.model, scene3d?.stairs.map((st) => st.polygon) ?? []) : []), [ex, scene3d]);
 
   useEffect(() => {
     const el = host.current;
@@ -458,7 +473,7 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 0.92;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.localClippingEnabled = true;
     el.appendChild(renderer.domElement);
@@ -478,7 +493,7 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.75;
 
     const built = buildThree(scene3d, labels, renderer.capabilities.getMaxAnisotropy());
     scene.add(built.root, built.site);
@@ -486,20 +501,22 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
     const furniture = buildFurniture(items, cxy);
     furniture.visible = furnOn;
     scene.add(furniture);
-    scene.add(buildTrees(scene3d.bounds, cxy));
+    // الموقع الواقعي: سياج وبوابة، ممر سيارة، مدخل بدرجات، نخيل وسياج نباتي، وشارع
+    scene.add(buildSite(scene3d, cxy).group);
     const R = built.size;
     scene.fog = new THREE.Fog(SKY_BOTTOM, R * 4, R * 9);
 
     // إضاءة: سماء ناعمة + شمس عصرية بظلال ناعمة
-    scene.add(new THREE.HemisphereLight("#F4F8FF", "#B8AE98", 0.55));
-    const sun = new THREE.DirectionalLight("#FFF0DA", 2.6);
-    sun.position.set(R * 0.75, R * 1.25, R * 0.55);
+    // ضوء نهاري ناعم من الأعلى-اليسار كصور العرض: سماء ساطعة + شمس دافئة بظلال لينة
+    scene.add(new THREE.HemisphereLight("#FFFFFF", "#C9C4B8", 0.7));
+    const sun = new THREE.DirectionalLight("#FFF3E2", 2.2);
+    sun.position.set(-R * 0.6, R * 1.6, -R * 0.45);
     sun.castShadow = true;
     const big = Math.min(W(), H()) > 520;
     sun.shadow.mapSize.set(big ? 4096 : 2048, big ? 4096 : 2048);
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = 0.025;
-    sun.shadow.radius = 3;
+    sun.shadow.radius = 5;
     const sc2 = sun.shadow.camera as THREE.OrthographicCamera;
     sc2.left = -R * 0.85;
     sc2.right = R * 0.85;
@@ -531,7 +548,9 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
     composer.addPass(gtao);
     composer.addPass(new OutputPass());
 
-    const homePos = (v: View) => (v === "top" ? new THREE.Vector3(0, R * 1.9, 0.001) : new THREE.Vector3(R * 0.9, R * 1.6, R * 1.1));
+    // الزاوية الافتراضية «بيت الدمية»: من الأعلى بميل ~60° ومن جهة المدخل (أسفل المسقط)، والبيت كامل في الإطار
+    const fit = () => Math.max(R * 0.82, (R * 0.62) / Math.max(0.6, W() / H()));
+    const homePos = (v: View) => (v === "top" ? new THREE.Vector3(0, fit() * 1.9, 0.001) : new THREE.Vector3(fit() * 0.12, fit() * 1.95, fit() * 0.78));
     // حركة دخول: من بعيد إلى الزاوية الافتراضية، ثم دوران هادئ حتى يلمس المستخدم الشاشة
     let fly: { from: THREE.Vector3; to: THREE.Vector3; t0: number } | null = null;
     const home = (v: View, animate = true) => {
@@ -543,7 +562,7 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
     };
     camera.position.copy(homePos("persp").multiplyScalar(1.8).setY(R * 1.6));
     home(view);
-    controls.autoRotate = view === "persp";
+    controls.autoRotate = false;
     const stopSpin = () => {
       controls.autoRotate = false;
       fly = null;
@@ -582,8 +601,22 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
 
     api.current = {
       shot: () => {
+        // صورة عالية الدقة: نرفع دقة الرسم مؤقتاً (حتى ~3000 بكسل عرضاً) ثم نعيدها
+        const scale = Math.max(1, Math.min(3, 3000 / Math.max(1, W() * pr)));
+        if (scale > 1) {
+          renderer.setPixelRatio(pr * scale);
+          composer.setPixelRatio(pr * scale);
+          composer.setSize(W(), H());
+        }
         composer.render();
-        return renderer.domElement.toDataURL("image/png");
+        const url = renderer.domElement.toDataURL("image/png");
+        if (scale > 1) {
+          renderer.setPixelRatio(pr);
+          composer.setPixelRatio(pr);
+          composer.setSize(W(), H());
+          composer.render();
+        }
+        return url;
       },
       glb: () =>
         new Promise<Blob>((res, rej) => {
@@ -806,7 +839,7 @@ export default function Plan3DViewer({ planId, fileName, page: initialPage }: { 
             <h2 className="text-sm font-semibold text-heading">التنزيل والمتابعة</h2>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={btn.primary} onClick={() => api.current && download(api.current.shot(), `${base}-3d.png`)}>
-                <ImageDown aria-hidden className="size-4" /> صورة PNG
+                <ImageDown aria-hidden className="size-4" /> صورة عالية الدقة
               </button>
               <button
                 type="button"
