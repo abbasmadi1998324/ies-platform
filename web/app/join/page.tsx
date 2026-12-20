@@ -18,6 +18,24 @@ export default function JoinPage() {
     <>
       <PageHeader crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الانضمام كمقدّم خدمة" }]} title="الانضمام كمقدّم خدمة" description="المنصة سوق للخدمات الهندسية في العراق: يصلك الطلب، تقدم عرضك، ثم تتفق وتنفّذ وتسلّم العمل من مساحة عمل واحدة." />
       <div className="mx-auto max-w-5xl space-y-10 px-5 py-10 sm:px-6 md:py-12">
+        {/* أزرار التسجيل أول الصفحة: لا يبحث المهندس عن طريق التسجيل */}
+        <div className="flex flex-col gap-4 rounded-xl border border-khaki/60 bg-gold-soft/60 p-5 sm:flex-row sm:items-center sm:justify-between md:p-6" data-testid="join-top-cta">
+          <div>
+            <p className="font-head text-lg font-bold text-heading">ابدأ التسجيل الآن</p>
+            <p className="mt-1 text-sm leading-6 text-muted">التسجيل مجاني، وتدفع عمولة فقط على الخدمات المكتملة عبر المنصة.</p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link href="/register?type=engineer" className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-ies-gold px-5 text-sm font-semibold text-heading transition-colors hover:bg-ies-gold600 hover:text-heading">
+              <HardHat aria-hidden className="size-4" />
+              سجّل كمهندس
+            </Link>
+            <Link href="/register?type=company" className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-strong hover:text-white">
+              <Building2 aria-hidden className="size-4" />
+              سجّل شركتك
+            </Link>
+          </div>
+        </div>
+
         {/* كيف تعمل المنصة لمقدم الخدمة — من نص الصفحة نفسه */}
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="كيف تعمل المنصة لمقدم الخدمة">
           {[

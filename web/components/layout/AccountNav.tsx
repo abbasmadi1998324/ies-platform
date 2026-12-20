@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
-import { Bell, LayoutDashboard, LogIn, MailPlus, UserRound } from "lucide-react";
+import { Bell, HardHat, LayoutDashboard, LogIn, MailPlus, UserRound } from "lucide-react";
 import { getCurrentUser, homeFor } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
 import { btn } from "@/components/ui/controls";
@@ -18,6 +18,15 @@ export default async function AccountNav() {
         </Link>
         <Link href="/register" className={`${btn.primary} whitespace-nowrap px-4`}>
           إنشاء حساب
+        </Link>
+        {/* دعوة المهندسين: تظهر بين sm وlg فقط؛ على الشاشات الكبيرة شريط القائمة يحمل بند «انضم كمقدّم خدمة» والشريط العلوي فيه الرابط */}
+        <Link
+          href="/join"
+          className="hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-btn border border-[#D9C3A0] bg-beige-soft px-4 text-sm font-semibold text-heading transition-colors hover:bg-beige-light sm:inline-flex lg:hidden"
+          data-testid="header-join"
+        >
+          <HardHat aria-hidden className="size-4 text-gold-ink" />
+          انضم كمهندس
         </Link>
       </div>
     );

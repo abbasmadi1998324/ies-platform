@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { BadgeCheck, Box, Briefcase, Building2, Calculator, ChevronDown, ChevronLeft, Compass, FileSearch, FileSignature, House, Info, LayoutGrid, ListChecks, Menu, MessageCircle, MessagesSquare, PencilRuler, Phone, Plus, Ruler, Search, Users, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Box, Briefcase, Building2, Calculator, ChevronDown, ChevronLeft, Compass, FileSearch, FileSignature, HardHat, House, Info, LayoutGrid, ListChecks, Menu, MessageCircle, MessagesSquare, PencilRuler, Phone, Plus, Ruler, Search, Users, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
 import { navBar, supportPhone, type BarItem, type NavItem } from "@/lib/market/nav";
 import Logo from "@/components/ui/Logo";
 import { brand } from "@/lib/brand";
 
-const ICONS: Record<string, LucideIcon> = { BadgeCheck, Box, Briefcase, Calculator, Compass, FileSearch, FileSignature, LayoutGrid, ListChecks, MessagesSquare, PencilRuler, Ruler, Wallet };
+const ICONS: Record<string, LucideIcon> = { BadgeCheck, Box, Briefcase, Building2, Calculator, HardHat, Compass, FileSearch, FileSignature, LayoutGrid, ListChecks, MessagesSquare, PencilRuler, Ruler, Wallet };
 /** أيقونات عناصر القائمة الرئيسية في لوحة الجوال */
-const GROUP_ICONS: Record<string, LucideIcon> = { home: House, services: LayoutGrid, tools: Wrench, network: Users, careers: Briefcase, about: Info, prices: Building2 };
+const GROUP_ICONS: Record<string, LucideIcon> = { home: House, services: LayoutGrid, tools: Wrench, network: Users, careers: Briefcase, about: Info, prices: Building2, providers: HardHat };
 const waLink = (tel: string) => `https://wa.me/${tel.replace(/\D/g, "")}`;
 
 const isActive = (path: string | null, href: string) =>
@@ -34,12 +34,22 @@ export default function Navbar({ account, prices }: { account: ReactNode; prices
     <>
       <div className="on-blue bg-navy-deep text-xs text-on-deep print:hidden">
         <div className="mx-auto flex min-h-9 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-6">
-          <p className="max-sm:hidden">
-            {brand.fullName} <span aria-hidden className="mx-1.5 text-accent">|</span> {brand.country}
+          <p className="flex min-w-0 items-center gap-3">
+            <span className="max-lg:hidden">
+              {brand.fullName} <span aria-hidden className="mx-1.5 text-accent">|</span> {brand.country}
+              <span aria-hidden className="mx-3 text-on-deep/30">•</span>
+            </span>
+            {/* دعوة المهندسين ظاهرة في كل الصفحات وعلى كل الشاشات */}
+            <Link href="/join" className="inline-flex items-center gap-1.5 font-semibold text-accent underline-offset-4 hover:underline" data-testid="topbar-join">
+              <HardHat aria-hidden className="size-3.5" />
+              <span className="sm:hidden">مهندس؟ انضم كمقدّم خدمة</span>
+              <span className="max-sm:hidden">مهندس أو مكتب أو شركة هندسية؟ انضم كمقدّم خدمة</span>
+              <ArrowLeft aria-hidden className="size-3.5 ltr:rotate-180" />
+            </Link>
           </p>
-          <p className="flex items-center gap-2">
+          <p className="flex shrink-0 items-center gap-2">
             <Phone aria-hidden className="size-3.5 text-accent" />
-            <span>خدمة العملاء:</span>
+            <span className="max-sm:hidden">خدمة العملاء:</span>
             <a href={`tel:${supportPhone.tel}`} dir="ltr" className="font-label font-medium tracking-wide underline-offset-4 hover:underline">
               {supportPhone.display}
             </a>
@@ -50,7 +60,7 @@ export default function Navbar({ account, prices }: { account: ReactNode; prices
       <div className="z-50 border-b border-line bg-page/95 print:hidden max-lg:sticky max-lg:top-0 max-lg:shadow-[0_6px_20px_-14px_rgb(11_37_69/0.35)] max-lg:backdrop-blur-md">
         <div className="mx-auto flex min-h-[64px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:min-h-[76px]">
           <Logo />
-          <form action="/search" method="get" role="search" className="relative hidden w-full max-w-sm lg:block">
+          <form action="/search" method="get" role="search" className="relative hidden w-full max-w-[17rem] lg:block xl:max-w-sm">
             <label htmlFor="header-q" className="sr-only">
               البحث في المنصة
             </label>
@@ -120,7 +130,7 @@ function ActiveBarNav({ prices }: { prices?: ReactNode }) {
 }
 
 const barLink = (active: boolean) =>
-  `relative flex min-h-[52px] items-center gap-1.5 whitespace-nowrap px-3.5 font-head text-[14.5px] font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-beige-light after:transition-opacity xl:px-4 ${
+  `relative flex min-h-[52px] items-center gap-1.5 whitespace-nowrap px-2.5 font-head text-[14px] font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-beige-light after:transition-opacity xl:px-4 xl:text-[14.5px] ${
     active ? "bg-blue-deep text-white after:opacity-100" : "text-on-deep hover:bg-blue-deep/70 after:opacity-0"
   }`;
 
@@ -425,6 +435,26 @@ function MobileDrawer({ account, prices, onClose }: { account: ReactNode; prices
               className="w-full rounded-xl border-0 bg-white py-3.5 pe-4 ps-11 text-[15px] text-ink shadow-inner placeholder:text-[#6B7482] focus:outline-none focus:ring-2 focus:ring-beige-light"
             />
           </form>
+
+          <div className="mt-5 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-beige-light/30">
+            <p className="flex items-center gap-2 font-head text-[15px] font-bold text-white">
+              <HardHat aria-hidden className="size-5 text-beige-light" />
+              إنت مهندس أو مكتب أو شركة؟
+            </p>
+            <p className="mt-1 text-[13px] leading-6 text-[#C9D2DE]">سجّل كمقدّم خدمة، وتصلك طلبات العملاء المطابقة لتخصصك ومحافظتك.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href="/register?type=engineer" className="flex min-h-11 items-center justify-center rounded-xl bg-beige-light px-2 text-[13.5px] font-bold text-heading transition hover:bg-accent-hover">
+                سجّل كمهندس
+              </Link>
+              <Link href="/register?type=company" className="flex min-h-11 items-center justify-center rounded-xl bg-white/[0.1] px-2 text-[13.5px] font-bold text-white ring-1 ring-white/15 transition hover:bg-white/[0.16]">
+                سجّل شركتك
+              </Link>
+            </div>
+            <Link href="/join" className="mt-2 flex items-center justify-center gap-1 text-[12.5px] font-semibold text-beige-light underline-offset-4 hover:underline">
+              شلون تشتغل المنصة للمهندس؟
+              <ArrowLeft aria-hidden className="size-3.5 ltr:rotate-180" />
+            </Link>
+          </div>
 
           <p className="mb-2 mt-6 px-3 text-[11px] font-bold tracking-wide text-beige-light">القائمة الرئيسية</p>
           <nav aria-label="قائمة الجوال" className="space-y-1.5">

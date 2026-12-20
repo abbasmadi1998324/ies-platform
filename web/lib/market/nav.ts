@@ -26,7 +26,6 @@ export const navBar: { before: BarItem[]; after: BarItem[] } = {
         { label: "طلب تصميم", href: "/services/design", description: "خارطة، واجهة، سيت كامل، داخلي، إنشائي، كهربائي، صحي", icon: "PencilRuler" },
         { label: "مراجعة التصميم", href: "/services/plan-review", description: "مراجعة معمارية أو إنشائية أو كهربائية أو صحية", icon: "FileSearch" },
         { label: "الاستشارات الهندسية", href: "/services/consulting", description: "استشارة تنفيذ أو معمارية أو إنشائية أو كهربائية أو صحية", icon: "MessagesSquare" },
-        { label: "الانضمام كمقدّم خدمة", href: "/join", description: "للمهندسين والمكاتب والشركات الهندسية", icon: "BadgeCheck" },
       ],
     },
     {
@@ -43,6 +42,18 @@ export const navBar: { before: BarItem[]; after: BarItem[] } = {
       ],
     },
     { key: "network", label: "المهندسون والشركات", href: "/engineers", match: ["/companies", "/discover"] },
+    {
+      key: "providers",
+      label: "انضم كمهندس",
+      href: "/join",
+      match: ["/join"],
+      menu: [
+        { label: "شلون تشتغل المنصة للمهندس", href: "/join", description: "الطلبات، العروض، الاتفاق، والعمولة", icon: "BadgeCheck" },
+        { label: "سجّل كمهندس مستقل", href: "/register?type=engineer", description: "ملف مهني، خدماتك، وتصلك الطلبات المطابقة", icon: "HardHat" },
+        { label: "سجّل مكتبك أو شركتك", href: "/register?type=company", description: "مكتب هندسي، شركة تصميم أو مقاولات، مع فريقك", icon: "Building2" },
+        { label: "انشر وظيفة أو قدّم على وظيفة", href: "/careers", description: "فرص عمل وتدريب للمهندسين", icon: "Briefcase" },
+      ],
+    },
     { key: "careers", label: "الوظائف", href: "/careers" },
   ],
   after: [{ key: "about", label: "عن المنصة", href: "/about" }],
