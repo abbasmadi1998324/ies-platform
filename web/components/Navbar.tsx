@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
-import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ArrowLeft, BadgeCheck, Box, Briefcase, Building2, Calculator, ChevronDown, ChevronLeft, Compass, FileSearch, FileSignature, HardHat, House, Info, LayoutGrid, ListChecks, Menu, MessageCircle, MessagesSquare, PencilRuler, Phone, Plus, Ruler, Search, Users, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
 import { navBar, supportPhone, type BarItem, type NavItem } from "@/lib/market/nav";
-import Logo from "@/components/ui/Logo";
+import Logo, { LogoMark } from "@/components/ui/Logo";
 import { brand } from "@/lib/brand";
 
 const ICONS: Record<string, LucideIcon> = { BadgeCheck, Box, Briefcase, Building2, Calculator, HardHat, Compass, FileSearch, FileSignature, LayoutGrid, ListChecks, MessagesSquare, PencilRuler, Ruler, Wallet };
@@ -26,7 +26,7 @@ const itemActive = (path: string | null, it: BarItem) =>
  * 3. شريط قائمة كحلي #0B2545 بعرض الصفحة، ثابت أعلى الشاشة عند التمرير، وفي نهايته زر «اطلب خدمة» البيجي.
  * على الجوال: زر قائمة في الهيدر الأبيض يفتح لوحة كحلية كاملة.
  */
-export default function Navbar({ account, prices }: { account: ReactNode; prices?: ReactNode }) {
+export default function Navbar({ account, prices, tabbar, bell }: { account: ReactNode; prices?: ReactNode; tabbar?: ReactNode; bell?: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -57,7 +57,83 @@ export default function Navbar({ account, prices }: { account: ReactNode; prices
         </div>
       </div>
 
-      <div className="z-50 border-b border-line bg-page/95 print:hidden max-lg:sticky max-lg:top-0 max-lg:shadow-[0_6px_20px_-14px_rgb(11_37_69/0.35)] max-lg:backdrop-blur-md">
+      <Suspense fallback={<Header home={false} account={account} bell={bell} drawer={drawer} toggleRef={toggleRef} onMenu={() => setDrawer(true)} />}>
+        <ActiveHeader account={account} bell={bell} drawer={drawer} toggleRef={toggleRef} onMenu={() => setDrawer(true)} />
+      </Suspense>
+
+      <div className="on-deep sticky top-0 z-50 hidden shadow-sm lg:block print:hidden" data-navbar>
+        <div className="mx-auto flex max-w-[1200px] items-stretch justify-between gap-4 px-5 sm:px-6">
+          <Suspense fallback={<BarNav path={null} prices={prices} />}>
+            <ActiveBarNav prices={prices} />
+          </Suspense>
+          <div className="flex items-center py-2">
+            <Link href="/services" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-btn bg-beige-light px-5 font-head text-sm font-semibold text-heading transition-colors hover:bg-accent-hover">
+              اطلب خدمة
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {tabbar}
+
+      {drawer && (
+        <Suspense fallback={null}>
+          <MobileDrawer
+            account={account}
+            prices={prices}
+            onClose={() => {
+              setDrawer(false);
+              toggleRef.current?.focus();
+            }}
+          />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+type HeaderProps = { account: ReactNode; bell?: ReactNode; drawer: boolean; toggleRef: RefObject<HTMLButtonElement | null>; onMenu: () => void };
+
+function ActiveHeader(p: HeaderProps) {
+  return <Header home={usePathname() === "/"} {...p} />;
+}
+
+/**
+ * الهيدر الأبيض: الشعار، البحث، منطقة الحساب. على الجوال يظهر جرس الإشعارات للمسجّل بجانب زر القائمة.
+ * الصفحة الرئيسية على الجوال: هيدر كحلي يندمج مع القسم الرئيسي — القائمة يميناً، الرمز بالوسط، الجرس يساراً.
+ */
+function Header({ home, account, bell, drawer, toggleRef, onMenu }: HeaderProps & { home: boolean }) {
+  const menuBtn = (onDark: boolean) => (
+    <button
+      ref={toggleRef}
+      type="button"
+      onClick={onMenu}
+      className={`flex size-11 items-center justify-center rounded-xl transition active:scale-95 lg:hidden ${
+        onDark ? "bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/15" : "bg-heading text-white shadow-[0_6px_16px_-8px_rgb(11_37_69/0.7)] hover:bg-blue-deep"
+      }`}
+      aria-label="فتح القائمة"
+      aria-expanded={drawer}
+      aria-haspopup="dialog"
+    >
+      <Menu aria-hidden className="size-[22px]" strokeWidth={2.2} />
+    </button>
+  );
+  return (
+    <>
+      {home && (
+        <div className="sticky top-0 z-50 bg-[#0B2545] text-white lg:hidden print:hidden" data-home-header>
+          <div className="mx-auto grid min-h-[62px] max-w-[1200px] grid-cols-[44px_1fr_44px] items-center gap-3 px-4 sm:px-6">
+            {menuBtn(true)}
+            <Link href="/" aria-label="الصفحة الرئيسية" className="mx-auto">
+              <LogoMark tone="dark" className="h-9" />
+            </Link>
+            <div className="flex justify-end">{bell}</div>
+          </div>
+        </div>
+      )}
+      <div
+        className={`z-50 border-b border-line bg-page/95 print:hidden max-lg:sticky max-lg:top-0 max-lg:shadow-[0_6px_20px_-14px_rgb(11_37_69/0.35)] max-lg:backdrop-blur-md ${home ? "max-lg:hidden" : ""}`}
+      >
         <div className="mx-auto flex min-h-[64px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:min-h-[76px]">
           <Logo />
           <form action="/search" method="get" role="search" className="relative hidden w-full max-w-[17rem] lg:block xl:max-w-sm">
@@ -77,50 +153,11 @@ export default function Navbar({ account, prices }: { account: ReactNode; prices
           </form>
           <div className="flex items-center gap-2">
             <div className="hidden sm:block">{account}</div>
-            <button
-              ref={toggleRef}
-              type="button"
-              onClick={() => setDrawer(true)}
-              className="flex size-11 items-center justify-center rounded-xl bg-heading text-white shadow-[0_6px_16px_-8px_rgb(11_37_69/0.7)] transition active:scale-95 hover:bg-blue-deep lg:hidden"
-              aria-label="فتح القائمة"
-              aria-expanded={drawer}
-              aria-haspopup="dialog"
-            >
-              <Menu aria-hidden className="size-[22px]" strokeWidth={2.2} />
-            </button>
+            <div className="text-heading lg:hidden">{bell}</div>
+            {!home && menuBtn(false)}
           </div>
         </div>
       </div>
-
-      <div className="on-deep sticky top-0 z-50 hidden shadow-sm lg:block print:hidden" data-navbar>
-        <div className="mx-auto flex max-w-[1200px] items-stretch justify-between gap-4 px-5 sm:px-6">
-          <Suspense fallback={<BarNav path={null} prices={prices} />}>
-            <ActiveBarNav prices={prices} />
-          </Suspense>
-          <div className="flex items-center py-2">
-            <Link href="/services" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-btn bg-beige-light px-5 font-head text-sm font-semibold text-heading transition-colors hover:bg-accent-hover">
-              اطلب خدمة
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <Suspense fallback={<MobileTabBar path={null} onMore={() => setDrawer(true)} />}>
-        <ActiveTabBar onMore={() => setDrawer(true)} />
-      </Suspense>
-
-      {drawer && (
-        <Suspense fallback={null}>
-          <MobileDrawer
-            account={account}
-            prices={prices}
-            onClose={() => {
-              setDrawer(false);
-              toggleRef.current?.focus();
-            }}
-          />
-        </Suspense>
-      )}
     </>
   );
 }
@@ -227,64 +264,6 @@ function MenuLink({ item, active, onPick }: { item: NavItem; active: boolean; on
         {item.description && <span className="mt-0.5 block text-xs leading-5 text-muted">{item.description}</span>}
       </span>
     </Link>
-  );
-}
-
-function ActiveTabBar({ onMore }: { onMore: () => void }) {
-  return <MobileTabBar path={usePathname()} onMore={onMore} />;
-}
-
-/**
- * شريط التبويب السفلي للجوال (بأسلوب التطبيقات): الرئيسية · الأدوات · [اطلب خدمة] · الوظائف · المزيد.
- * ثابت أسفل الشاشة مع مراعاة حافة الأجهزة (safe-area)، ويُخفى على الشاشات الكبيرة وعند الطباعة.
- */
-function MobileTabBar({ path, onMore }: { path: string | null; onMore: () => void }) {
-  const tab = (active: boolean) =>
-    `relative flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[11px] font-semibold leading-none transition-colors ${active ? "text-heading" : "text-[#5A6473] hover:text-heading"}`;
-  const dot = (active: boolean) => (active ? <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b-full bg-accent-text" /> : null);
-  const homeA = isActive(path, "/");
-  const toolsA = ["/tools", "/quantities", "/contracts", "/plan-3d"].some((h) => isActive(path, h)) && !path?.startsWith("/tools/prices");
-  const jobsA = isActive(path, "/careers");
-  return (
-    <nav
-      aria-label="التنقل السريع"
-      data-tabbar
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(11_37_69/0.35)] backdrop-blur-md lg:hidden print:hidden"
-    >
-      <div className="mx-auto flex h-16 max-w-md items-stretch px-2">
-        <Link href="/" aria-current={homeA ? "page" : undefined} className={tab(homeA)}>
-          {dot(homeA)}
-          <House aria-hidden className="size-[22px]" strokeWidth={homeA ? 2.3 : 1.8} />
-          الرئيسية
-        </Link>
-        <Link href="/tools" aria-current={toolsA ? "page" : undefined} className={tab(toolsA)}>
-          {dot(toolsA)}
-          <Wrench aria-hidden className="size-[22px]" strokeWidth={toolsA ? 2.3 : 1.8} />
-          الأدوات
-        </Link>
-        <div className="flex flex-1 items-start justify-center">
-          <Link
-            href="/services"
-            aria-label="اطلب خدمة"
-            className="-mt-5 flex flex-col items-center gap-1 text-[11px] font-bold leading-none text-heading"
-          >
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#13315C] to-[#0B2545] text-beige-light shadow-[0_10px_22px_-8px_rgb(11_37_69/0.75)] ring-4 ring-page transition active:scale-95">
-              <Plus aria-hidden className="size-7" strokeWidth={2.4} />
-            </span>
-            اطلب خدمة
-          </Link>
-        </div>
-        <Link href="/careers" aria-current={jobsA ? "page" : undefined} className={tab(jobsA)}>
-          {dot(jobsA)}
-          <Briefcase aria-hidden className="size-[22px]" strokeWidth={jobsA ? 2.3 : 1.8} />
-          الوظائف
-        </Link>
-        <button type="button" onClick={onMore} className={tab(false)} aria-haspopup="dialog">
-          <Menu aria-hidden className="size-[22px]" strokeWidth={1.8} />
-          المزيد
-        </button>
-      </div>
-    </nav>
   );
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
+import { MobileBell, TabBarFallback, TabBarSlot } from "@/components/layout/MobileSlots";
 import Footer from "@/components/layout/Footer";
 import AccountNav from "@/components/layout/AccountNav";
 import PricesNavLink from "@/components/layout/PricesNavLink";
@@ -76,6 +77,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           prices={
             <Suspense fallback={null}>
               <PricesNavLink />
+            </Suspense>
+          }
+          tabbar={
+            <Suspense fallback={<TabBarFallback />}>
+              <TabBarSlot />
+            </Suspense>
+          }
+          bell={
+            <Suspense fallback={null}>
+              <MobileBell />
             </Suspense>
           }
           account={

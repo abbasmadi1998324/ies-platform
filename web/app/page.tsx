@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 import { EngineersV2, HeroV2, JoinBand, ServicesV2, StepsV2, ToolsV2, WhyV2 } from "@/components/home/HomeV2";
+import MobileHome from "@/components/home/MobileHome";
 
 /**
  * الصفحة الرئيسية — الهوية الرسمية (ديسمبر 2026).
@@ -20,11 +21,17 @@ export default function Home() {
     <>
       {/* علامة للتذييل: شريط «هل لديك مشروع هندسي؟» يُخفى هنا لأن الصفحة فيها دعوتها الخاصة */}
       <span data-home hidden />
-      <HeroV2 />
-      <ServicesV2 />
+      {/* الجوال: واجهة بأسلوب التطبيقات (أبرز الخدمات والأدوات بداخلها)، فيُخفى القسم الرئيسي وقسما الخدمات والأدوات المكرران */}
+      <MobileHome />
+      <div className="max-lg:hidden">
+        <HeroV2 />
+        <ServicesV2 />
+      </div>
       <StepsV2 />
       <WhyV2 />
-      <ToolsV2 />
+      <div className="max-lg:hidden">
+        <ToolsV2 />
+      </div>
       <EngineersV2 />
       <JoinBand />
     </>
