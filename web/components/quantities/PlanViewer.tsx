@@ -8,6 +8,7 @@ import { scaleMethodLabels, verifyWithDims, type ScaleCandidate } from "@/lib/qu
 import type { PlanView } from "@/lib/quantities/plan/view";
 import type { ExtractResult } from "@/lib/quantities/extract";
 import ExtractPanel from "./ExtractPanel";
+import SheetPicker from "./SheetPicker";
 import { canvasFont, drawExtraction, elKindLabels, overlayElements, type ElKind } from "./extractOverlay";
 import { btn, inputClass } from "@/components/ui/controls";
 
@@ -433,7 +434,8 @@ export default function PlanViewer({ planId }: { planId: string }) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-5 py-6 sm:px-6">
-      {view && view.pages > 1 && (
+      {view?.sheets && view.sheets.length > 1 && <SheetPicker sheets={view.sheets} mpu={view.scale.chosen?.metersPerUnit ?? null} current={page} onPick={goPage} />}
+      {view && view.pages > 1 && !view.sheets?.length && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-semibold text-ink">الصفحة:</span>
           {Array.from({ length: view.pages }, (_, i) => i + 1).map((n) => (

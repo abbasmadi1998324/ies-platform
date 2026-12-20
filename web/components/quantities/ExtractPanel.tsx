@@ -27,7 +27,6 @@ type Props = {
   onToggle: (k: ElKind) => void;
 };
 
-const pctOf = (c: number | null) => (c === null ? "—" : `${Math.round(c * 100)}%`);
 
 export default function ExtractPanel({ cfg, ex, els, loading, error, canRun, stale, onRun, selected, onSelect, shown, onToggle }: Props) {
   const s = ex?.stats;
@@ -117,10 +116,10 @@ export default function ExtractPanel({ cfg, ex, els, loading, error, canRun, sta
 
           <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
             <span>
-              <span className="inline-block size-2.5 rounded-full align-middle" style={{ background: COLORS.external }} /> ثقة كافية
+              <span className="inline-block size-2.5 rounded-full align-middle" style={{ background: COLORS.external }} /> قراءة واضحة
             </span>
             <span>
-              <span className="inline-block size-2.5 rounded-full align-middle" style={{ background: COLORS.low }} /> افتراضية أو ثقة أقل من {Math.round(cfg.general.lowConfidence.value * 100)}% — راجعها
+              <span className="inline-block size-2.5 rounded-full align-middle" style={{ background: COLORS.low }} /> افتراضية أو قراءة غير واضحة — راجعها
             </span>
           </p>
 
@@ -138,7 +137,7 @@ export default function ExtractPanel({ cfg, ex, els, loading, error, canRun, sta
               </p>
               <p className="mt-1 text-muted">{ex.evidence[sel.id]}</p>
               <p className="mt-1 text-muted">
-                المصدر: {srcLabels.plan}، الثقة {pctOf(sel.conf)}
+                المصدر: {srcLabels.plan}{sel.conf !== null && sel.conf < cfg.general.lowConfidence.value ? " — راجعها" : ""}
               </p>
             </div>
           )}
@@ -161,7 +160,7 @@ export default function ExtractPanel({ cfg, ex, els, loading, error, canRun, sta
                           {e.label}
                         </span>
                         <span className="min-w-0 flex-1 truncate">{detail(e)}</span>
-                        <span className={`tabular-nums ${e.low ? "text-warn" : "text-muted"}`}>{pctOf(e.conf)}</span>
+                        <span className={e.low ? "text-warn" : "text-muted"}>{e.low ? "راجعها" : "✓"}</span>
                       </button>
                     </li>
                   ))}

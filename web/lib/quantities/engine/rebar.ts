@@ -23,6 +23,7 @@ export function rebarSection(
   const lines: Line[] = [];
   const detail = detailedRebar(m, cfg, openings);
   let scheduledKg = 0;
+  let simpleKg = 0;
   const estimates: Line[] = [];
   for (const e of els) {
     if (e.key === "blinding") continue;
@@ -40,6 +41,23 @@ export function rebarSection(
           from: { src: "plan-table", conf: null },
           refs: e.refs,
           formula: sched.map((r) => `${f(r.count)}×${f(r.length)}×${f(r.dia)}²÷${f(div)}`).join(" + "),
+        }),
+      );
+    } else if (!detail.done.has(key) && m.simple) {
+      // طريقة العناصر: الحديد = الحجم × النسبة، بالطن مع الهدر — كمية نهائية تدخل المجموع
+      const ratio = cfg.rebar[key].value;
+      const kg = e.volume * ratio;
+      simpleKg += kg;
+      lines.push(
+        line(cfg, {
+          key: `rebar.${key}`,
+          title: `حديد ${elementLabels[key]}`,
+          unit: "طن",
+          net: kg / KG_PER_TON,
+          wastePct: cfg.rebar.waste.value,
+          from: e.from,
+          refs: e.refs,
+          formula: `${f(e.volume)} م³ × ${f(ratio)} كغم/م³ = ${f(kg)} كغم ÷ ${KG_PER_TON}`,
         }),
       );
     } else if (!detail.done.has(key)) {
@@ -66,8 +84,21 @@ export function rebarSection(
     lines.push(l);
   }
   const detailKg = sum(detail.lines.filter((l) => /^rebar\.[a-zA-Z]+$/.test(l.key) && !m.rebarSchedules[l.key.split(".")[1] as ElementKey]?.length).map((l) => l.net));
-  const totalKg = scheduledKg + detailKg;
-  if (totalKg > 0) {
+  const totalKg = scheduledKg + detailKg + simpleKg;
+  if (totalKg > 0 && m.simple) {
+    const w = cfg.rebar.waste.value;
+    lines.push(
+      line(cfg, {
+        key: "rebar.total",
+        title: "مجموع حديد التسليح",
+        unit: "طن",
+        net: totalKg / KG_PER_TON,
+        wastePct: w,
+        from: weakest(...lines),
+        formula: `${f(totalKg)} كغم ÷ ${KG_PER_TON} = ${f(totalKg / KG_PER_TON)} طن + هدر ${f(w)}%`,
+      }),
+    );
+  } else if (totalKg > 0) {
     lines.push(
       line(cfg, {
         key: "rebar.total",

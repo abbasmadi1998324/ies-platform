@@ -158,16 +158,16 @@ test("حمام 4 × 5: الكاشي والعزل", () => {
   assert.equal(findLine(r, "insulation.wet").qty, 25.4); // 20 + 18 × 0.3
 });
 
-test("قاعدة منفصلة: الخرسانة والنظافة والحفر والردم والحديد", () => {
+test("قاعدة منفصلة: الخرسانة والنظافة والحديد (الأعمال الترابية محذوفة من الحصر)", () => {
   const m = model();
   m.foundations.depth = u(1.5);
   m.foundations.footings = [{ id: "F", l: u(1.5), w: u(1.5), h: u(0.6), count: u(4) }];
   const r = computeQuantities(m, cfg);
   assert.equal(findLine(r, "concrete.footings").qty, 5.4); // 1.5 × 1.5 × 0.6 × 4
   assert.equal(findLine(r, "concrete.blinding").qty, 1.16); // 1.7 × 1.7 × 0.1 × 4 = 1.156
-  assert.equal(findLine(r, "earth.excavation").qty, 26.46); // 2.1 × 2.1 × 1.5 × 4
-  assert.equal(findLine(r, "earth.backfill").qty, 19.9); // 26.46 − 5.4 − 1.156 = 19.904
-  assert.equal(findLine(r, "earth.haul").qty, 8.2); // 6.556 × 1.25 = 8.195
+  // الأعمال الترابية (حفر، ردم، نقل، دفن) لا تُحسب ولا تظهر (قرار ديسمبر 2026)
+  assert.ok(!r.sections.some((s) => s.key === "earth"));
+  assert.ok(!r.sections.flatMap((s) => s.lines).some((l) => l.key.startsWith("earth.")));
   // بلا تفاصيل تسليح: تقدير أولي بالنسبة للاسترشاد فقط، لا يدخل المجموع ولا جدول الكميات
   const rebar = findLine(r, "rebar.estimate.footings");
   assert.equal(rebar.qty, 432); // 5.4 × 80

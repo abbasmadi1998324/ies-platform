@@ -12,6 +12,8 @@ export type PlanView = {
   unit: Drawing["unit"];
   page: number;
   pages: number;
+  /** ملف متعدد المخططات: بيانات كل مخطط لشاشة الاختيار (المعاينة المصغرة بإحداثيات الرسم الأصلية) */
+  sheets?: Drawing["sheets"];
   bbox: Drawing["bbox"];
   raster?: { width: number; height: number };
   layers: ViewLayer[];
@@ -56,6 +58,7 @@ export function toView(d: Drawing, scale: ScaleDetection): PlanView {
     unit: d.unit,
     page: d.page ?? 1,
     pages: d.pages ?? 1,
+    sheets: d.sheets,
     bbox: d.bbox,
     raster: d.raster,
     layers: [...map.values()].sort((a, b) => b.count - a.count),

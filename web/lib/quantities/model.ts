@@ -101,6 +101,14 @@ export const elementLabels: Record<ElementKey | "blinding", string> = {
   stairs: "الدرج",
   lintels: "الأعتاب",
 };
+export type SimpleSpec = {
+  include: Partial<Record<ElementKey, boolean>>;
+  /** أعمدة مُدخلة يدوياً (العدد لكل طابق والمقطع) — تُستعمل بدل المكتشفة إن وُجدت */
+  columns?: { count: number; w: number; d: number } | null;
+  /** خرسانة النظافة تحت الأساس — تُحسب فقط إذا أضافها المستخدم */
+  blinding?: boolean;
+};
+
 export type RebarRow = { dia: number; count: number; length: number };
 
 /* ───────────── تفاصيل التسليح التي يدخلها المستخدم (ديسمبر 2026) ─────────────
@@ -148,6 +156,12 @@ export type QModel = {
   /** تفاصيل التسليح المُدخلة (تتقدم على النسب التقديرية؛ جدول التسليح المقروء يتقدم عليها) */
   rebar?: RebarInput;
   fence: { length: V; height: V; t: V; material: V<Masonry> } | null;
+  /**
+   * طريقة العناصر (شاشة الحصر): يُحسب فقط ما أضافه المستخدم من العناصر الإنشائية،
+   * والحديد = حجم العنصر × نسبة كغم/م³ + الهدر، والطابوق = المساحة الصافية × معدل المتر المربع.
+   * غيابه = الطريقة الكاملة السابقة (كل العناصر المكتشفة، والحديد بالتفاصيل أو تقدير للاسترشاد).
+   */
+  simple?: SimpleSpec;
   readyMix: V<boolean>;
   claddingArea: V;
 };

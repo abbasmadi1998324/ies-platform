@@ -8,7 +8,7 @@ import type { BoqItem, Indicator, Line, Section } from "../model";
  */
 
 const MATERIAL_SUFFIX = /\.(cement|sand|gravel|count|bags|liters|frames|glass|mortar)$/;
-const EXCLUDED = /^(rooms\.area|concrete\.structural|finishes\.plaster\.volume|rebar\.(?!total$).*)$/;
+const EXCLUDED = /^(rooms\.area|walls\.length\..*|concrete\.structural|finishes\.plaster\.volume|rebar\.(?!total$).*)$/;
 
 export function isBoqLine(l: Line) {
   return !MATERIAL_SUFFIX.test(l.key) && !EXCLUDED.test(l.key);

@@ -73,7 +73,17 @@ export function concreteElements(m: QModel, cfg: QConfig, openings: OpeningCalc[
     out.push({ key: "blinding", volume: sum(blindParts.map((b) => b.v)), from: weakest(...blindParts.map((b) => b.from)), refs: [], formula: blindParts.map((b) => b.formula).join(" + ") });
   }
 
-  if (m.columns.length) {
+  const manualCols = m.simple?.columns;
+  if (m.simple?.include.columns && manualCols && manualCols.count > 0 && manualCols.w > 0 && manualCols.d > 0) {
+    const h = m.floor.height.v - m.floor.slab.v;
+    out.push({
+      key: "columns",
+      volume: manualCols.count * manualCols.w * manualCols.d * h * floors,
+      from: weakest(m.floor.height, m.floor.slab, m.floor.count),
+      refs: [],
+      formula: `${f(manualCols.count)} عمود × ${f(manualCols.w)}×${f(manualCols.d)} × (${f(m.floor.height.v)} − ${f(m.floor.slab.v)}) × ${f(floors)} طابق`,
+    });
+  } else if (m.columns.length) {
     const h = m.floor.height.v - m.floor.slab.v;
     out.push({
       key: "columns",
@@ -104,7 +114,20 @@ export function concreteElements(m: QModel, cfg: QConfig, openings: OpeningCalc[
       formula: `(${f(A)} − ${f(voids)}) × ${f(m.floor.slab.v)} × ${f(floors)}`,
     });
   }
-  if (m.stairs.length) {
+  if (m.stairs.length && m.simple) {
+    // طريقة العناصر: كل باية كتلة = العرض × ارتفاع القائمة × عمق النائمة (ثوابت الإعدادات)، والمدخل عدد البايات فقط
+    const W = cfg.stairs.width.value;
+    const R = cfg.stairs.riser.value;
+    const T = cfg.stairs.tread.value;
+    const n = sum(m.stairs.map((s) => s.steps.v));
+    out.push({
+      key: "stairs",
+      volume: n * W * R * T,
+      from: weakest(...m.stairs.map((s) => s.steps)),
+      refs: m.stairs.map((s) => s.id),
+      formula: `${f(n)} باية × ${f(W)} × ${f(R)} × ${f(T)}`,
+    });
+  } else if (m.stairs.length) {
     const parts = m.stairs.map((s) => {
       const inclined = s.steps.v * Math.hypot(s.riser.v, s.tread.v);
       const v = inclined * s.width.v * s.waist.v + (s.steps.v * s.riser.v * s.tread.v * s.width.v) / 2 + s.landingArea.v * s.waist.v;
@@ -118,7 +141,7 @@ export function concreteElements(m: QModel, cfg: QConfig, openings: OpeningCalc[
       formula: parts.map((p) => p.formula).join(" + "),
     });
   }
-  if (openings.length) {
+  if (openings.length && (!m.simple || m.simple.include.lintels)) {
     out.push({
       key: "lintels",
       volume: sum(openings.map((o) => o.lintelVolume)),
@@ -126,6 +149,12 @@ export function concreteElements(m: QModel, cfg: QConfig, openings: OpeningCalc[
       refs: openings.map((o) => o.no),
       formula: "= خرسانة الأعتاب في جدول الفتحات",
     });
+  }
+  // طريقة العناصر: لا يُحسب إلا ما أضافه المستخدم (والنظافة تتبع الأسس)
+  if (m.simple) {
+    const inc = m.simple.include;
+    const anyFoundation = !!(inc.footings || inc.strips || inc.raft);
+    return out.filter((e) => (e.key === "blinding" ? anyFoundation && !!m.simple?.blinding : !!inc[e.key]));
   }
   return out;
 }

@@ -44,7 +44,8 @@ async function View({ params, searchParams }: PageProps<"/quantities/plan/[planI
           { label: "الحصر" },
         ]}
       />
-      <TakeoffWorkbench planId={plan.id} page={page} mpu={mpu} fileName={plan.fileName} />
+      {/* الاعتماد الهندسي للنتائج متاح لغير العملاء (مهندسون ومقدمو خدمة وإدارة) — وسم في التقرير فقط، لا يغيّر صلاحية */}
+      <TakeoffWorkbench planId={plan.id} page={page} mpu={mpu} fileName={plan.fileName} canApprove={user.role !== "client"} userName={user.fullName ?? null} />
     </>
   );
 }

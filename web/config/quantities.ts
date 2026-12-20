@@ -21,7 +21,7 @@ export type Param = {
 const spec = (value: number, unit: string, label: string, min: number, max: number, note?: string): Param => ({ value, unit, label, min, max, origin: "spec", note });
 const proposed = (value: number, unit: string, label: string, min: number, max: number, note?: string): Param => ({ value, unit, label, min, max, origin: "proposed", note });
 
-export const CONFIG_VERSION = "2026-12-14.3";
+export const CONFIG_VERSION = "2026-12-21.1";
 
 export const defaultConfig = {
   general: {
@@ -35,6 +35,9 @@ export const defaultConfig = {
     h: spec(0.075, "م", "ارتفاع الطابوقة", 0.03, 0.3),
     joint: spec(0.01, "م", "سمك المفصل", 0, 0.03),
     waste: spec(5, "%", "هدر الطابوق", 0, 30),
+    /** طريقة العناصر: عدد الطابوق لكل م² من مساحة الجدار الصافية (الجدار 24 سم) */
+    perM2: proposed(95, "طابوقة/م²", "عدد الطابوق لكل متر مربع بناء (جدار 24 سم)", 10, 300, "المعدل المتداول محلياً للجدار بسمك 24 سم؛ يُعدَّل حسب الطابوق والسمك."),
+    perM2Waste: proposed(0, "%", "هدر الطابوق فوق معدل المتر المربع", 0, 30, "المعدل 95 يُستعمل عادة بلا هدر إضافي."),
   },
 
   block: {
@@ -52,6 +55,9 @@ export const defaultConfig = {
     internal: spec(0.12, "م", "السماكة القياسية للجدار الداخلي", 0.05, 0.4),
     block: spec(0.2, "م", "السماكة القياسية لجدار البلوك", 0.05, 0.4),
     joinTolerance: proposed(0.02, "م", "تسامح اعتبار طرف الجدار متصلاً بجدار آخر", 0, 0.2, "يحدد التقاطعات L وT حتى لا يُحسب حجم التقاطع مرتين."),
+    roomFaceTolerance: proposed(0.08, "م", "تسامح ربط الجدار بحدّ الغرفة فوق نصف السماكة", 0, 0.3, "ضلع الغرفة يُعد على الجدار إذا بعد محور الجدار عنه ≤ نصف السماكة + هذا التسامح."),
+    roomLinkMin: proposed(0.3, "م", "أقل طول حدّ مشترك بين جدار وغرفة", 0, 1, "لمسة زاوية أقصر من هذا لا تُعد حدّاً للغرفة."),
+    parallelTolerance: proposed(5, "درجة", "تسامح التوازي بين ضلع الغرفة ومحور الجدار", 0.5, 15),
   },
 
   mortar: {
@@ -111,6 +117,8 @@ export const defaultConfig = {
 
   /** نسب الحديد التقديرية (تُستعمل فقط عند غياب جدول التسليح) */
   rebar: {
+    /** هدر الحديد في طريقة العناصر (فوق وزن النسب) */
+    waste: proposed(5, "%", "هدر الحديد", 0, 20, "عادة 5% إلى 7%."),
     footings: spec(80, "كغم/م³", "نسبة حديد القواعد", 0, 300),
     strips: proposed(80, "كغم/م³", "نسبة حديد الأسس الشريطية", 0, 300),
     raft: proposed(90, "كغم/م³", "نسبة حديد الحصيرة", 0, 300),
@@ -157,7 +165,8 @@ export const defaultConfig = {
 
   stairs: {
     riser: proposed(0.17, "م", "ارتفاع القائمة", 0.1, 0.25),
-    tread: proposed(0.28, "م", "عرض النائمة", 0.2, 0.4),
+    tread: proposed(0.3, "م", "عمق النائمة (الباية)", 0.2, 0.4),
+    width: proposed(1.1, "م", "عرض الباية", 0.6, 3, "طريقة العناصر: حجم الباية = العرض × الارتفاع × العمق."),
     waist: proposed(0.15, "م", "سمك بلاطة الدرج", 0.08, 0.3),
   },
 

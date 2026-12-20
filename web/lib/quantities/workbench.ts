@@ -79,3 +79,82 @@ export function newWall(m: QModel, L: number, t: number, kind: QWall["kind"]["v"
 
 export const wallLength = (w: QWall) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
 export const roomArea = (poly: Pt[]) => area(poly);
+
+/* ───────────── طريقة العناصر: كل عنصر إنشائي يُضاف بحده ───────────── */
+
+export type ElementsInput = {
+  foundation?: boolean;
+  /** خرسانة النظافة تحت الأساس */
+  blinding?: boolean;
+  groundBeams?: { on?: boolean; w?: number | null; d?: number | null };
+  columns?: { on?: boolean; count?: number | null; w?: number | null; d?: number | null };
+  beams?: { on?: boolean; length?: number | null; w?: number | null; d?: number | null };
+  slab?: boolean;
+  stairs?: { on?: boolean; steps?: number | null };
+  lintels?: boolean;
+};
+
+/**
+ * يحوّل اختيارات المستخدم إلى نموذج «طريقة العناصر» (QModel.simple): لا يُحسب إلا المضاف.
+ * الأطوال التي تُقرأ من المخطط تُملأ منه: الجسر الأرضي تحت محاور الجدران، والسقف بمساحة حدود البناء.
+ */
+export function applyElements(
+  m: QModel,
+  fType: FoundationInput["type"],
+  e: ElementsInput,
+  stairDefaults: { riser: number; tread: number; waist: number; width: number },
+): { model: QModel; missing: string[] } {
+  const missing: string[] = [];
+  const include: NonNullable<QModel["simple"]>["include"] = {};
+  if (e.foundation) {
+    if (fType === "strip") include.strips = true;
+    else if (fType === "isolated") include.footings = true;
+    else if (fType === "raft") include.raft = true;
+    else missing.push("نوع الأساس");
+  }
+  const strips = [...m.foundations.strips.filter((s) => s.kind !== "groundBeam")];
+  if (e.groundBeams?.on) {
+    include.groundBeams = true;
+    const { w, d } = e.groundBeams;
+    if (ok(w) && ok(d)) for (const x of m.walls) strips.push({ id: `gb-${x.id}`, a: x.a, b: x.b, w: user(w), d: user(d), kind: "groundBeam" });
+    else missing.push("عرض وعمق الجسر الأرضي");
+  }
+  let columns: NonNullable<QModel["simple"]>["columns"] = null;
+  if (e.columns?.on) {
+    include.columns = true;
+    const { count, w, d } = e.columns;
+    if (ok(count) && ok(w) && ok(d)) columns = { count: Math.round(count), w, d };
+    else if (!m.columns.length) missing.push("عدد الأعمدة ومقطعها");
+  }
+  let beams = m.beams;
+  if (e.beams?.on) {
+    include.beams = true;
+    const { length, w, d } = e.beams;
+    if (ok(length) && ok(w) && ok(d)) beams = [{ id: "جسور", clearLength: user(length), w: user(w), d: user(d) }];
+    else missing.push("طول الجسور وعرضها وعمقها");
+  }
+  if (e.slab) {
+    include.slab = true;
+    if (!m.footprint) missing.push("حدود البناء (لمساحة السقف)");
+  }
+  let stairs = m.stairs;
+  if (e.stairs?.on) {
+    include.stairs = true;
+    const { steps } = e.stairs;
+    if (ok(steps))
+      stairs = [
+        {
+          id: "د1",
+          steps: user(Math.round(steps)),
+          width: user(stairDefaults.width),
+          riser: user(stairDefaults.riser),
+          tread: user(stairDefaults.tread),
+          waist: user(stairDefaults.waist),
+          landingArea: user(0),
+        },
+      ];
+    else if (!m.stairs.length) missing.push("عدد بايات الدرج");
+  }
+  if (e.lintels) include.lintels = true;
+  return { model: { ...m, foundations: { ...m.foundations, strips }, beams, stairs, simple: { include, columns, blinding: !!(e.foundation && e.blinding) } }, missing };
+}

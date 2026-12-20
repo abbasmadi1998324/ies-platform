@@ -7,7 +7,7 @@ import { dflt, emptyModel, openingDefaults, wallDefaults } from "../defaults";
 import { wallNo, openingNo, columnNo } from "../engine/walls";
 import { roomNo } from "../engine/rooms";
 import type { Masonry, OpeningRole, QColumn, QModel, QOpening, QRoom, QStair, QWall, V, WallKind, WetKind } from "../model";
-import { dimensionPairs } from "../plan/scale";
+import { checkDimensions, dimensionPairs, type DimCheck } from "../plan/scale";
 import { codeTexts, isNameText, readLevels, readSchedule, type ScheduleRow } from "./annotations";
 import { findColumns } from "./columns";
 import { bucketLines, makeCtx, NON_WALL_LAYER, sOf } from "./lines";
@@ -52,6 +52,8 @@ export type ExtractResult = {
   /** دليل كل عنصر (لماذا اعتُبر كذلك) بمعرّفه */
   evidence: Record<string, string>;
   stats: ExtractStats;
+  /** مطابقة الأبعاد المكتوبة مع القياس بالمقياس المعتمد (القياسات المتعارضة تُنبَّه) */
+  dimCheck: DimCheck[];
   warnings: string[];
 };
 
@@ -90,6 +92,7 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
     model,
     origin,
     mpu,
+    dimCheck: [],
     thicknesses: [],
     schedule: [],
     levels: [],
@@ -436,6 +439,14 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
   };
   const lowCount = [...model.walls.map((w) => w.geo.conf), ...model.openings.map((o) => o.geo.conf), ...model.rooms.map((r) => r.geo.conf)].filter((c) => c !== null && c !== undefined && c < lowConf).length;
   if (lowCount) warnings.push(`عناصر بثقة منخفضة (أقل من ${lowConf}): ${lowCount}. تظهر بلون التنبيه — راجعها.`);
+  const dimCheck = checkDimensions(d, mpu, cfg).map((c) => ({ ...c, a: M(c.a), b: M(c.b) }));
+  const conflicts = dimCheck.filter((c) => !c.ok);
+  if (conflicts.length)
+    warnings.push(
+      `أبعاد مكتوبة لا تطابق القياس بالمقياس المعتمد: ${conflicts.length} من ${dimCheck.length} (${conflicts
+        .map((c) => `${rm(c.value)} م مكتوب مقابل ${rm(c.measured)} م مقاس`)
+        .join("؛ ")}). راجعها في جدول «مطابقة الأبعاد».`,
+    );
   return {
     model,
     origin,
@@ -446,6 +457,7 @@ export function extractPlan(d: Drawing, mpu: number, cfg: QConfig, name = "مخ�
     stairsGeo: stairs.map((s, i) => ({ id: `s${i + 1}`, polygon: s.corners.map(M) })),
     evidence,
     stats,
+    dimCheck,
     warnings,
   };
 }

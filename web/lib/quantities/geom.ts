@@ -155,3 +155,23 @@ export function distToSegment(p: Pt, a: Pt, b: Pt) {
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / L2));
   return dist(p, { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
 }
+
+export const degToRad = (deg: number) => (deg * Math.PI) / 180;
+
+/** أبعاد مضلع مستطيل (4 رؤوس بزوايا قائمة ضمن تسامح بالدرجات)، وإلا null: تُحسب المساحة بالمضلع */
+export function rectDims(poly: Pt[], tolDeg = 2): { l: number; w: number } | null {
+  if (poly.length !== 4) return null;
+  const e = poly.map((p, i) => {
+    const q = poly[(i + 1) % 4];
+    return { x: q.x - p.x, y: q.y - p.y };
+  });
+  for (let i = 0; i < 4; i++) {
+    const a = e[i];
+    const b = e[(i + 1) % 4];
+    const c = Math.abs(a.x * b.x + a.y * b.y) / (Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y) || 1);
+    if (c > Math.sin(degToRad(tolDeg))) return null;
+  }
+  const s1 = Math.hypot(e[0].x, e[0].y);
+  const s2 = Math.hypot(e[1].x, e[1].y);
+  return { l: Math.max(s1, s2), w: Math.min(s1, s2) };
+}

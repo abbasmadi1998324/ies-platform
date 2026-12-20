@@ -1,3 +1,6 @@
+// يضيف إلى الأشكال دوال التداخل والفرق والتحقق (intersection/difference/isValid/buffer).
+// الاستيراد العميق لـ jsts لا يضيفها وحده: بدونه ترمي الدوال خطأً يُبتلع فيتكرر كل فضاء مرتين ولا تُقسم الغرف.
+import "jsts/org/locationtech/jts/monkey.js";
 import Coordinate from "jsts/org/locationtech/jts/geom/Coordinate.js";
 import GeometryFactory from "jsts/org/locationtech/jts/geom/GeometryFactory.js";
 import PrecisionModel from "jsts/org/locationtech/jts/geom/PrecisionModel.js";

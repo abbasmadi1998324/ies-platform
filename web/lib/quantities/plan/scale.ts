@@ -365,3 +365,28 @@ function fmtUnits(v: number) {
   const r = Number(v.toPrecision(4));
   return String(r);
 }
+
+/** نتيجة مطابقة بُعد مكتوب مع القياس الفعلي بالمقياس المعتمد */
+export type DimCheck = { value: number; measured: number; diffPct: number; ok: boolean; a: Pt; b: Pt };
+
+/**
+ * مطابقة كل بُعد مكتوب على المخطط مع طوله المقاس بالمقياس المعتمد (متر).
+ * البُعد المخالف بأكثر من التسامح يُعرض «متعارضاً»: إما خطأ في الرسم أو نص مربوط بخط غير خطه — يراجعه المستخدم.
+ * وحدة الأبعاد (م/سم/ملم) تُستنتج من مقاديرها كما في اكتشاف المقياس.
+ */
+export function checkDimensions(d: Drawing, mpu: number, cfg: QConfig): DimCheck[] {
+  if (!(mpu > 0)) return [];
+  const dims = dimensionPairs(d, cfg);
+  const unit = guessDimUnit(
+    dims.map((x) => x.value),
+    cfg,
+  );
+  if (!unit) return [];
+  const k = UNIT_M[unit];
+  return dims.map((p) => {
+    const value = p.value * k;
+    const measured = p.len * mpu;
+    const diffPct = value > 0 ? (measured / value - 1) * 100 : 0;
+    return { value, measured, diffPct, ok: Math.abs(diffPct) <= cfg.plan.dimMatchTol.value, a: p.a, b: p.b };
+  });
+}

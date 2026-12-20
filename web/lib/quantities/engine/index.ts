@@ -3,7 +3,6 @@ import { roundTo, sum, weakest } from "../core";
 import { area } from "../geom";
 import { sectionTitles, srcLabels, type QModel, type QResult, type Section, type SectionKey } from "../model";
 import { concreteElements, concreteSection } from "./concrete";
-import { earthSection } from "./earth";
 import { analyzeFinishes, finishesSection } from "./finishes";
 import { insulationSection } from "./insulation";
 import { openingsSection } from "./openings";
@@ -20,24 +19,22 @@ export function computeQuantities(m: QModel, cfg: QConfig, configVersion: string
   const a = analyzeWalls(m, cfg);
   const walls = wallsSection(m, cfg, a);
   const opn = openingsSection(cfg, a.openings);
-  const rooms = analyzeRooms(m, a.openings);
+  const rooms = analyzeRooms(m, a.openings, cfg);
   const roomsS = roomsSection(cfg, rooms);
   const fin = finishesSection(m, cfg, analyzeFinishes(m, cfg, rooms), a.openings);
   const ins = insulationSection(m, cfg, a.walls, rooms);
   const els = concreteElements(m, cfg, a.openings);
   const conc = concreteSection(m, cfg, els);
   const rebar = rebarSection(m, cfg, els, a.openings);
-  const earth = earthSection(m, cfg, els, rooms);
 
   const sections: Section[] = [
-    sec("walls", { tables: [walls.table], lines: walls.lines }),
+    sec("walls", { tables: [walls.summary, walls.table], lines: walls.lines }),
     sec("openings", { tables: opn.tables, lines: opn.lines }),
     sec("rooms", { tables: [roomsS.table], lines: roomsS.lines }),
     sec("finishes", { tables: [fin.table], lines: fin.lines }),
     sec("insulation", { tables: [], lines: ins }),
     sec("concrete", { tables: [conc.table], lines: conc.lines }),
     sec("rebar", { tables: [], lines: rebar.lines }),
-    sec("earth", { tables: [], lines: earth }),
   ].filter((s) => s.lines.length || s.tables.some((t) => t.rows.length));
 
   const perFloor = m.footprint ? area(m.footprint.polygon) : sum(rooms.map((r) => r.area));

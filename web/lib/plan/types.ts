@@ -23,6 +23,15 @@ export type Dim = { a: Pt; b: Pt; value: number; text?: string };
 /** مرجع بلوك CAD (باب، شباك، أثاث...) بعد التحويل: الاسم ومحيطه */
 export type BlockRef = { name: string; p: Pt; rot: number; bbox: { x0: number; y0: number; x1: number; y1: number }; layer?: string };
 
+/** مخطط منفصل داخل ملف متعدد المخططات: صندوقه بوحدات الرسم الأصلية وخطوط مبسطة للمعاينة */
+export type SheetInfo = {
+  title: string | null;
+  spaces: string[];
+  box: { x0: number; y0: number; x1: number; y1: number };
+  outline: number[];
+  segs: number;
+};
+
 export type ReaderKind = "cad" | "pdf-vector" | "pdf-raster" | "image";
 
 export type Drawing = {
@@ -41,6 +50,11 @@ export type Drawing = {
   bbox: { x0: number; y0: number; x1: number; y1: number };
   /** للصور والـ PDF المصوّر: أبعاد الصورة بالبكسل */
   raster?: { width: number; height: number };
+  /**
+   * ملف فيه عدة مخططات منفصلة (لوحة أوتوكاد بعشرات المساقط، أو صفحة PDF بمسقطين):
+   * كل مخطط «صفحة» مستقلة، و page رقم المخطط المختار. فارغة إذا كان فيه مخطط واحد.
+   */
+  sheets?: SheetInfo[];
   /** عدد صفحات الملف (PDF) ورقم الصفحة المقروءة */
   pages?: number;
   page?: number;
