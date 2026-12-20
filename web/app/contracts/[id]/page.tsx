@@ -8,7 +8,7 @@ import Loading from "@/components/ui/Loading";
 import { btn, card } from "@/components/ui/controls";
 import SpecBuilder from "@/components/contracts/SpecBuilder";
 import ReopenButton from "@/components/contracts/ReopenButton";
-import { getCurrentUser, requireUser } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 import { contractVersions, getOwnedContract } from "@/lib/contracts/queries";
 import { specTypeInfo } from "@/lib/contracts/library";
 import { activeGroups, isHouse, isSpec, normalizeSpec, statusCounts } from "@/lib/contracts/spec";
@@ -36,7 +36,7 @@ export default function ContractPage({ params, searchParams }: PageProps<"/contr
 async function Contract({ params, searchParams }: PageProps<"/contracts/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const user = (await getCurrentUser()) ?? (await requireUser(undefined, `/contracts/${id}`));
+  const user = await requireUser(undefined, `/contracts/${id}`);
   const row = await getOwnedContract(user, id);
   if (!row) notFound();
   const spec = isSpec(row.data);

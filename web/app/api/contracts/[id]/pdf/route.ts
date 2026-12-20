@@ -7,7 +7,8 @@ import { audit } from "@/lib/audit";
 export async function GET(request: Request, ctx: RouteContext<"/api/contracts/[id]/pdf">) {
   const { id } = await ctx.params;
   const user = await getCurrentUser();
-  if (!user) return new Response("يجب تسجيل الدخول", { status: 401 });
+  // أدوات المنصة للأعضاء فقط (حساب برقم هاتف)
+  if (!user?.phone) return new Response("يجب تسجيل الدخول", { status: 401 });
   const contract = await getOwnedContract(user, id);
   if (!contract || !contract.number) return new Response("غير موجود", { status: 404 });
 

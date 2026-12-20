@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { desc, eq } from "drizzle-orm";
 import PageHeader from "@/components/ui/PageHeader";
 import PlanUpload from "@/components/quantities/PlanUpload";
+import Loading from "@/components/ui/Loading";
+import MemberGate from "@/components/auth/MemberGate";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
 import { fmtDateTime } from "@/lib/format";
@@ -21,9 +23,11 @@ export default function PlanTakeoffPage() {
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "حصر الكميات", href: "/quantities" }, { label: "حساب الكميات من المخطط" }]}
       />
       <div className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-6">
-        <PlanUpload maxMb={PLAN_MAX_MB} perDay={MAX_PLANS_PER_DAY} />
-        <Suspense fallback={null}>
-          <RecentPlans />
+        <Suspense fallback={<Loading />}>
+          <MemberGate next="/quantities/plan" tool="حصر الكميات من المخطط">
+            <PlanUpload maxMb={PLAN_MAX_MB} perDay={MAX_PLANS_PER_DAY} />
+            <RecentPlans />
+          </MemberGate>
         </Suspense>
       </div>
     </>

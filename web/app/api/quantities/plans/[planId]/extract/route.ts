@@ -39,7 +39,8 @@ async function extractPage(plan: Plan, page: number, given: number, withScaleNot
 export async function GET(request: Request, ctx: RouteContext<"/api/quantities/plans/[planId]/extract">) {
   const { planId } = await ctx.params;
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "سجّل الدخول لعرض المخطط." }, { status: 401 });
+  // أدوات المنصة للأعضاء فقط (حساب برقم هاتف)
+  if (!user?.phone) return Response.json({ error: "سجّل الدخول لعرض المخطط." }, { status: 401 });
   const plan = await getPlan(user, planId);
   if (!plan) return Response.json({ error: "المخطط غير موجود." }, { status: 404 });
   const q = new URL(request.url).searchParams;

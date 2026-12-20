@@ -3,9 +3,8 @@
 import { and, eq, lt, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { getDb, schema } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth/session";
-import { getOrCreateGuest } from "@/lib/auth/guest";
-import { otpRequired } from "@/lib/auth/mode";
+import { getCurrentUser, type CurrentUser } from "@/lib/auth/session";
+import { getMember } from "@/lib/auth/member";
 import { applyContact } from "@/lib/auth/contact";
 import { ActionError } from "@/lib/requests/core";
 import { audit } from "@/lib/audit";
@@ -47,8 +46,8 @@ export async function issueEstimate(raw: unknown) {
     const issues = validateInput(input, { forIssue: true });
     if (issues.length) return { issues };
 
-    let user = (await getCurrentUser()) ?? (otpRequired() ? null : await getOrCreateGuest());
-    if (!user) throw new ActionError("سجّل الدخول برقم هاتفك لإصدار التقرير.");
+    let user: CurrentUser | null = await getMember();
+    if (!user) throw new ActionError("سجّل الدخول أو أنشئ حساباً مجانياً لإصدار التقرير.");
     // المخطط المعماري شرط أساسي: يجب أن يكون مرفوعاً فعلاً ومملوكاً لصاحب الحصر
     const plan = input.plan ? await getPlan(user, input.plan.id) : null;
     if (!plan) return { issues: [{ path: "plan", message: "ارفع المخطط المعماري — لا يُصدر حصر بدونه." }] };
@@ -97,8 +96,8 @@ export async function issueEstimate(raw: unknown) {
  */
 export async function extractPlanSpaces(planId: string, floorsRaw: { id: string; name: string }[]) {
   return run<{ spaces: Space[]; warnings: string[]; model: string; at: string; scaleNote: string; notConfigured?: boolean }>(async () => {
-    const user = await getCurrentUser();
-    if (!user) throw new ActionError("انتهت الجلسة. أعد رفع المخطط.");
+    const user = await getMember();
+    if (!user) throw new ActionError("سجّل الدخول لاستخدام أدوات المنصة.");
     const plan = await getPlan(user, String(planId));
     if (!plan) throw new ActionError("المخطط غير موجود. ارفعه مجدداً.");
     const floors = (Array.isArray(floorsRaw) ? floorsRaw : []).slice(0, 8).map((f) => ({ id: String(f?.id ?? "").slice(0, 20), name: String(f?.name ?? "").slice(0, 60) || "طابق" }));

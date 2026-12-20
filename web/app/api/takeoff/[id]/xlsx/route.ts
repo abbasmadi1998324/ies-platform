@@ -16,7 +16,8 @@ const PURPLE = "FFF3F0FA";
 export async function GET(_request: Request, ctx: RouteContext<"/api/takeoff/[id]/xlsx">) {
   const { id } = await ctx.params;
   const user = await getCurrentUser();
-  if (!user) return new Response("يجب تسجيل الدخول", { status: 401 });
+  // أدوات المنصة للأعضاء فقط (حساب برقم هاتف)
+  if (!user?.phone) return new Response("يجب تسجيل الدخول", { status: 401 });
   const e = await getEstimate(user, id);
   if (!e) return new Response("غير موجود", { status: 404 });
   const { input: d, result: r } = e;

@@ -6,7 +6,8 @@ import { loadPlan, PlanReadError } from "@/lib/quantities/plan/load";
 export async function GET(request: Request, ctx: RouteContext<"/api/quantities/plans/[planId]/drawing">) {
   const { planId } = await ctx.params;
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "سجّل الدخول لعرض المخطط." }, { status: 401 });
+  // أدوات المنصة للأعضاء فقط (حساب برقم هاتف)
+  if (!user?.phone) return Response.json({ error: "سجّل الدخول لعرض المخطط." }, { status: 401 });
   const plan = await getPlan(user, planId);
   if (!plan) return Response.json({ error: "المخطط غير موجود." }, { status: 404 });
   const page = Math.max(1, Math.min(9999, Math.floor(Number(new URL(request.url).searchParams.get("page")) || 1)));

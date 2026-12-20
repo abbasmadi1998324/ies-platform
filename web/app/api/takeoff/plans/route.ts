@@ -2,8 +2,6 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getOrCreateGuest } from "@/lib/auth/guest";
-import { otpRequired } from "@/lib/auth/mode";
 import { putObject, storageDriver } from "@/lib/storage";
 import { MAX_PLANS_PER_DAY, PLAN_MAX_MB, planSpec } from "@/lib/takeoff/plans";
 import { audit } from "@/lib/audit";
@@ -16,8 +14,8 @@ export async function POST(request: Request) {
   const fail = (message: string, status = 400) => Response.json({ error: message }, { status });
   if (storageDriver() === "none") return fail("خدمة تخزين الملفات غير مفعّلة حالياً.", 503);
 
-  const user = (await getCurrentUser()) ?? (otpRequired() ? null : await getOrCreateGuest());
-  if (!user) return fail("سجّل الدخول برقم هاتفك لرفع المخطط.", 401);
+  const user = await getCurrentUser();
+  if (!user?.phone) return fail("سجّل الدخول أو أنشئ حساباً مجانياً لرفع المخطط.", 401);
 
   let form: FormData;
   try {

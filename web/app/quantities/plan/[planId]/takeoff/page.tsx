@@ -22,7 +22,7 @@ async function View({ params, searchParams }: PageProps<"/quantities/plan/[planI
   const { planId } = await params;
   const sp = await searchParams;
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=/quantities/plan/${planId}/takeoff`);
+  if (!user?.phone) redirect(`/login?next=/quantities/plan/${planId}/takeoff`);
   const plan = await getPlan(user, planId);
   if (!plan) notFound();
   const page = Math.max(1, Math.min(9999, Math.floor(Number(sp.page) || 1)));

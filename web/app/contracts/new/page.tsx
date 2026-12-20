@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { specTypeInfo, type SpecType } from "@/lib/contracts/library";
 import { isHouseType } from "@/lib/contracts/house";
 import { emptySpec } from "@/lib/contracts/spec";
+import MemberGate from "@/components/auth/MemberGate";
 
 export const metadata: Metadata = { title: "عقد جديد", robots: { index: false } };
 
@@ -34,9 +35,11 @@ async function Loader({ searchParams }: { searchParams: PageProps<"/contracts/ne
         }
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "العقود", href: "/contracts" }, { label: house ? "عقد منزل سكني" : "عقد احترافي" }]}
       />
+      <MemberGate next={`/contracts/new${house ? `?kind=house${type ? `&type=${type}` : ""}` : type ? `?type=${type}` : ""}`} tool="العقود الهندسية">
       <div className="mx-auto max-w-5xl px-6 py-10">
         <SpecBuilder key={`${house ? "house" : "pro"}-${type ?? "none"}`} initialData={emptySpec(type, house ? "house" : undefined)} contact={{ name: user?.fullName ?? null, phone: user?.phone ?? null }} />
       </div>
+      </MemberGate>
     </>
   );
 }

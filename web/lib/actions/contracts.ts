@@ -4,9 +4,8 @@ import { createHash } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { getDb, schema } from "@/lib/db";
-import { getCurrentUser, type CurrentUser } from "@/lib/auth/session";
-import { getOrCreateGuest } from "@/lib/auth/guest";
-import { otpRequired } from "@/lib/auth/mode";
+import { type CurrentUser } from "@/lib/auth/session";
+import { getMember } from "@/lib/auth/member";
 import { applyContact, type ContactInput } from "@/lib/auth/contact";
 import { ActionError } from "@/lib/requests/core";
 import { audit } from "@/lib/audit";
@@ -50,9 +49,8 @@ export async function saveContractDraft(input: { id?: string; data: unknown; ste
     const db = await getDb();
 
     if (!input.id) {
-      const current = await getCurrentUser();
-      const user = current ?? (otpRequired() ? null : await getOrCreateGuest());
-      if (!user) throw new ActionError("سجّل الدخول لحفظ العقد.");
+      const user = await getMember();
+      if (!user) throw new ActionError("سجّل الدخول أو أنشئ حساباً مجانياً لحفظ العقد.");
       const [created] = await db
         .insert(schema.contracts)
         .values({ ownerId: user.id, type: data.type, data, title: contractTitle(data), currentStep: step })
@@ -61,7 +59,7 @@ export async function saveContractDraft(input: { id?: string; data: unknown; ste
       return { id: created.id };
     }
 
-    const user = await getCurrentUser();
+    const user = await getMember();
     if (!user) throw new ActionError("انتهت الجلسة. سجّل الدخول مجدداً.");
     const row = await loadOwned(user, input.id);
     if (!isSpec(row.data)) throw new ActionError(LEGACY);
@@ -91,7 +89,7 @@ async function nextContractNumber() {
 /** إصدار العقد: تحقق من أن كل البنود متفق عليها ← رقم ← ملف PDF ← نسخة محفوظة */
 export async function issueContract(id: string, contact: ContactInput = {}) {
   return run<{ id: string; issues?: Issue[]; contactErrors?: Record<string, string>; version?: number }>(async () => {
-    let user = await getCurrentUser();
+    let user: CurrentUser | null = await getMember();
     if (!user) throw new ActionError("انتهت الجلسة. سجّل الدخول مجدداً.");
     const row = await loadOwned(user, id);
     if (row.status !== "draft") throw new ActionError("هذا العقد صادر مسبقاً.");
@@ -150,7 +148,7 @@ export async function issueContract(id: string, contact: ContactInput = {}) {
 /** فتح عقد صادر للتعديل — النسخ السابقة تبقى محفوظة كما هي */
 export async function reopenContract(id: string) {
   return run(async () => {
-    const user = await getCurrentUser();
+    const user = await getMember();
     if (!user) throw new ActionError("انتهت الجلسة. سجّل الدخول مجدداً.");
     const row = await loadOwned(user, id);
     if (row.status !== "issued") return {};

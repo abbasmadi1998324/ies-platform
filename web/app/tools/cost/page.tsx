@@ -4,6 +4,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Loading from "@/components/ui/Loading";
 import CostWizard from "@/components/cost/CostWizard";
 import { loadCostRates } from "@/lib/cost/server";
+import MemberGate from "@/components/auth/MemberGate";
 
 export const metadata: Metadata = {
   title: "حاسبة كلفة البناء في العراق 2026 — كم يكلف بناء بيتك؟",
@@ -12,17 +13,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tools/cost" },
 };
 
-/** حاسبة كلفة البناء — أداة عامة بلا تسجيل. الأسعار من الإدارة (أو الافتراضي) تُقرأ وقت الطلب */
+/** حاسبة كلفة البناء — صفحتها مفتوحة، والأداة نفسها للأعضاء المسجّلين. الأسعار من الإدارة (أو الافتراضي) تُقرأ وقت الطلب */
 export default function CostPage() {
   return (
     <>
       <PageHeader
         title="كم تكلف بنايتك؟"
-        description="جاوب على أسئلة بسيطة واعرف الكلفة التقديرية لبناء بيتك، وتوزيعها على المراحل، ومدة التنفيذ — مجاناً ودون تسجيل."
+        description="جاوب على أسئلة بسيطة واعرف الكلفة التقديرية لبناء بيتك، وتوزيعها على المراحل، ومدة التنفيذ — مجاناً للأعضاء."
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الأدوات الهندسية", href: "/tools" }, { label: "حاسبة كلفة البناء" }]}
       />
       <Suspense fallback={<Loading />}>
-        <View />
+        <MemberGate next="/tools/cost" tool="حاسبة كلفة البناء">
+          <View />
+        </MemberGate>
       </Suspense>
     </>
   );

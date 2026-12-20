@@ -27,7 +27,7 @@ export default function EstimateReportPage({ params }: PageProps<"/quantities/es
 async function Report({ params }: { params: PageProps<"/quantities/estimates/[id]">["params"] }) {
   const { id } = await params;
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=/quantities/estimates/${id}`);
+  if (!user?.phone) redirect(`/login?next=/quantities/estimates/${id}`);
   const e = await getEstimate(user, id);
   if (!e) notFound();
   const { input: d, result: r } = e;

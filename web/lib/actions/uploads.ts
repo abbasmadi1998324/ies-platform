@@ -4,8 +4,7 @@ import { randomUUID } from "node:crypto";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getOrCreateGuest } from "@/lib/auth/guest";
-import { otpRequired } from "@/lib/auth/mode";
+import { getMember } from "@/lib/auth/member";
 import { ActionError } from "@/lib/requests/core";
 import { createUploadTarget, storageDriver, type UploadTarget } from "@/lib/storage";
 import { checkStored, deleteObject, issueTicket, readTicket } from "@/lib/storage/direct";
@@ -166,8 +165,9 @@ export async function finishProviderDocUpload(ticket: string) {
 /* ───────────── مخطط الحصر (حصر كميات بمخططات محدودة) ───────────── */
 
 async function planUser() {
-  const user = (await getCurrentUser()) ?? (otpRequired() ? null : await getOrCreateGuest());
-  if (!user) throw new ActionError("سجّل الدخول برقم هاتفك لرفع المخطط.");
+  // أدوات المنصة للأعضاء فقط: لا حساب ضيف
+  const user = await getMember();
+  if (!user) throw new ActionError("سجّل الدخول أو أنشئ حساباً مجانياً لرفع المخطط.");
   const db = await getDb();
   const [{ n }] = await db
     .select({ n: count() })
@@ -194,7 +194,7 @@ export async function startPlanUpload(input: { name: string; size: number }) {
 
 export async function finishPlanUpload(ticket: string) {
   return run<{ id: string; name: string; size: number; kind: string }>(async () => {
-    const me = await getCurrentUser();
+    const me = await getMember();
     const t = me && readTicket(ticket, "takeoff_plan", me.id);
     if (!t) throw new ActionError("انتهت صلاحية عملية الرفع. أعد رفع الملف.");
     // الحد اليومي يُعاد فحصه عند التسجيل (عدة تذاكر متوازية لا تتجاوزه)

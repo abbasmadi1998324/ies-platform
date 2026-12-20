@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
+import { Suspense } from "react";
 import PlanDemo from "@/components/quantities/PlanDemo";
+import Loading from "@/components/ui/Loading";
+import MemberGate from "@/components/auth/MemberGate";
 
 export const metadata: Metadata = { title: "تجربة محرك حساب الكميات من المخطط", robots: { index: false, follow: false } };
 
@@ -13,7 +16,11 @@ export default function PlanDemoPage() {
         description="صفحة تجريبية داخلية: نموذج بيت مفترض 10 × 8 م (ليس مشروعاً حقيقياً). عدّل أي قيمة وستُعاد الحسابات فوراً مع المعادلات ومصدر كل رقم."
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "حصر الكميات", href: "/quantities" }, { label: "تجربة المحرك" }]}
       />
-      <PlanDemo />
+      <Suspense fallback={<Loading />}>
+        <MemberGate next="/quantities/plan/demo" tool="محرك حساب الكميات">
+          <PlanDemo />
+        </MemberGate>
+      </Suspense>
     </>
   );
 }

@@ -22,7 +22,7 @@ async function View({ params, searchParams }: PageProps<"/plan-3d/[planId]">) {
   const { planId } = await params;
   const sp = await searchParams;
   const user = await getCurrentUser();
-  if (!user) redirect("/plan-3d");
+  if (!user?.phone) redirect("/plan-3d");
   const plan = await getPlan(user, planId);
   if (!plan) notFound();
   const page = Math.max(1, Math.min(9999, Math.floor(Number(sp.page) || 1)));

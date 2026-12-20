@@ -9,7 +9,8 @@ import { printFooterTemplate } from "@/lib/print/brand";
 export async function GET(request: Request, ctx: RouteContext<"/api/takeoff/[id]/pdf">) {
   const { id } = await ctx.params;
   const user = await getCurrentUser();
-  if (!user) return new Response("يجب تسجيل الدخول", { status: 401 });
+  // أدوات المنصة للأعضاء فقط (حساب برقم هاتف)
+  if (!user?.phone) return new Response("يجب تسجيل الدخول", { status: 401 });
   const e = await getEstimate(user, id);
   if (!e) return new Response("غير موجود", { status: 404 });
 

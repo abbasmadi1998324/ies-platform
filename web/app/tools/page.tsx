@@ -64,7 +64,7 @@ export default function ToolsPage() {
                 مجانية
               </Badge>
             </div>
-            <p className="mt-2 text-sm leading-7 text-muted">ارفع المسقط الأفقي وشاهده نموذجاً ثلاثي الأبعاد، ونزّل صورة أو نموذج GLB — دون تسجيل.</p>
+            <p className="mt-2 text-sm leading-7 text-muted">ارفع المسقط الأفقي وشاهده نموذجاً ثلاثي الأبعاد، ونزّل صورة أو نموذج GLB — مجاناً للأعضاء.</p>
           </div>
           <ArrowLeft aria-hidden className="size-5 text-gold-ink" />
         </Link>

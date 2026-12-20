@@ -4,12 +4,14 @@ import { loadCostRates } from "@/lib/cost/server";
 import { GOVERNORATE_AR } from "@/lib/tools/shared/labels";
 import { pdfResponse, renderToolDocument, type DocSection } from "@/lib/tools/shared/export";
 import { overLimit } from "@/lib/rate-limit";
+import { getMember } from "@/lib/auth/member";
 
 /**
- * تقرير PDF لحاسبة الكلفة — عام للزوار. يعيد الحساب على الخادم بالأسعار الفعّالة (لا يثق بأرقام المتصفح)،
+ * تقرير PDF لحاسبة الكلفة — للأعضاء المسجّلين فقط. يعيد الحساب على الخادم بالأسعار الفعّالة (لا يثق بأرقام المتصفح)،
  * ومحدود بعدد تقارير لكل IP في الساعة لأن توليد PDF مكلف.
  */
 export async function POST(request: Request) {
+  if (!(await getMember())) return Response.json({ error: "سجّل الدخول أو أنشئ حساباً مجانياً لتنزيل التقرير." }, { status: 401 });
   let body: { input?: Partial<Record<keyof CostInput, unknown>> };
   try {
     body = await request.json();

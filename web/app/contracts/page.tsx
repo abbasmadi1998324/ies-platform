@@ -75,10 +75,14 @@ export default function ContractsPage() {
 
 async function MyContracts() {
   const user = await getCurrentUser();
-  if (!user) {
+  if (!user?.phone) {
     return (
       <p className="border border-dashed border-line p-6 text-center text-sm text-muted rounded-lg">
-        يمكنك البدء بدون تسجيل. لعرض عقودك السابقة{" "}
+        إنشاء العقود للأعضاء المسجّلين، ومجاني.{" "}
+        <Link href="/register?next=/contracts" className="font-semibold text-charcoal underline underline-offset-4">
+          أنشئ حساباً
+        </Link>{" "}
+        أو{" "}
         <Link href="/login?next=/contracts" className="font-semibold text-charcoal underline underline-offset-4">
           سجّل الدخول
         </Link>

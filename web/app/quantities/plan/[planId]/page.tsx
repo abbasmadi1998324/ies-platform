@@ -20,7 +20,7 @@ export default function PlanViewPage({ params }: PageProps<"/quantities/plan/[pl
 async function View({ params }: { params: PageProps<"/quantities/plan/[planId]">["params"] }) {
   const { planId } = await params;
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=/quantities/plan/${planId}`);
+  if (!user?.phone) redirect(`/login?next=/quantities/plan/${planId}`);
   const plan = await getPlan(user, planId);
   if (!plan) notFound();
   return (

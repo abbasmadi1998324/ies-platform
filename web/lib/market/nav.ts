@@ -102,7 +102,7 @@ export const mainNav: NavGroup[] = [
     label: "الأدوات الهندسية",
     href: "/tools",
     icon: "Calculator",
-    description: "أدوات هندسية رقمية تعمل مباشرة من المتصفح، بلا تسجيل.",
+    description: "أدوات هندسية رقمية تعمل من المتصفح، مجاناً للأعضاء المسجّلين.",
     items: [
       { label: "حصر الكميات", href: "/quantities", description: "حصر تقديري من المخطط المعماري وفضاءاته", icon: "Calculator" },
       { label: "العقود الهندسية", href: "/contracts", description: "عقد بصيغة عراقية يصدر كملف PDF", icon: "FileSignature" },

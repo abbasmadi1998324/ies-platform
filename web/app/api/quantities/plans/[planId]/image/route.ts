@@ -7,7 +7,8 @@ import { loadPlan, PlanReadError } from "@/lib/quantities/plan/load";
 export async function GET(request: Request, ctx: RouteContext<"/api/quantities/plans/[planId]/image">) {
   const { planId } = await ctx.params;
   const user = await getCurrentUser();
-  if (!user) return new Response("سجّل الدخول", { status: 401 });
+  // أدوات المنصة للأعضاء فقط (حساب برقم هاتف)
+  if (!user?.phone) return new Response("سجّل الدخول", { status: 401 });
   const plan = await getPlan(user, planId);
   if (!plan) return new Response("غير موجود", { status: 404 });
   if (planKindOf(plan.mime) === "image") return Response.redirect(new URL(await downloadUrl(plan.storageKey, plan.fileName), request.url), 302);

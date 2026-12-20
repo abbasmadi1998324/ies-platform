@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import Loading from "@/components/ui/Loading";
+import MemberGate from "@/components/auth/MemberGate";
 import { Box, Eye, ImageDown, Layers } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PlanUpload from "@/components/quantities/PlanUpload";
@@ -17,13 +20,13 @@ const FEATURES = [
   { icon: ImageDown, title: "تنزيل مجاني", text: "صورة PNG ونموذج GLB يُفتح في Blender وSketchUp." },
 ];
 
-/** أداة عامة للزوار: الرفع بحساب ضيف (نفس مسار رفع مخططات الحصر وحدوده اليومية) ثم العرض في /plan-3d/[planId] */
+/** صفحة الأداة مفتوحة، والرفع للأعضاء المسجّلين: (نفس مسار رفع مخططات الحصر وحدوده اليومية) ثم العرض في /plan-3d/[planId] */
 export default function Plan3DPage() {
   return (
     <>
       <PageHeader
         title="حوّل مخططك إلى 3D"
-        description="ارفع المسقط الأفقي وشاهده مجسّماً خلال ثوانٍ — مجاناً ودون تسجيل."
+        description="ارفع المسقط الأفقي وشاهده مجسّماً خلال ثوانٍ — مجاناً للأعضاء."
         crumbs={[{ label: "الرئيسية", href: "/" }, { label: "الأدوات الهندسية", href: "/tools" }, { label: "المخطط ثلاثي الأبعاد" }]}
       />
       <div className="mx-auto max-w-5xl space-y-8 px-5 py-8 sm:px-6">
@@ -36,12 +39,16 @@ export default function Plan3DPage() {
             </li>
           ))}
         </ul>
+        <Suspense fallback={<Loading />}>
+          <MemberGate next="/plan-3d" tool="المخطط ثلاثي الأبعاد">
         <div className="mx-auto max-w-3xl">
           <PlanUpload maxMb={PLAN_MAX_MB} perDay={MAX_PLANS_PER_DAY} target="3d" />
           <p className="mt-3 text-xs leading-6 text-muted">
             النموذج كتلي تقريبي يُبنى آلياً من المسقط الأفقي لطابق واحد، ولا يغني عن التصميم المعماري. ملفك يبقى خاصاً بك ولا يظهر لغيرك.
           </p>
         </div>
+          </MemberGate>
+        </Suspense>
       </div>
     </>
   );

@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getEstimate, loadRates } from "@/lib/takeoff/server";
 import { governorates } from "@/lib/data/request-fields";
 import { aiConfigured } from "@/lib/takeoff/ai";
+import MemberGate from "@/components/auth/MemberGate";
 
 export const metadata: Metadata = {
   title: "حصر كميات بمخططات محدودة",
@@ -23,7 +24,9 @@ export default function EstimatePage({ searchParams }: PageProps<"/quantities/es
       />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <Suspense fallback={<Loading />}>
-          <Loader searchParams={searchParams} />
+          <MemberGate next="/quantities/estimate" tool="حصر الكميات">
+            <Loader searchParams={searchParams} />
+          </MemberGate>
         </Suspense>
       </div>
     </>

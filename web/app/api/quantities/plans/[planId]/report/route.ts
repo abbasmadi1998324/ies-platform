@@ -17,7 +17,8 @@ const MAX_BYTES = 2_000_000;
 export async function POST(request: Request, ctx: RouteContext<"/api/quantities/plans/[planId]/report">) {
   const { planId } = await ctx.params;
   const user = await getCurrentUser();
-  if (!user) return new Response("سجّل الدخول لإصدار التقرير.", { status: 401 });
+  // أدوات المنصة للأعضاء فقط (حساب برقم هاتف)
+  if (!user?.phone) return new Response("سجّل الدخول لإصدار التقرير.", { status: 401 });
   const plan = await getPlan(user, planId);
   if (!plan) return new Response("المخطط غير موجود.", { status: 404 });
 
