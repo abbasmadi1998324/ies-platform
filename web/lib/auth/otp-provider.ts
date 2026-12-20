@@ -10,6 +10,8 @@ import { stagingLockValid } from "@/lib/env-guard";
  * رموز التحقق من ملكية رقم الهاتف (OTP).
  *
  * المزوّدون (OTP_PROVIDER أو الاكتشاف التلقائي):
+ * - ultramsg: واتساب عبر بوابة UltraMsg (رقم واتساب أعمال مربوط بكود QR). المنصة تولّد الرمز وتخزّن بصمته فقط.
+ *   حل مؤقت غير رسمي من واتساب (قد يُحظر الرقم): لرموز التحقق فقط، لا رسائل جماعية. البديل الرسمي لاحقاً: WhatsApp Cloud API.
  * - sms_http: بوابة SMS عبر HTTP (مزوّد عراقي أو غيره). المنصة تولّد الرمز وتخزّن بصمته فقط، والمزوّد يوصل النص.
  * - twilio: Twilio Verify (واتساب أو SMS) — Twilio يولّد الرمز ويتحقق منه.
  * - console: للتطوير والاختبار فقط — يُطبع الرمز في سجل الخادم ويُعرض على الشاشة. **ممنوع في الإنتاج تلقائياً.**
@@ -23,7 +25,7 @@ import { stagingLockValid } from "@/lib/env-guard";
 
 export type OtpChannel = "whatsapp" | "sms";
 export type OtpPurpose = "register" | "reset" | "legacy_claim" | "verify_phone" | "login";
-export type ProviderName = "sms_http" | "twilio" | "console" | "staging_log" | "none";
+export type ProviderName = "ultramsg" | "sms_http" | "twilio" | "console" | "staging_log" | "none";
 
 export type SendResult = { ok: true; devCode?: string } | { ok: false; error: string; retryAfter?: number };
 export type CheckResult = { ok: true } | { ok: false; error: string; exhausted?: boolean };
@@ -48,10 +50,13 @@ export function otpProviderName(): ProviderName {
   const forced = process.env.OTP_PROVIDER;
   const smsReady = !!(process.env.SMS_HTTP_URL && process.env.SMS_HTTP_TOKEN);
   const twilioReady = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID);
+  const ultramsgReady = !!(process.env.ULTRAMSG_INSTANCE_ID && process.env.ULTRAMSG_TOKEN);
+  if (forced === "ultramsg") return ultramsgReady ? "ultramsg" : "none";
   if (forced === "sms_http") return smsReady ? "sms_http" : "none";
   if (forced === "twilio") return twilioReady ? "twilio" : "none";
   if (forced === "console") return isProd() ? "none" : "console";
   if (forced === "none") return "none";
+  if (ultramsgReady) return "ultramsg";
   if (smsReady) return "sms_http";
   if (twilioReady) return "twilio";
   return isProd() ? "none" : "console";
@@ -137,6 +142,11 @@ export async function requestOtp(input: { phone: string; purpose: OtpPurpose; ip
     return { ok: true };
   }
   const message = `رمز التحقق في ${brand.name}: ${code}\nصالح 10 دقائق. لا تشاركه مع أي أحد.`;
+  if (provider === "ultramsg") {
+    const wa = `*${brand.fullName}* (${brand.short})\n\nرمز التحقق: *${code}*\nصالح لمدة 10 دقائق.\n\nلا تشارك هذا الرمز مع أي شخص، فريق المنصة ما يطلبه منك أبداً.`;
+    if (!(await ultramsgSend(phone, wa))) return release({ ok: false, error: "تعذّر إرسال رمز التحقق على واتساب. تأكد إن الرقم عليه واتساب وحاول بعد قليل." });
+    return { ok: true };
+  }
   if (provider === "sms_http" && !(await smsHttpSend(phone, message))) return release({ ok: false, error: "تعذّر إرسال الرسالة. تأكد من الرقم وحاول مجدداً بعد قليل." });
   if (provider === "console") {
     console.info(`[otp:console] ${phone} (${purpose}) → ${code}`);
@@ -225,6 +235,34 @@ async function smsHttpSend(phone: string, message: string) {
     return res.ok;
   } catch (e) {
     console.error("[otp] SMS gateway error", (e as Error).message);
+    return false;
+  }
+}
+
+/* ───── واتساب عبر UltraMsg ───── */
+
+/**
+ * الإعدادات: ULTRAMSG_INSTANCE_ID (مثل instance123456 أو 123456) و ULTRAMSG_TOKEN.
+ * POST https://api.ultramsg.com/{instance}/messages/chat  (token, to, body)
+ * النجاح: ردّ 2xx وفيه sent = "true". أي شيء آخر فشل (يُسجَّل في سجل الخادم بلا الرمز).
+ */
+async function ultramsgSend(phone: string, body: string) {
+  const raw = process.env.ULTRAMSG_INSTANCE_ID!.trim();
+  const instance = raw.startsWith("instance") ? raw : `instance${raw}`;
+  try {
+    const res = await fetch(`https://api.ultramsg.com/${encodeURIComponent(instance)}/messages/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: process.env.ULTRAMSG_TOKEN!, to: phone, body, priority: "1" }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+    const data = (await res.json().catch(() => null)) as { sent?: string | boolean; error?: unknown } | null;
+    const ok = res.ok && (data?.sent === "true" || data?.sent === true);
+    if (!ok) console.error("[otp] UltraMsg send failed", res.status, JSON.stringify(data?.error ?? data).slice(0, 300));
+    return ok;
+  } catch (e) {
+    console.error("[otp] UltraMsg error", (e as Error).message);
     return false;
   }
 }
