@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { SITE_URL } from "@/lib/seo";
 
 /**
  * رمز 404 الصحيح للصفحات العامة الديناميكية.
@@ -65,7 +66,23 @@ function denied(status: 401 | 503): NextResponse {
   return new NextResponse(status === 401 ? "مطلوب تسجيل الدخول لنسخة التجربة." : "نسخة التجربة غير مضبوطة.", { status, headers });
 }
 
+/* ───────────── نسخة واحدة للموقع ─────────────
+ * طلبات www.<النطاق> تُحوَّل تحويلاً دائماً (308) إلى النطاق الأساسي في SITE_URL مع نفس المسار،
+ * حتى لا ترى محركات البحث نسختين من كل صفحة. أي نطاق آخر (الرابط المؤقت، localhost) يمر كما هو.
+ */
+const CANONICAL_HOST = new URL(SITE_URL).host.toLowerCase();
+
+function wwwRedirect(req: NextRequest): NextResponse | null {
+  const raw = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "";
+  const host = raw.split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
+  if (!host.startsWith("www.") || host.slice(4) !== CANONICAL_HOST) return null;
+  const { pathname, search } = req.nextUrl;
+  return NextResponse.redirect(`${SITE_URL}${pathname}${search}`, 308);
+}
+
 export async function proxy(req: NextRequest) {
+  const www = wwwRedirect(req);
+  if (www) return www;
   const cred = stagingCredential();
   const noindex = cred !== null || process.env.SITE_NOINDEX === "true";
   const { pathname } = req.nextUrl;

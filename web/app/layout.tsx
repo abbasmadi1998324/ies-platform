@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import AccountNav from "@/components/layout/AccountNav";
 import PricesNavLink from "@/components/layout/PricesNavLink";
 import { brand } from "@/lib/brand";
+import { SEO_KEYWORDS, SITE_URL, jsonLdText, siteJsonLd } from "@/lib/seo";
 /**
  * خطوط الهوية الرسمية — مستضافة ذاتياً من حزم @fontsource (لا اتصال بـ Google لا وقت البناء ولا وقت التصفح):
  * Noto Kufi Arabic للعناوين وعناصر القائمة · Noto Sans Arabic للنص · Inter للتسميات اللاتينية الصغيرة.
@@ -47,16 +48,24 @@ const kufiArabic = localFont({
 });
 
 export const metadata: Metadata = {
+  // العنوان الأساسي: تُبنى عليه الروابط الكاملة (canonical وصور المشاركة)
+  metadataBase: new URL(SITE_URL),
   title: { default: `${brand.short} — ${brand.name} | ${brand.tagline}`, template: `%s | ${brand.short}` },
   description: brand.description,
   applicationName: brand.short,
+  keywords: SEO_KEYWORDS,
   openGraph: { siteName: `${brand.short} — ${brand.latinName}`, locale: "ar_IQ", type: "website" },
+  twitter: { card: "summary_large_image" },
+  // رمز التحقق من Google Search Console (يُضبط من متغير البيئة؛ بدونه لا يُضاف شيء)
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl" className={`${notoArabic.variable} ${kufiArabic.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-page font-sans text-ink antialiased">
+        {/* بيانات منظمة لمحركات البحث: اسم المنصة بالعربي والإنجليزي، الشعار، رقم خدمة العملاء */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(siteJsonLd()) }} />
         <a
           href="#main"
           className="sr-only z-[70] bg-primary px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:rounded-sm focus:fixed focus:start-4 focus:top-4"

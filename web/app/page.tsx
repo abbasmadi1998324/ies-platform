@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { brand } from "@/lib/brand";
 import { EngineersV2, HeroV2, JoinBand, ServicesV2, StepsV2, ToolsV2, WhyV2 } from "@/components/home/HomeV2";
 
 /**
@@ -6,6 +8,13 @@ import { EngineersV2, HeroV2, JoinBand, ServicesV2, StepsV2, ToolsV2, WhyV2 } fr
  * الأدوات الهندسية ← المهندسون والشركات الموثّقون ← صندوق الانضمام ← التذييل.
  * الأقسام السابقة ما زالت في components/home/MarketHome.tsx، والصفحة الأقدم في /legacy/home.
  */
+/** عنوان الصفحة الرئيسية: يبدأ بالاسم الكامل «منصة الحلول الهندسية المتكاملة» لأنه ما يكتبه الناس في البحث */
+export const metadata: Metadata = {
+  title: { absolute: `${brand.fullName} ${brand.short} | خدمات هندسية في العراق` },
+  description: `${brand.fullName} (${brand.short}): ${brand.description}`,
+  alternates: { canonical: "/" },
+};
+
 export default function Home() {
   return (
     <>

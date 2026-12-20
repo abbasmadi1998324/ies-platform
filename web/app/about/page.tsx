@@ -8,8 +8,9 @@ import { brand } from "@/lib/brand";
 import { supportPhone } from "@/lib/market/nav";
 
 export const metadata: Metadata = {
-  title: "عن المنصة",
+  title: `عن ${brand.fullName}`,
   description: brand.description,
+  alternates: { canonical: "/about" },
 };
 
 /**
